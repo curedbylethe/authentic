@@ -106,3 +106,8 @@ definitive-resesarch-blueprint-for-claude-blog.md
 
 # /blog audit output in the project root
 /reports/
+
+# Local agent indexing and memory state
+/.codegraph/
+/.opencode/
+/.projectmem/
