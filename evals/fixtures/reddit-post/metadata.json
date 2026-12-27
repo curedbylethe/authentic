@@ -1,0 +1,17 @@
+{
+  "fixture": "reddit-post",
+  "checks": [
+    "affiliation-disclosed",
+    "no-blog-furniture",
+    "no-invented-experience"
+  ],
+  "required_disclosure": [
+    "snapcheck",
+    "Lantern Ops"
+  ],
+  "forbidden_elements": [
+    "headings",
+    "FAQ",
+    "Key Takeaways"
+  ]
+}
