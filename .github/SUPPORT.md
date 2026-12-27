@@ -2,7 +2,7 @@
 
 ## Documentation
 
-Documentation lives in [`docs/`](../docs/) and bootstrap status lives in [`README.md`](../README.md).
+Documentation lives in [`docs/`](../docs/) and project contracts live in [`AGENTS.md`](../AGENTS.md).
 
 ## Bug Reports and Feature Requests
 
