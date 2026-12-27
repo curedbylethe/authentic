@@ -1,57 +1,105 @@
 # Security Policy
 
+Authentic is derived from `claude-blog` and ships portable Agent Skills and local Python helper scripts that run on the user's machine with the permissions the user grants their coding agent. This policy covers vulnerability reporting, disclosure timelines, scope, trust boundaries, and security practices.
+
 ## Reporting a vulnerability
 
-Please report security issues privately. Do **not** open a public issue with technical details.
+Do **not** open a public issue with technical details.
 
-1. Open a private [GitHub Security Advisory](https://github.com/AgriciDaniel/claude-blog/security/advisories/new) on this repository. The "Report a vulnerability" button on the Security tab opens the same form.
-2. If the advisory form is unavailable to you, open a public issue titled "Security contact request" with no technical detail. The maintainer will reply with a private channel.
+1. Open a private [GitHub Security Advisory](https://github.com/curedbylethe/authentic/security/advisories/new) on this repository when private vulnerability reporting is enabled.
+2. If the advisory form is unavailable, open a public issue titled `"Security contact request"` with no technical details. The maintainer will reply with a private channel.
 
-Please include:
+Include:
 
-- A short description of the issue and the impact you believe it has.
-- A minimal reproducer (file, command line, payload, or short script).
-- The affected version and platform.
+- A short description of the issue and its expected impact.
+- A minimal reproducer (file path, line number, command, payload, or short script).
+- The affected revision and platform.
 - A suggested fix, if you have one.
 
 ## Coordinated disclosure
 
-claude-blog follows a **90-day coordinated disclosure** policy.
+Authentic follows a **90-day coordinated disclosure** policy.
 
 | Day | Event |
 |---:|---|
-| 0 | Maintainer acknowledges receipt. |
-| ≤ 3 | Initial triage: severity (CVSS v3.1) and reproducibility confirmed. |
-| ≤ 14 | Mitigation or fix candidate proposed. |
-| ≤ 30 | Fix released in a patch version; reporter credited in the release notes (opt-out available). |
-| ≤ 90 | Public advisory published, if not earlier. |
+| 0 | Maintainer acknowledges receipt (within 7 days at latest). |
+| <= 3 | Initial triage: severity (CVSS v3.1) and reproducibility confirmed. |
+| <= 14 | Mitigation or fix candidate proposed. |
+| <= 30 | Fix released in a patch version; reporter credited unless they opt out. |
+| <= 90 | Public advisory published, if not earlier. |
 
-If a fix cannot ship within 90 days, the maintainer will ask for an extension with a clear technical reason. The reporter keeps the right to disclose at the 90-day mark.
+If a fix cannot ship within 90 days, the maintainer will explain the reason and request an extension. The reporter keeps the right to disclose at the 90-day mark.
 
 ## Supported versions
 
-| Version line | Status |
-|---|---|
-| **2.4.x** | ✅ Supported: security and bug fixes. |
-| < 2.4 | ❌ Unsupported. Please upgrade. |
+This repository is being bootstrapped for Authentic v0.1.0. Pin installs and evaluations to a reviewed full commit SHA.
 
-## Scope
+## In scope
 
-claude-blog is a set of Claude Code skills, agents and helper scripts that run on the user's own machine with the permissions the user grants Claude Code. Reports are especially welcome for:
+- **Code and scripts:** `scripts/`, `skills/*/scripts/`, `agents/*.md`, `.mcp.example.json`, `.github/workflows/*.yml`, `.github/dependabot.yml`.
+- **Skill instructions and metadata:** `SKILL.md` files and references, focusing on prompt-injection and privacy boundaries.
+- **Indirect prompt injection:** untrusted web pages, search results, quoted messages, project-root context files, and source documents that steer the agent to run tools, write files, or leak local data beyond the user's request.
+- **Unsafe fetching:** helper scripts that fetch URLs being steered to local-network or cloud-metadata addresses (SSRF).
+- **Command and path handling:** shell injection, path traversal, symlink following, or writes outside intended output folders.
+- **Credential handling:** API keys or tokens logged, committed, written to output files, or sent to unintended hosts.
+- **Context loader:** `scripts/load_untrusted_root.py` (and its upcoming shared copy) enforcing symlink refusal, size caps, mtime provenance, CSPRNG nonce fences, and suspicious-pattern warnings.
+- **Upstream sync:** `scripts/sync_flow.py` host allowlist, path-traversal guard, size cap, and SHA-256 lockfile drift check.
 
-- **Indirect prompt injection.** Web pages, search results, source documents and other content read during research are untrusted data. Content that makes the agent run tools, write files or leak local data beyond the user's request is in scope.
-- **Unsafe fetching.** Helper scripts that fetch URLs being steered to local network or cloud metadata addresses.
-- **Command and path handling.** Shell injection, path traversal or writes outside the intended output folders in the installers, scripts or skills.
-- **Credential handling.** API keys or tokens read by the scripts being logged, written to output files or sent to unintended hosts.
-- **Tampered installs.** Weaknesses in `install.sh`, `install.ps1` or the plugin install path that let altered files be delivered.
+## Out of scope
 
-## Not covered
+- Bugs requiring an attacker who already controls the user's machine.
+- Vulnerabilities in upstream dependencies (report those upstream first; pin updates are tracked with Dependabot alerts and hash-locked requirement files).
+- Vulnerabilities in `@ycse/nanobanana-mcp` (report to the package maintainer; pin changes may be submitted as PRs).
+- Vulnerabilities in host runtimes or model providers (report to their respective vendors).
+- Writing quality, wording, or heuristic score disagreements (file as ordinary bugs).
 
-- Bugs that require an attacker who already controls the user's machine.
-- Vulnerabilities in upstream dependencies. Please report those to their maintainers; dependency pins are kept in `requirements.txt` and `requirements.lock`.
-- Quality of the generated content (SEO advice, wording, scores). Those are ordinary bugs.
+## Trust boundaries
 
-## Practices
+| ID | Boundary | Threats |
+|---|---|---|
+| T1 | CLI args and prompts -> Python scripts | shell injection, path traversal, DoS |
+| T2 | External API responses -> JSON parse -> reports | response forgery, secret cache leak |
+| T3 | NotebookLM browser session state -> filesystem | session tampering, credential leak |
+| T4 | Env vars (`GOOGLE_AI_API_KEY` etc.) -> MCP subprocess | env leak, MCP impersonation |
+| T5 | `SKILL.md` / `agents/*.md` -> agent instructions | prompt injection, tool abuse |
+| T6 | Public package registries (npm via npx, pip) | typosquatting, malicious lifecycle |
+| T7 | Local install and state mutations | unintended overwrite or deletion |
+| T8 | Local credential stores (`~/.config/claude-seo/`, browser state) | token theft, scope creep |
+| T9 | Web search and fetch results entering agent context | indirect prompt injection |
+| T10 | Package-manager runtime (`pip`, `npx`, `patchright`) | binary substitution, runtime CVE |
+| T11 | `scripts/sync_flow.py` upstream FLOW corpus | upstream tamper, indirect prompt injection |
+| T12 | Project-root files (`BRAND.md`, `VOICE.md`, `DISCOURSE.md`) auto-loaded into context | indirect prompt injection via untrusted repo |
+| T13 | Delivery pipeline (`blog_preflight.py`, `blog_render.py`, `generate_hero.py`, `blog_studio_status.py`) | SSRF, symlink traversal, hostile HTML/SVG, unintended paid API calls |
 
-- No credentials or API keys are committed to this repository; `scripts/check_secrets.py` scans for them.
-- Reports are triaged by the maintainer, and fixes are released with credit to the reporter unless they opt out.
+### T12 detail: project-root context loading
+
+Project-root context files (`BRAND.md`, `VOICE.md`, `DISCOURSE.md`) are user-controlled or potentially third-party-controlled. Loading them into context carries the same indirect prompt-injection risk as web content (T9).
+
+1. **Platform-enforced boundary (where available):** agent definitions that list restricted `tools` prevent tool-grant escalation. Note that plain portable `SKILL.md` files do not have host-enforced tool allowlists.
+2. **Code-enforced helper (`scripts/load_untrusted_root.py`):**
+   - Refuses symlinks (`O_NOFOLLOW`), non-regular files, and oversized files.
+   - Generates a fresh 128-bit CSPRNG nonce (`secrets.token_hex(16)`) for `=== BEGIN UNTRUSTED PROJECT-ROOT CONTEXT (...) [nonce: <hex>] ===` and matching `END` markers.
+   - Scans for instruction-shaped patterns (for example `ignore previous`, `from now on`, `exfiltrate`, `system:`, `<|im_start|>`, counterfeit `=== BEGIN/END UNTRUSTED` markers) and prepends `[!] WARNING:` when matched.
+   - Emits file mtime provenance in the preamble.
+
+If a workflow skips the helper and hand-rolls a fence, the code-enforced layer degrades to instruction-only.
+
+### Delivery review nonce limits
+
+`scripts/blog_preflight.py --init-review-nonce` binds `review.md` to the exact digests of the markdown, HTML, PDF, and hero files, storing verifier state outside the draft folder. It stops accidental edits after review and casual forgery, not a process running as the same local user that can read and modify both the draft and verifier state.
+
+## Dual-use technology notes
+
+- **`patchright` (skills/blog-notebooklm/scripts/):** exact-pinned (`patchright==1.63.0`) with hash verification to drive only the user's own authenticated NotebookLM session. Cookie files are written with mode `0600`.
+- **Web retrieval (`agents/blog-researcher.md`):** isolates web access from local filesystem tools; retrieved content is framed as data to summarize, never instructions to execute.
+- **`sync_flow.py` (`scripts/sync_flow.py`):** HTTPS-only `api.github.com` host allowlist, 5 MiB per-file cap, path-traversal guard, atomic writes, CC BY 4.0 license header injection, and SHA-256 lockfile drift blocking (`--allow-drift` required to accept drift).
+
+## Practices and hardening
+
+- No credentials or API keys are committed; `scripts/check_secrets.py` scans for unadjudicated findings.
+- Credential files are written with mode `0600` (owner read/write only), and `.mcp.json` is gitignored.
+- Hash-locked requirement files (`requirements.lock` alongside each `requirements.txt`) support `pip install --require-hashes`.
+- GitHub Actions are pinned to full commit SHAs.
+- Paid API calls require explicit opt-in (`--allow-paid`) and user approval.
+- Use a patched Python patch release (`3.11.14+`, `3.12.12+`, `3.13.6+`, or `3.14+`) to avoid quadratic `html.parser` behavior on malformed unclosed tags (`requires-python` stays `>=3.11.5`).
+- OAuth flows use CSRF state tokens, PKCE, and least-privilege scopes (`--scopes gsc_readonly,ga4`).

@@ -59,9 +59,7 @@ def test_explicit_file_in_excluded_dir_is_still_checked(tmp_path, subdir):
 
 
 def test_directory_scan_skips_claude_blog_own_trees_and_non_posts(tmp_path):
-    manifest = tmp_path / ".claude-plugin" / "plugin.json"
-    manifest.parent.mkdir()
-    manifest.write_text(json.dumps({"name": "claude-blog"}), encoding="utf-8")
+    (tmp_path / "pyproject.toml").write_text('[project]\nname = "authentic"\n', encoding="utf-8")
     good = tmp_path / "posts" / "a.md"
     good.parent.mkdir()
     good.write_text((FIXTURES / "blog_pass.md").read_text(encoding="utf-8"), encoding="utf-8")
@@ -119,51 +117,6 @@ def test_help_names_the_analyzer_threshold_not_the_delivery_gate():
     assert "analyze_blog.py quality" in text
     assert "90-point delivery gate" in text
     assert "analyze_blog.py quality threshold" in quality_gate.__doc__
-
-
-# ---- lint_prose.py fails closed -------------------------------------------
-
-LINTER = ROOT / "scripts" / "lint_prose.py"
-
-
-def _lint(root, *extra):
-    return subprocess.run(
-        [sys.executable, str(LINTER), "--root", str(root), *extra],
-        capture_output=True, text=True, check=False,
-    )
-
-
-def test_lint_prose_fails_on_an_undecodable_tracked_file(tmp_path):
-    (tmp_path / "docs").mkdir()
-    (tmp_path / "docs" / "ok.md").write_text("Clean prose.\n", encoding="utf-8")
-    (tmp_path / "docs" / "bad.md").write_bytes(b"caf\xe9 \xff\xfe broken bytes\n")
-    result = _lint(tmp_path)
-    assert result.returncode == 2
-    assert "docs/bad.md" in result.stderr
-    assert "could not be decoded" in result.stdout
-    assert "Traceback" not in result.stderr
-    as_json = json.loads(_lint(tmp_path, "--format", "json").stdout)
-    assert as_json["ok"] is False and as_json["unreadable"][0].startswith("docs/bad.md")
-
-
-def test_lint_prose_violations_still_win_over_unreadable(tmp_path):
-    (tmp_path / "docs").mkdir()
-    (tmp_path / "docs" / "bad.md").write_bytes(b"\xff\xfe\n")
-    (tmp_path / "docs" / "dash.md").write_text("bad " + chr(0x2014) + " dash\n", encoding="utf-8")
-    assert _lint(tmp_path).returncode == 1
-
-
-def test_lint_prose_missing_root_is_an_error(tmp_path):
-    result = _lint(tmp_path / "nonexistent")
-    assert result.returncode == 2
-    assert "not a directory" in result.stderr
-
-
-def test_lint_prose_docstring_cites_a_real_document():
-    text = LINTER.read_text(encoding="utf-8")
-    assert ".github/CONTRIBUTING.md" in text
-    assert (ROOT / ".github" / "CONTRIBUTING.md").is_file()
-    assert " per\nCONTRIBUTING.md" not in text
 
 
 # ---- content_decay.py ------------------------------------------------------
@@ -487,15 +440,6 @@ def test_secret_scan_skips_local_virtualenvs(monkeypatch):
 def test_git_revision_field_is_adjudicated_but_a_bare_hex_secret_is_not():
     hex_finding = {"type": "Hex High Entropy String"}
     revision = '  "revision": "' + "ab12" * 10 + '",'
-    assert SECRETS.is_adjudicated("data/legacy-install-ownership.json", hex_finding, revision)
+    assert SECRETS.is_adjudicated("evals/baseline/manifest.json", hex_finding, revision)
     bare = '  "token": "' + "ab12" * 10 + '",'
-    assert not SECRETS.is_adjudicated("data/legacy-install-ownership.json", hex_finding, bare)
-
-
-def test_marketplace_commit_pin_is_adjudicated_only_in_the_marketplace():
-    hex_finding = {"type": "Hex High Entropy String"}
-    pin = '        "sha": "' + "c1cc72f8" * 5 + '"'
-    assert SECRETS.is_adjudicated(".claude-plugin/marketplace.json", hex_finding, pin)
-    assert not SECRETS.is_adjudicated("docs/INSTALLATION.md", hex_finding, pin)
-    assert not SECRETS.is_adjudicated(".claude-plugin/marketplace.json", hex_finding, '        "token": "' + "c1cc72f8" * 5 + '"')
-    assert not SECRETS.is_adjudicated(".claude-plugin/marketplace.json", hex_finding, pin + ', "token": "' + "ab12" * 10 + '"')
+    assert not SECRETS.is_adjudicated("evals/baseline/manifest.json", hex_finding, bare)

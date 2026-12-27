@@ -304,14 +304,3 @@ def test_language_profiles_json_schema_redos_safety_and_installer_parity() -> No
                 assert "[^]]+" not in pattern and r"[^\]]+" not in pattern, (
                     f"unbounded bracket quantifier in {code}.{field}: {pattern}"
                 )
-
-    # Verify Unix installer inventory ships skills/blog/data/language-profiles.json
-    spec = importlib.util.spec_from_file_location("own_check", ROOT / "scripts" / "installer_ownership.py")
-    assert spec and spec.loader
-    own = importlib.util.module_from_spec(spec)
-    sys.modules[spec.name] = own
-    spec.loader.exec_module(own)
-    dests = {str(p) for p in own.build_inventory(ROOT)[0]}
-    assert "skills/blog/data/language-profiles.json" in dests
-    win = (ROOT / "scripts" / "windows_installer_ownership.ps1").read_text(encoding="utf-8")
-    assert "skills/blog/data/language-profiles.json" in win

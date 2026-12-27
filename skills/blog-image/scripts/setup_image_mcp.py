@@ -62,19 +62,20 @@ MAX_KEY_FILE_BYTES = 64 * 1024
 
 
 def find_project_mcp_json() -> Path:
-    """Find the project-level .mcp.json by locating .claude-plugin/plugin.json with name=='claude-blog'."""
-    def matches(plugin_path: Path) -> bool:
+    """Find the project-level .mcp.json by locating pyproject.toml or .mcp.example.json."""
+    def matches(manifest_path: Path) -> bool:
         try:
-            import json as _json
-            with open(plugin_path) as f:
-                return _json.load(f).get("name") == PLUGIN_NAME
-        except (OSError, _json.JSONDecodeError):
+            text = manifest_path.read_text(encoding="utf-8")
+            return 'name = "authentic"' in text or 'name = "claude-blog"' in text
+        except OSError:
             return False
     for start in (Path(__file__).resolve().parent, Path.cwd()):
         current = start
         for _ in range(5):
-            candidate = current / ".claude-plugin" / "plugin.json"
-            if candidate.exists() and matches(candidate):
+            if (current / ".mcp.example.json").is_file():
+                return current / ".mcp.json"
+            candidate = current / "pyproject.toml"
+            if candidate.is_file() and matches(candidate):
                 return current / ".mcp.json"
             parent = current.parent
             if parent == current:
@@ -91,7 +92,7 @@ def get_config_path(use_global: bool, quiet: bool = False) -> Path:
     if project_path:
         return project_path
     if not quiet:
-        print("Warning: Could not find project root (.claude-plugin/plugin.json).")
+        print("Warning: Could not find project root (pyproject.toml or .mcp.example.json).")
         print("Falling back to global settings.")
     return GLOBAL_SETTINGS_PATH
 

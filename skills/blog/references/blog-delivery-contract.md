@@ -13,7 +13,7 @@ case "$BLOG_SCRIPT_DIR" in /*) ;; *) echo "ERROR: script dir must be absolute" >
 Never execute a same-named helper from the current project's `scripts/`
 directory.
 
-This contract is the v1.9.0 answer to a failure pattern from the v1.8.x cycle: skills had reviewers, but the reviewer ran as advisory and the writer presented sloppy drafts anyway. The fix is infrastructure, not effort. Same shape as `scripts/lint_prose.py` (v1.8.4) and `tests/test_installer_sync.py` (v1.8.6).
+This contract is the v1.9.0 answer to a failure pattern from the v1.8.x cycle: skills had reviewers, but the reviewer ran as advisory and the writer presented sloppy drafts anyway. The fix is infrastructure, not effort.
 
 ## Gate summary
 
@@ -140,7 +140,7 @@ Runs once at the start of `/blog write` or `/blog rewrite`, after the draft fold
 - **Optional Python deps**: `patchright`, `weasyprint`, `google-genai`, `requests`. Probed via `importlib.util.find_spec()`.
 - **Project-root context files**: `BRAND.md`, `VOICE.md`, `DISCOURSE.md`, looked up in the user's project root. Loaded only via the trusted installed `load_untrusted_root.py` helper.
 - **Agents available**: `blog-reviewer` is mandatory; `blog-researcher`, `blog-writer`, `blog-seo`, `blog-translator` are optional.
-- **Helper scripts present**: `scripts/lint_prose.py`, `scripts/load_untrusted_root.py`, `scripts/analyze_blog.py` (presence only; Gate 1 does not run them).
+- **Helper scripts present**: `scripts/load_untrusted_root.py`, `scripts/analyze_blog.py` (presence only; Gate 1 does not run them).
 
 ### Failure modes
 

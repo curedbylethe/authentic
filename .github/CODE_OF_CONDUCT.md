@@ -2,8 +2,7 @@
 
 ## Our Pledge
 
-We as members, contributors, and leaders pledge to make participation in the
-claude-blog community a harassment-free experience for everyone, regardless of age,
+We as members, contributors, and leaders pledge to make participation in the Authentic community a harassment-free experience for everyone, regardless of age,
 body size, visible or invisible disability, ethnicity, sex characteristics, gender
 identity and expression, level of experience, education, socio-economic status,
 nationality, personal appearance, race, caste, color, religion, or sexual identity
@@ -44,9 +43,10 @@ individual is officially representing the community in public spaces.
 ## Enforcement
 
 Instances of abusive, harassing, or otherwise unacceptable behavior may be reported
-by opening a [GitHub Security Advisory](https://github.com/AgriciDaniel/claude-blog/security/advisories/new)
-(for private reporting) or by contacting the maintainer via
-[GitHub profile](https://github.com/AgriciDaniel).
+by opening a [GitHub Security Advisory](https://github.com/curedbylethe/authentic/security/advisories/new)
+(or following [SECURITY.md](../SECURITY.md) if private advisories are unavailable)
+or by contacting the maintainer via
+[GitHub](https://github.com/curedbylethe).
 
 All complaints will be reviewed and investigated promptly and fairly.
 

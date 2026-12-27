@@ -24,9 +24,8 @@ def _copy_fixture(name: str, tmp_path: Path) -> Path:
 
 
 def _make_claude_blog_root(root: Path) -> None:
-    manifest = root / ".claude-plugin" / "plugin.json"
-    manifest.parent.mkdir(parents=True, exist_ok=True)
-    manifest.write_text(json.dumps({"name": "claude-blog"}), encoding="utf-8")
+    manifest = root / "pyproject.toml"
+    manifest.write_text('[project]\nname = "authentic"\n', encoding="utf-8")
 
 
 def _git(cwd: Path, *args: str) -> None:
@@ -199,15 +198,14 @@ def test_docs_post_is_gated_outside_a_claude_blog_checkout(tmp_path):
 
 
 def test_exclusion_needs_the_claude_blog_manifest_name(tmp_path):
-    manifest = tmp_path / ".claude-plugin" / "plugin.json"
-    manifest.parent.mkdir()
-    manifest.write_text(json.dumps({"name": "someone-elses-plugin"}), encoding="utf-8")
+    manifest = tmp_path / "pyproject.toml"
+    manifest.write_text('[project]\nname = "someone-elses-plugin"\n', encoding="utf-8")
     post = tmp_path / "docs" / "post.md"
     post.parent.mkdir()
     post.write_text("---\ntitle: T\ndescription: D\n---\n", encoding="utf-8")
 
     assert not quality_gate.is_excluded_path(post, root=tmp_path)
-    manifest.write_text("not json", encoding="utf-8")
+    manifest.write_text("", encoding="utf-8")
     assert not quality_gate.is_excluded_path(post, root=tmp_path)
 
 

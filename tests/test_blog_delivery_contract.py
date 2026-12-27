@@ -178,27 +178,6 @@ def test_pyproject_declares_presentation_group() -> None:
             f"pyproject.toml `presentation` group must include {dep}"
 
 
-def test_installers_ship_all_new_scripts() -> None:
-    """Delivery helpers belong to the shared install and receipt inventory.
-
-    Unix inventory is executed here. Windows checks are source-only and its
-    disposable native smoke remains a separate environment gate.
-    """
-    spec = importlib.util.spec_from_file_location("delivery_installer_ownership", ROOT / "scripts/installer_ownership.py")
-    ownership = importlib.util.module_from_spec(spec)
-    sys.modules[spec.name] = ownership
-    spec.loader.exec_module(ownership)
-    destinations = {str(relative) for relative in ownership.build_inventory(ROOT)[0]}
-    for script in ("blog_preflight.py", "blog_render.py", "generate_hero.py"):
-        assert f"scripts/{script}" in destinations, f"installer inventory missing {script}"
-    assert 'scripts/installer_ownership.py"' in (ROOT / "uninstall.sh").read_text(encoding="utf-8")
-    windows = (ROOT / "scripts/windows_installer_ownership.ps1").read_text(encoding="utf-8")
-    assert "-Filter '*.py'" in windows
-    assert 'Add-CBPlanFile $plan $scriptFile.FullName "scripts/$($scriptFile.Name)"' in windows
-    assert "Read-CBReceipt $manifest $profile" in windows
-    assert "Invoke-ClaudeBlogUninstall" in (ROOT / "uninstall.ps1").read_text(encoding="utf-8")
-
-
 # ---------------------------------------------------------------------------
 # Functional regression tests (v1.9.0 hostile-review fix D3).
 # These tests actually invoke the scripts against synthesized fixtures and
@@ -451,7 +430,7 @@ def test_preflight_rejects_symlink_report_output(tmp_path: Path) -> None:
 def test_reference_count_coherence() -> None:
     """The number declared in skills/blog/SKILL.md must agree with the
     actual count in skills/blog/references/, and with the count claimed in
-    docs/ARCHITECTURE.md and CLAUDE.md."""
+    docs/ARCHITECTURE.md."""
     refs_dir = ROOT / "skills" / "blog" / "references"
     actual = sum(1 for p in refs_dir.iterdir() if p.is_file() and p.suffix == ".md")
 
@@ -469,14 +448,6 @@ def test_reference_count_coherence() -> None:
     declared_arch = int(m.group(1))
     assert declared_arch == actual, (
         f"docs/ARCHITECTURE.md says {declared_arch}; filesystem has {actual}"
-    )
-
-    claude_text = (ROOT / "CLAUDE.md").read_text(encoding="utf-8")
-    m = re.search(r"(\d+) reference docs", claude_text)
-    assert m, "CLAUDE.md must declare reference doc count"
-    declared_claude = int(m.group(1))
-    assert declared_claude == actual, (
-        f"CLAUDE.md says {declared_claude}; filesystem has {actual}"
     )
 
 

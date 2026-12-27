@@ -1,28 +1,26 @@
 name: Bug Report
-description: Report a bug in claude-blog
+description: Report a bug in Authentic
 labels: ["bug"]
 body:
   - type: markdown
     attributes:
       value: |
-        Thanks for taking the time to report a bug! Please fill out the form below.
+        Thanks for reporting a bug! Please fill out the details below.
 
   - type: textarea
     id: bug-description
     attributes:
       label: Describe the bug
-      description: A clear and concise description of what the bug is.
-      placeholder: "When I run /blog write ..., the following error appears..."
+      description: A clear and concise description of what failed.
     validations:
       required: true
 
   - type: textarea
     id: command-used
     attributes:
-      label: Command used
-      description: The exact command that triggered the bug.
+      label: Skill or command used
+      description: The exact skill invocation or command that triggered the bug.
       render: shell
-      placeholder: "/blog write 'how to use claude code'"
     validations:
       required: true
 
@@ -30,7 +28,6 @@ body:
     id: expected-behavior
     attributes:
       label: Expected behavior
-      description: What did you expect to happen?
     validations:
       required: true
 
@@ -38,7 +35,7 @@ body:
     id: actual-behavior
     attributes:
       label: Actual behavior
-      description: What actually happened? Include any error messages.
+      description: Include relevant error messages without secrets or private data.
     validations:
       required: true
 
@@ -55,10 +52,10 @@ body:
       required: true
 
   - type: input
-    id: claude-code-version
+    id: runtime-version
     attributes:
-      label: Claude Code version
-      placeholder: "e.g. 2.1.296 (output of claude --version)"
+      label: Agent runtime and version
+      placeholder: "e.g. Claude Code, Codex, or OpenCode version"
     validations:
       required: true
 
@@ -66,19 +63,6 @@ body:
     id: python-version
     attributes:
       label: Python version
-      placeholder: "e.g. 3.12.1"
-    validations:
-      required: true
-
-  - type: dropdown
-    id: install-method
-    attributes:
-      label: Install method
-      options:
-        - Plugin marketplace install (/plugin install)
-        - Git clone + install.sh (Unix)
-        - Manual clone
-        - Windows PowerShell installer (install.ps1)
-        - Other
+      placeholder: "e.g. 3.13.18"
     validations:
       required: true

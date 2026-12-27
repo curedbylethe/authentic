@@ -8,8 +8,8 @@ authors:
   - given-names: Daniel
     family-names: Agrici
     alias: AgriciDaniel
-repository-code: "https://github.com/AgriciDaniel/claude-blog"
-url: "https://claude-blog.md"
+repository-code: "https://github.com/curedbylethe/authentic"
+url: "https://github.com/curedbylethe/authentic"
 license: MIT
 version: 2.4.1
 date-released: "2026-12-15"
