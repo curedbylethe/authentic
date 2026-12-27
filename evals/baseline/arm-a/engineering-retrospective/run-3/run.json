@@ -1,0 +1,42 @@
+{
+  "arm": "arm-a",
+  "cost_usd": 0.033684099999999995,
+  "date": "2026-12-27T23:34:03.924710+00:00",
+  "duration_ms": 11974,
+  "error": null,
+  "exit_code": 0,
+  "fixture": "engineering-retrospective",
+  "fixtures": {
+    "revision": "67437a29bf755c0ce0c73cda3b44fb5298a4b9b0"
+  },
+  "gate_summary": null,
+  "model": {
+    "requested": "sonnet",
+    "resolved": [
+      "claude-sonnet-5-6"
+    ]
+  },
+  "num_turns": 4,
+  "output_source": "output.md",
+  "run": 3,
+  "settings": {
+    "allowed_tools": "Read,Glob,Grep,Write,Edit",
+    "disable_slash_commands": true,
+    "effort": "medium",
+    "no_session_persistence": true,
+    "permission_mode": "acceptEdits",
+    "permission_prompts": "none",
+    "runtime": "claude",
+    "runtime_version": "2.1.358 (Claude Code)",
+    "safe_mode": true,
+    "setting_sources": "",
+    "strict_mcp_config": true
+  },
+  "status": "completed",
+  "stopped_by_gate": null,
+  "tool": {
+    "name": "none (bare model)",
+    "revision": null
+  },
+  "visible_skills_check": "safe-mode + disable-slash-commands (no writing skills visible)"
+}
