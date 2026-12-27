@@ -236,7 +236,7 @@
       "path": "evals/baseline/arm-b/technical-article/run-3",
       "run": 3,
       "status": "blocked_by_gate",
-      "stopped_by_gate": "gate_1"
+      "stopped_by_gate": "gate_2"
     }
   ],
   "runtime": "claude",

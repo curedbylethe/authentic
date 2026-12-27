@@ -222,7 +222,7 @@
     "strict_mcp_config": true
   },
   "status": "blocked_by_gate",
-  "stopped_by_gate": "gate_1",
+  "stopped_by_gate": "gate_2",
   "tool": {
     "name": "claude-blog",
     "revision": "c513e548d083446c50807536ca6bdf907c127ce1"
