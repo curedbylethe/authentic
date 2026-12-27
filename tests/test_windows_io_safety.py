@@ -46,14 +46,10 @@ def _function_contains_name(node: ast.AST, attr_name: str) -> bool:
 def test_every_non_directory_os_open_uses_o_binary() -> None:
     """Prevent Windows O_TEXT corruption (0x1A EOF truncation and CRLF translation)."""
     scan_roots = [ROOT / "scripts", *(ROOT / "skills").glob("*/scripts")]
-    # Unix-only ownership engine intentionally opens POSIX directories via dir_fd.
-    unix_only = {ROOT / "scripts" / "installer_ownership.py"}
     offenders: list[str] = []
 
     for directory in scan_roots:
         for path in sorted(directory.glob("*.py")):
-            if path in unix_only:
-                continue
             tree = ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
             parents: dict[ast.AST, ast.AST] = {}
             for parent in ast.walk(tree):

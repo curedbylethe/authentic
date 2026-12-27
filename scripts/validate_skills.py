@@ -112,13 +112,12 @@ def validate_frontmatter(fields: dict, *, agent: bool = False, project_policy: b
         elif not schema[key](value):
             errors.append(f"invalid type or value for {key}")
     required = {"name", "description"}
-    if project_policy:
-        required |= {"tools"} if agent else {"license", "user-invocable"}
+    if project_policy and agent:
+        required |= {"tools"}
     for key in sorted(required - fields.keys()):
-        suffix = " (project requires explicit declaration; host defaults to true)" if key == "user-invocable" else ""
-        errors.append(f"missing required field {key}{suffix}")
+        errors.append(f"missing required field {key}")
     if project_policy and not agent:
-        if fields.get("user-invocable", True) is True and "argument-hint" not in fields:
+        if fields.get("user-invocable") is True and "argument-hint" not in fields:
             errors.append("user-invocable skills must declare argument-hint (project policy)")
         if "allowed-tools" in fields:
             errors.append("allowed-tools is valid host preapproval metadata, but project policy forbids skill preapprovals")

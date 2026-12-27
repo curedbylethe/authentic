@@ -81,7 +81,7 @@ def _project_version() -> str:
 CONTRACT_REF = "skills/blog/references/blog-delivery-contract.md"
 REQUIRED_AGENTS = ("blog-reviewer",)
 OPTIONAL_AGENTS = ("blog-researcher", "blog-writer", "blog-seo", "blog-translator")
-REQUIRED_SCRIPTS = ("scripts/lint_prose.py", "scripts/load_untrusted_root.py", "scripts/analyze_blog.py")
+REQUIRED_SCRIPTS = ("scripts/load_untrusted_root.py", "scripts/analyze_blog.py")
 VIEWPORTS = [
     {"name": "mobile", "width": 375, "height": 812},
     {"name": "tablet", "width": 768, "height": 1024},
@@ -89,7 +89,7 @@ VIEWPORTS = [
 ]
 CONTRACT_VERSION = _project_version()
 HEAD_TIMEOUT = 10
-USER_AGENT = f"claude-blog/{CONTRACT_VERSION} preflight (+https://github.com/AgriciDaniel/claude-blog)"
+USER_AGENT = f"authentic/{CONTRACT_VERSION} preflight (+https://github.com/curedbylethe/authentic)"
 EXTERNAL_LINKS_ALLOWED_FILE = "external-links.allowed"
 ALLOWED_HTTP_SCHEMES = frozenset({"http", "https"})
 GOOGLEBOT_HTML_BYTE_LIMIT = 2 * 1024 * 1024

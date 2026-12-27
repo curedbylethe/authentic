@@ -1,7 +1,7 @@
 [build-system]
 # Required so `pip install -e ".[dev]"` works in CI. Without this, setuptools
 # falls back to legacy and refuses with "Multiple top-level packages discovered
-# in a flat-layout" because the repo root has assets/, skills/, agents/, etc.
+# in a flat-layout" because the repo root has skills/, agents/, etc.
 # The reviewed build floor also covers GHSA-h35f-9h28-mq5c, fixed in 83.0.0.
 requires = ["setuptools>=83.0.0", "wheel"]
 build-backend = "setuptools.build_meta"
@@ -24,11 +24,11 @@ authors = [
 ]
 
 [project.urls]
-homepage = "https://github.com/AgriciDaniel/claude-blog"
-repository = "https://github.com/AgriciDaniel/claude-blog"
-issues = "https://github.com/AgriciDaniel/claude-blog/issues"
-documentation = "https://github.com/AgriciDaniel/claude-blog/tree/main/docs"
-changelog = "https://github.com/AgriciDaniel/claude-blog/blob/main/CHANGELOG.md"
+homepage = "https://github.com/curedbylethe/authentic"
+repository = "https://github.com/curedbylethe/authentic"
+issues = "https://github.com/curedbylethe/authentic/issues"
+documentation = "https://github.com/curedbylethe/authentic/tree/main/docs"
+changelog = "https://github.com/curedbylethe/authentic/blob/main/CHANGELOG.md"
 
 [project.optional-dependencies]
 core = [

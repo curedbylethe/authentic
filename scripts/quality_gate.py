@@ -20,9 +20,9 @@ Path handling is deliberately strict:
 - Hook mode (``--select``) and ``--staged`` receive every changed Markdown file
   from Git or pre-commit, so they apply the filter and skip non-posts.
 - The docs/, skills/, tests/, templates/ and references/ exclusion applies only
-  inside a checkout of claude-blog (a ``.claude-plugin/plugin.json`` named
-  ``claude-blog`` above the file). In any other repository a post under docs/
-  is gated like any other post.
+  inside a checkout of this repository (a ``pyproject.toml`` named
+  ``claude-blog`` or ``authentic`` above the file). In any other repository a
+  post under docs/ is gated like any other post.
 - Whatever is skipped is counted in the output, so a pass is never silent
   about what it did not check.
 
@@ -56,13 +56,16 @@ MISSING_FRONTMATTER = (
 
 
 def _is_claude_blog_root(directory: Path) -> bool:
-    """Return True when directory is the root of a claude-blog checkout."""
-    manifest = directory / ".claude-plugin" / "plugin.json"
+    """Return True when directory is the root of an authentic or claude-blog checkout."""
+    manifest = directory / "pyproject.toml"
     try:
-        data = json.loads(manifest.read_text(encoding="utf-8"))
-    except (OSError, UnicodeDecodeError, ValueError):
+        text = manifest.read_text(encoding="utf-8")
+    except (OSError, UnicodeDecodeError):
         return False
-    return isinstance(data, dict) and data.get("name") == "claude-blog"
+    return (
+        'name = "authentic"' in text
+        or 'name = "claude-blog"' in text
+    )
 
 
 def _find_claude_blog_root(path: Path) -> Path | None:
@@ -77,9 +80,9 @@ def _find_claude_blog_root(path: Path) -> Path | None:
 def is_excluded_path(file_path: str | Path, root: Path | None = None) -> bool:
     """Return True when the path is inside one of claude-blog's own non-post trees.
 
-    The exclusion applies only when the file sits in a claude-blog checkout:
-    ``root`` (when given) or the nearest ancestor holding a claude-blog
-    ``.claude-plugin/plugin.json``. Everywhere else nothing is excluded.
+    The exclusion applies only when the file sits in an authentic or claude-blog
+    checkout: ``root`` (when given) or the nearest ancestor holding a matching
+    ``pyproject.toml``. Everywhere else nothing is excluded.
     """
     absolute_path = Path(os.path.abspath(os.fspath(file_path)))
     if root is None:

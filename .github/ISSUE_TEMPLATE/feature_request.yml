@@ -1,5 +1,5 @@
 name: Feature Request
-description: Suggest a new feature or improvement for claude-blog
+description: Suggest a new feature or improvement for Authentic
 labels: ["enhancement"]
 body:
   - type: markdown
@@ -11,8 +11,7 @@ body:
     id: problem
     attributes:
       label: Problem or use case
-      description: What problem does this feature solve? What workflow is missing?
-      placeholder: "Currently, /blog write doesn't support... I often need to..."
+      description: What problem does this solve or what workflow is missing?
     validations:
       required: true
 
@@ -20,8 +19,7 @@ body:
     id: proposed-solution
     attributes:
       label: Proposed solution
-      description: Describe the feature you'd like. How would it work?
-      placeholder: "A new /blog X command that..."
+      description: Describe the requested change and how it fits Authentic.
     validations:
       required: true
 
@@ -29,21 +27,16 @@ body:
     id: area
     attributes:
       label: Area
-      description: Which part of claude-blog does this affect?
       options:
+        - Editorial core
         - Writing and editing
-        - SEO, schema, and AI citations
-        - Research, briefs, and strategy
-        - Media, audio, images, and charts
-        - Google, analytics, and content decay
-        - Multilingual and localization
-        - Brand, persona, discourse, and style
-        - Topic clusters, FLOW, and planning
-        - CMS, taxonomy, and repurposing
-        - Quality gates, audit, and fact-checking
+        - Review and rewriting
+        - Author voice and memory
+        - Blog pack
+        - Genres and platforms
+        - Evaluation and quality gates
         - Installer / setup
         - Documentation
-        - New command / skill
         - Other
     validations:
       required: true
@@ -52,10 +45,8 @@ body:
     id: alternatives
     attributes:
       label: Alternatives considered
-      description: Any workarounds you've tried or alternative approaches you considered.
 
   - type: textarea
     id: additional-context
     attributes:
       label: Additional context
-      description: Any other context, screenshots, or examples that would help.

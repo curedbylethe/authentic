@@ -69,7 +69,6 @@ The Claude Blog Brain is vendored at `./brain` as a self-contained, evidence-gat
 |                  |  |  cognitive_load        |
 +------------------+  |  discourse_research    |
                       |  load_untrusted_root   |
-                      |  lint_prose            |
                       |  sync_flow             |
                       +------------------------+
 ```
@@ -189,14 +188,13 @@ Structural templates for different content types. Each template defines
 section structure, word count targets, and format-specific guidance.
 See [TEMPLATES.md](TEMPLATES.md) for the full reference.
 
-### 6. Root-Level Python Scripts (23)
+### 6. Root-Level Python Scripts (18)
 
 **Location**: `scripts/*.py`
 
-Twenty-three Python helpers live at the repository root (count them with
-`ls scripts/*.py | wc -l`; `scripts/windows_installer_ownership.ps1` is the
-PowerShell twin of the ownership engine and is not counted). They support the
-orchestrator, the delivery contract, the installers and the CI checks.
+Eighteen Python helpers live at the repository root (count them with
+`ls scripts/*.py | wc -l`). They support the
+orchestrator, the delivery contract, and the CI checks.
 Interfaces and output formats are documented by each helper (`--help`);
 dependencies are stdlib-only or narrowly pinned.
 
@@ -208,7 +206,6 @@ dependencies are stdlib-only or narrowly pinned.
 | `blog_preflight.py` | Runs the 5-gate Blog Delivery Contract (Gates 1, 2, 3, 5 plus the Gate 4 nonce and digest checks); `--init-review-nonce` issues the review nonce | v1.9.0 |
 | `blog_render.py` | md -> html -> pdf renderer; XSS-safe JSON-LD via `</`->`<\/`; O_NOFOLLOW symlink refusal; frontmatter validation; embeds `blog-source-sha256`; refuses `.html` input | v1.9.0 |
 | `blog_studio_status.py` | Read-only inspector for the saved preflight report's `evidence` object; prints status JSON for `--draft`, `--project-root`, and `--expected-run` | v2.3.2 |
-| `check_google_currentness.py` | Checks the reviewed Google update ledger against official machine-readable feeds | Maintenance |
 | `check_secrets.py` | Fails on unadjudicated detect-secrets findings without printing raw values | Maintenance |
 | `cognitive_load.py` | Per-section concept-density analyzer (entities, numerics, jargon, forward refs, clause depth) | v1.8.0 |
 | `consistency_check.py` | Validates repository-local references and FLOW prompt locks | Maintenance |
@@ -216,14 +213,10 @@ dependencies are stdlib-only or narrowly pinned.
 | `dependency_smoke.py` | Offline initialization smoke checks for the optional runtimes | Maintenance |
 | `discourse_research.py` | Discourse-brief synthesis from SERP JSON; depth-bounded parsing; path-traversal guards | v1.8.0 |
 | `generate_hero.py` | Hero image ladder: Banana MCP -> Gemini API (only with `--allow-paid`) -> Unsplash/Pexels/Pixabay -> Openverse; keeps a valid existing hero | v1.9.0 |
-| `installer_ownership.py` | Shared Unix legacy/v2 ownership verification, migration and rollback | v2.3.0 |
-| `lint_prose.py` | Fence-aware prose-hygiene linter (no em-dash, en-dash, ` -- `); CI-enforced | v1.8.4 |
 | `load_untrusted_root.py` | Code-enforced BRAND/VOICE/DISCOURSE fencing with CSPRNG nonces; O_NOFOLLOW + size cap | v1.8.3 |
 | `quality_gate.py` | Pre-commit gate: block posts scoring < 70; fail-closed on bad paths and missing frontmatter; `--select` is the pre-commit hook mode that skips Markdown files that are not blog posts | v1.10.0 |
 | `style_learn.py` | Author voice-profile learner from sample posts | v1.10.0 |
 | `sync_flow.py` | Pulls FLOW reference prompts from upstream; sandboxed; stdlib-only | v1.7.0 |
-| `sync_google_updates.py` | Synchronizes the canonical Google update ledger into the Blog Brain | Maintenance |
-| `validate_public_release.py` | Read-only validation of a prepared public worktree | Maintenance |
 | `validate_skills.py` | Real-YAML validation of skill and agent frontmatter plus the maintained bundle contract | Maintenance |
 
 ---
@@ -430,8 +423,6 @@ Platform detection affects:
 
 1. Create `skills/blog-<name>/SKILL.md` with YAML frontmatter
 2. Add routing logic to `skills/blog/SKILL.md` orchestrator
-3. Update `install.sh` and `install.ps1` to copy the new sub-skill
-4. Update `uninstall.sh` to remove it
 
 ### Adding a New Agent
 
@@ -443,7 +434,6 @@ Platform detection affects:
 
 1. Create `skills/blog/references/<topic>.md`
 2. Document when to load it in the orchestrator
-3. Update `install.sh` to copy the new reference file
 
 ### Adding a New Template
 
@@ -543,8 +533,8 @@ them. The test count is deliberately not quoted here (run
 `python3 -m pytest --collect-only -q | tail -1`).
 v1.8.0+ adds three project-root context files (BRAND.md / VOICE.md /
 DISCOURSE.md, auto-loaded via `scripts/load_untrusted_root.py` with
-CSPRNG nonce fencing). v1.8.4+ enforces prose hygiene and version
-coherence via CI (see `scripts/lint_prose.py`, `tests/test_version_coherence.py`).
+CSPRNG nonce fencing). v1.8.4+ enforces version
+coherence via CI (see `tests/test_version_coherence.py`).
 v1.9.0 adds the 5-gate Blog Delivery Contract (see
 `skills/blog/references/blog-delivery-contract.md`) and a pytest suite that
 includes mutation-test-verified XSS, symlink, and frontmatter regression

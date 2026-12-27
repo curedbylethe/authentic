@@ -95,25 +95,16 @@ PLACEHOLDER_RE = re.compile(r"^\$\{([A-Za-z_][A-Za-z0-9_]*)\}$")
 
 
 def find_project_mcp_json() -> Path:
-    """Find the project-level .mcp.json by looking for .claude-plugin/plugin.json."""
-    current = Path(__file__).resolve().parent
-    for _ in range(10):
-        candidate = current / ".claude-plugin" / "plugin.json"
-        if candidate.exists():
-            return current / ".mcp.json"
-        parent = current.parent
-        if parent == current:
-            break
-        current = parent
-    current = Path.cwd()
-    for _ in range(10):
-        candidate = current / ".claude-plugin" / "plugin.json"
-        if candidate.exists():
-            return current / ".mcp.json"
-        parent = current.parent
-        if parent == current:
-            break
-        current = parent
+    """Find the project-level .mcp.json by looking for .mcp.example.json or pyproject.toml."""
+    for start in (Path(__file__).resolve().parent, Path.cwd()):
+        current = start
+        for _ in range(10):
+            if (current / ".mcp.example.json").is_file() or (current / "pyproject.toml").is_file():
+                return current / ".mcp.json"
+            parent = current.parent
+            if parent == current:
+                break
+            current = parent
     return None
 
 

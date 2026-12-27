@@ -2,9 +2,7 @@
 
 from __future__ import annotations
 
-import importlib.util
 import json
-import sys
 from datetime import date
 from pathlib import Path
 from urllib.parse import urlparse
@@ -21,13 +19,8 @@ SCHEMA_REFERENCE_PATH = REPO_ROOT / "skills" / "blog" / "references" / "schema-s
 CRAWLER_REFERENCE_PATH = (
     REPO_ROOT / "skills" / "blog" / "references" / "ai-crawler-guide.md"
 )
-BRAIN_LEDGER_PATH = REPO_ROOT / "brain" / "data" / "google-updates.json"
 LANDSCAPE_PATH = (
     REPO_ROOT / "skills" / "blog" / "references" / "google-landscape-2026.md"
-)
-CURRENTNESS_SCRIPT_PATH = REPO_ROOT / "scripts" / "check_google_currentness.py"
-CURRENTNESS_WORKFLOW_PATH = (
-    REPO_ROOT / ".github" / "workflows" / "google-currentness.yml"
 )
 
 
@@ -37,17 +30,6 @@ def _load_ledger() -> dict:
 
 def _normalized(text: str) -> str:
     return " ".join(text.split())
-
-
-def _load_currentness_module():
-    spec = importlib.util.spec_from_file_location(
-        "google_currentness_test", CURRENTNESS_SCRIPT_PATH
-    )
-    assert spec and spec.loader
-    module = importlib.util.module_from_spec(spec)
-    sys.modules[spec.name] = module
-    spec.loader.exec_module(module)
-    return module
 
 
 def test_google_updates_ledger_shape_and_currentness() -> None:
@@ -147,94 +129,6 @@ def test_platform_availability_conflict_keeps_both_google_sources() -> None:
     assert entry["additional_source_urls"] == [
         "https://support.google.com/webmasters/answer/17148418?hl=en-GB"
     ]
-
-
-def test_brain_ledger_is_an_exact_projection_of_the_canonical_ledger() -> None:
-    assert BRAIN_LEDGER_PATH.read_bytes() == LEDGER_PATH.read_bytes()
-
-
-def test_currentness_evaluator_distinguishes_current_and_refresh_required() -> None:
-    module = _load_currentness_module()
-    # Exercise evaluator behavior against a frozen review date. The canonical
-    # ledger advances independently as new primary-source evidence is reviewed.
-    ledger = _load_ledger()
-    ledger["last_verified"] = "2026-08-25"
-
-    current = module.evaluate(
-        ledger,
-        as_of=date(2026, 9, 24),
-        max_age_days=31,
-        source_dates={
-            "search-docs-updates": date(2026, 8, 20),
-            "search-status": date(2026, 8, 18),
-        },
-    )
-    assert current["status"] == "current"
-
-    newer_source = module.evaluate(
-        ledger,
-        as_of=date(2026, 8, 26),
-        max_age_days=31,
-        source_dates={"search-status": date(2026, 8, 26)},
-    )
-    assert newer_source["status"] == "refresh_required"
-    assert "newer than" in newer_source["reasons"][0]
-
-    stale = module.evaluate(
-        ledger,
-        as_of=date(2026, 9, 26),
-        max_age_days=31,
-        source_dates={},
-    )
-    assert stale["status"] == "refresh_required"
-    assert "32 days old" in stale["reasons"][0]
-
-
-def test_currentness_parsers_read_official_feed_shapes() -> None:
-    module = _load_currentness_module()
-    status_payload = json.dumps(
-        [
-            {
-                "service_name": "Serving",
-                "begin": "2026-08-24T00:00:00+00:00",
-            },
-            {
-                "service_name": "Ranking",
-                "begin": "2026-08-18T16:27:00+00:00",
-            },
-        ]
-    ).encode()
-    rss_payload = b"""<?xml version='1.0'?>
-    <rss><channel><item>
-      <pubDate>Thu, 20 Aug 2026 00:00:00 +0000</pubDate>
-    </item></channel></rss>"""
-
-    assert module.latest_ranking_incident(status_payload) == date(2026, 8, 18)
-    assert module.latest_documentation_update(rss_payload) == date(2026, 8, 20)
-
-
-def test_currentness_checker_rejects_untrusted_automated_source_urls() -> None:
-    module = _load_currentness_module()
-    ledger = _load_ledger()
-    ledger["source_watch"][0]["url"] = "http://127.0.0.1/private"
-
-    try:
-        module._automated_sources(ledger)
-    except ValueError as exc:
-        assert "not allowlisted" in str(exc)
-    else:
-        raise AssertionError("untrusted automated source URL was accepted")
-
-
-def test_scheduled_currentness_workflow_is_read_only() -> None:
-    workflow = CURRENTNESS_WORKFLOW_PATH.read_text(encoding="utf-8")
-
-    assert "schedule:" in workflow and "workflow_dispatch:" in workflow
-    assert "contents: read" in workflow
-    assert "check_google_currentness.py" in workflow
-    assert "sync_google_updates.py --root . --check" in workflow
-    assert "issues: write" not in workflow
-    assert "contents: write" not in workflow
 
 
 def test_unverified_entries_cannot_masquerade_as_verified() -> None:

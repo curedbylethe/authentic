@@ -1,20 +1,15 @@
 # Default owner for all files
-* @AgriciDaniel
+* @curedbylethe
 
 # Security-critical paths require explicit review
-skills/ @AgriciDaniel
-agents/ @AgriciDaniel
-scripts/ @AgriciDaniel
-data/ @AgriciDaniel
-brain/ @AgriciDaniel
-pyproject.toml @AgriciDaniel
-*.lock @AgriciDaniel
-.claude-plugin/ @AgriciDaniel
-.mcp.json @AgriciDaniel
-.mcp.example.json @AgriciDaniel
-.gitignore @AgriciDaniel
-install.sh @AgriciDaniel
-install.ps1 @AgriciDaniel
-uninstall.sh @AgriciDaniel
-uninstall.ps1 @AgriciDaniel
-.github/workflows/ @AgriciDaniel
+skills/ @curedbylethe
+agents/ @curedbylethe
+scripts/ @curedbylethe
+data/ @curedbylethe
+pyproject.toml @curedbylethe
+*.lock @curedbylethe
+.mcp.json @curedbylethe
+.mcp.example.json @curedbylethe
+.gitignore @curedbylethe
+SECURITY.md @curedbylethe
+.github/workflows/ @curedbylethe

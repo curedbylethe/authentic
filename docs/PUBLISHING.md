@@ -1,7 +1,7 @@
 # Publishing Workflow
 
 This guide is for maintainers publishing releases from the public
-[`AgriciDaniel/claude-blog`](https://github.com/AgriciDaniel/claude-blog)
+[`curedbylethe/authentic`](https://github.com/curedbylethe/authentic)
 repository. Contributors should open a pull request rather than pushing
 directly to `main`.
 
@@ -13,10 +13,9 @@ directly to `main`.
 
    ```bash
    python3 -m pytest tests/ -q
-   python3 scripts/lint_prose.py --root .
+   python3 scripts/validate_skills.py --root .
    python3 scripts/consistency_check.py --root .
-   python3 scripts/validate_public_release.py --root .
-   claude plugin validate .
+   python3 scripts/check_secrets.py
    git diff --check
    ```
 
@@ -31,7 +30,6 @@ directly to `main`.
 
 Keep the release version coherent across the canonical version surfaces:
 
-- `.claude-plugin/plugin.json`
 - `pyproject.toml`
 - `CITATION.cff`, including `date-released`
 - `skills/blog/SKILL.md`
@@ -56,7 +54,7 @@ git verify-tag vX.Y.Z
 git push origin refs/tags/vX.Y.Z
 
 gh release create vX.Y.Z \
-  --repo AgriciDaniel/claude-blog \
+  --repo curedbylethe/authentic \
   --verify-tag \
   --fail-on-no-commits \
   --generate-notes \

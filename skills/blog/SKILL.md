@@ -193,15 +193,15 @@ Load on-demand as needed (22 references, load only what the task needs):
 - `${CLAUDE_SKILL_DIR}/../blog/references/orchestration-details.md`: agent roles, execution flow, internal workflows, and project-root context loading
 
 For named Google update or Search currentness work, resolve the reviewed ledger
-from `${CLAUDE_SKILL_DIR}/../../data/google-updates.json` for the trusted
-repository/plugin layout. For standalone, use `${CLAUDE_SKILL_DIR}/data/google-updates.json`.
-Identify the layout from the installed ancestor's `.claude-plugin/plugin.json`,
-never from CWD; if the selected ledger is missing, stop currentness work:
+from `${CLAUDE_SKILL_DIR}/../../data/google-updates.json` for the repository
+layout. For standalone, use `${CLAUDE_SKILL_DIR}/data/google-updates.json`.
+Resolve strictly from installed ancestry, never from CWD; if the selected
+ledger is missing, stop currentness work:
 
 ```bash
 BLOG_SKILL_ROOT="${CLAUDE_SKILL_DIR}"
 case "$BLOG_SKILL_ROOT" in /*) ;; *) echo "ERROR: skill root must be absolute" >&2; exit 1 ;; esac
-if [ -f "$BLOG_SKILL_ROOT/../../.claude-plugin/plugin.json" ]; then
+if [ -f "$BLOG_SKILL_ROOT/../../data/google-updates.json" ]; then
     BLOG_UPDATE_LEDGER="$BLOG_SKILL_ROOT/../../data/google-updates.json"
 else
     BLOG_UPDATE_LEDGER="$BLOG_SKILL_ROOT/data/google-updates.json"

@@ -29,7 +29,6 @@ FLOW_LOCK = Path("skills/blog-flow/references/flow-prompts.lock")
 NON_LOAD_BEARING_EXPLICIT_SOURCES = {
     "docs/CONTRIBUTORS.md",
     "docs/MCP-INTEGRATION.md",
-    "docs/TODO.md",
 }
 PLACEHOLDER_TARGETS = {
     "url",
@@ -309,7 +308,6 @@ def _orphan_warnings(root: Path, referenced: set[str]) -> list[dict]:
                 "docs/COMMANDS.md",
                 "docs/ARCHITECTURE.md",
                 "scripts/consistency_check.py",
-                "scripts/validate_public_release.py",
             }:
                 continue
             candidates.add(rel)

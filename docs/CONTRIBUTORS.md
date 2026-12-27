@@ -32,9 +32,9 @@ Seven rounds of hostile re-audit (cybersecurity + GitHub + documentation + code-
 - **v1.8.1**: closed 27 findings from a three-track audit (catastrophic `parse_engagement` regex bug, indirect prompt injection on project-root auto-load, path-traversal hardening, NOTICE attribution).
 - **v1.8.2**: per-load nonce contract + project-wide ASCII em-dash cleanup (script-driven, missed unicode em-dashes).
 - **v1.8.3**: code-CAPABLE nonce defense via `scripts/load_untrusted_root.py` + 6 HIGH prose breakages + O(n^2) DoS close.
-- **v1.8.4**: CI prose-hygiene linter (`scripts/lint_prose.py`) + version-coherence check + 30 unicode em-dashes cleaned (the v1.8.2/v1.8.3 cleanup missed unicode).
-- **v1.8.5**: CLAUDE.md / ARCHITECTURE.md updates + `tests/test_lint_prose.py` + OUTERMOST nonce-authority instruction + command-coherence regression test.
-- **v1.8.6**: installer-sync fix (the v1.8.0+ helpers were never copied by install.sh) + 10 stale sub-skill SKILL.md versions resolved + sub-skill coherence test + 4-backtick fence handling + YAML-quote-tolerant version regex.
+- **v1.8.4**: Added CI prose-hygiene linting (removed during the Authentic bootstrap), version-coherence check, and unicode em-dash cleanup.
+- **v1.8.5**: Updated `CLAUDE.md` and `ARCHITECTURE.md`, added prose-lint tests (removed during the Authentic bootstrap), OUTERMOST nonce-authority instruction, and command-coherence regression test.
+- **v1.8.6**: Fixed installer sync for v1.8.0+ helpers, resolved 10 stale sub-skill versions, and added sub-skill coherence checks, 4-backtick fence handling, and YAML-quote-tolerant version regex.
 
 Calibrated score arc: 68/100 (v1.8.0) -> ~91/100 plateau (v1.8.5) -> ~96/100 (v1.8.6 ceiling per /best-practices kernel; 100/100 is structurally unreachable per the asymptote analysis in CHANGELOG v1.8.5).
 

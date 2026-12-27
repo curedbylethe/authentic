@@ -365,12 +365,10 @@ Sources:
 Maintainer steps, run against a trusted checkout of this repository (`<repo-root>` is
 its absolute path):
 
-1. Run `python3 "<repo-root>/scripts/check_google_currentness.py" --root "<repo-root>" --json`.
-2. Review all manual sources in `data/google-updates.json`.
-3. Add only claims directly supported by the cited source.
-4. Keep source conflicts and pending impact explicit.
-5. Run `python3 "<repo-root>/scripts/sync_google_updates.py" --root "<repo-root>"`.
-6. Run the Google ledger tests and repository release gates.
+1. Review all manual sources in `data/google-updates.json`.
+2. Add only claims directly supported by the cited source.
+3. Keep source conflicts and pending impact explicit.
+4. Run the Google ledger tests and repository test gates.
 
-The automated checker reports new source dates and stale reviews. It never
-creates guidance, changes scoring, or decides what an update targeted.
+Reviewers should check source dates and stale entries manually. Updates never
+create guidance, change scoring, or decide what an update targeted.

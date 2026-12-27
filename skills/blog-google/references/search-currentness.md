@@ -9,9 +9,8 @@ Resolve the ledger in this order:
 1. Resolve the main blog skill from the trusted installed sibling skill root
    supplied by the caller. Ordinary reference files do not receive host path
    substitutions themselves.
-2. If that skill's installed ancestor contains `.claude-plugin/plugin.json`,
-   use `../../data/google-updates.json` relative to the main skill. This covers
-   both repository and cached plugin layouts.
+2. If `../../data/google-updates.json` exists relative to that skill's installed
+   root, use it. This covers the repository layout.
 3. Otherwise use `data/google-updates.json` beside the main blog skill, normally
    `~/.claude/skills/blog/data/google-updates.json` for a standalone install.
 
@@ -30,11 +29,7 @@ The ledger separates four evidence states:
 - `confirmed-with-source-conflict`: current Google-owned pages disagree. Keep
   both citations and verify the capability in the affected account.
 
-Run `python3 "${CLAUDE_BLOG_SCRIPTS_DIR:-${CLAUDE_SKILL_DIR}/../../scripts}/check_google_currentness.py" --root "${CLAUDE_SKILL_DIR}/../.." --json`
-(resolve the directory first and reject it unless absolute; never run a
-relative scripts path) for the read-only official-feed and review-age check. A `refresh_required` result means
-the ledger needs human review. The checker never writes summaries or promotes
-events automatically.
+Review `data/google-updates.json` against the official feeds and refresh dates manually when needed. Updates never write summaries or promote events automatically.
 
 ## Core and Spam Update Analysis
 

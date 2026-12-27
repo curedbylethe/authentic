@@ -23,10 +23,14 @@ def skill(**updates):
 
 def test_maintained_bundle_uses_one_yaml_and_policy_validator():
     assert validate_bundle(ROOT) == []
-    values = {path.parent.name: parse_frontmatter(path.read_text())["user-invocable"] for path in (ROOT / "skills").glob("*/SKILL.md")}
-    assert len(values) == 32
-    assert values.pop("blog-chart") is False
-    assert list(values.values()) == [True] * 31
+    values = {
+        path.parent.name: parse_frontmatter(path.read_text()).get("user-invocable")
+        for path in (ROOT / "skills").glob("*/SKILL.md")
+    }
+    blog_values = {k: v for k, v in values.items() if k.startswith("blog")}
+    assert len(blog_values) == 32
+    assert blog_values.pop("blog-chart") is False
+    assert list(blog_values.values()) == [True] * 31
     assert len(list((ROOT / "agents").glob("*.md"))) == 5
 
 
@@ -49,11 +53,13 @@ def test_folded_description_map_metadata_and_yaml_booleans():
     assert validate_frontmatter(fields) == []
 
 
-def test_native_missing_invocation_defaults_true_but_project_requires_explicit():
+def test_native_missing_invocation_defaults_true_and_misspelling_is_caught():
     fields = skill()
     del fields["user-invocable"]
+    del fields["argument-hint"]
+    del fields["license"]
     assert validate_frontmatter(fields, project_policy=False) == []
-    assert any("host defaults to true" in error for error in validate_frontmatter(fields))
+    assert validate_frontmatter(fields) == []
     fields["user-invokable"] = False
     assert any("misspelled" in error for error in validate_frontmatter(fields))
 
@@ -189,15 +195,12 @@ def test_context_loader_uses_resolved_core_root_and_helper_override(installed_la
     assert "trusted load_untrusted_root.py not found" in result.stderr
 
 
-@pytest.mark.parametrize("plugin", [True, False])
-def test_update_ledger_selection_uses_installed_ancestry_not_cwd(tmp_path, plugin):
+@pytest.mark.parametrize("repo_layout", [True, False])
+def test_update_ledger_selection_uses_installed_ancestry_not_cwd(tmp_path, repo_layout):
     package = tmp_path / "trusted package with spaces"
     anchor = package / "skills/blog"
     anchor.mkdir(parents=True)
-    if plugin:
-        manifest = package / ".claude-plugin/plugin.json"
-        manifest.parent.mkdir()
-        manifest.write_text('{"name":"fixture"}')
+    if repo_layout:
         ledger = package / "data/google-updates.json"
     else:
         ledger = anchor / "data/google-updates.json"

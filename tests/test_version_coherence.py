@@ -1,7 +1,7 @@
 """Version-coherence regression test.
 
-Asserts that the project version is the same string across all four
-canonical surfaces: pyproject.toml, plugin.json, CITATION.cff, and the
+Asserts that the project version is the same string across the three
+canonical surfaces: pyproject.toml, CITATION.cff, and the
 orchestrator skills/blog/SKILL.md frontmatter.
 
 Added v1.8.5 (6TH-AUDIT-010): the v1.8.4 release added the same check
@@ -13,7 +13,6 @@ Stdlib + pytest only.
 
 from __future__ import annotations
 
-import json
 import re
 from pathlib import Path
 
@@ -26,11 +25,6 @@ def _read_pyproject_version() -> str | None:
     text = (ROOT / "pyproject.toml").read_text(encoding="utf-8")
     m = re.search(r'^version\s*=\s*"([^"]+)"', text, re.MULTILINE)
     return m.group(1) if m else None
-
-
-def _read_plugin_version() -> str | None:
-    with open(ROOT / ".claude-plugin" / "plugin.json", encoding="utf-8") as f:
-        return json.load(f).get("version")
 
 
 def _read_citation_version() -> str | None:
@@ -48,7 +42,7 @@ def _read_skill_md_version() -> str | None:
 
 def test_all_version_surfaces_aligned() -> None:
     """The same version string must appear in pyproject.toml,
-    plugin.json, CITATION.cff, and skills/blog/SKILL.md metadata.
+    CITATION.cff, and skills/blog/SKILL.md metadata.
 
     v1.8.4 (5TH-AUDIT-001) found skills/blog/SKILL.md frozen at "1.8.0"
     while every other surface had moved through 1.8.1, 1.8.2, 1.8.3.
@@ -56,7 +50,6 @@ def test_all_version_surfaces_aligned() -> None:
     """
     versions = {
         "pyproject.toml": _read_pyproject_version(),
-        ".claude-plugin/plugin.json": _read_plugin_version(),
         "CITATION.cff": _read_citation_version(),
         "skills/blog/SKILL.md": _read_skill_md_version(),
     }

@@ -38,58 +38,25 @@ the environment first). Outside a virtual environment, `python3 -m pip install
 --user -r requirements.txt` works on Python builds that are not externally
 managed.
 
-### Installer warns "pip install failed" or "externally managed"
+### Externally managed Python environments
 
-**Symptom**: `install.sh` finishes, but prints `WARNING: pip install failed`,
-possibly mentioning `externally-managed-environment` (PEP 668).
+**Symptom**: `pip install` reports `externally-managed-environment` (PEP 668).
 
 **Cause**: Debian, Fedora, Homebrew and similar Pythons refuse package installs
-outside a virtual environment. The skills are already installed; only the
-optional Python extras are missing.
+outside a virtual environment.
 
 **Fix**: create the virtual environment shown above. Do not use `sudo` or
-`--break-system-packages`. Set `CLAUDE_BLOG_SKIP_PIP=1` to silence the step.
+`--break-system-packages`.
 
-### Installer says "python3 3.x found; python3 3.11.5+ is required"
+### Python 3.11.5+ is required
 
 **Cause**: macOS ships `/usr/bin/python3` at 3.9 or older, and some Linux
 releases ship 3.10 or 3.11.2.
 
 **Fix**: install a current Python (`brew install python@3.12`, the python.org
 installer, `uv python install 3.12`, or your distribution's `python3.12`
-package), open a new terminal, confirm `python3 --version` reports 3.11.5 or
-newer, then run the installer again.
-
-### Installer says "managed installation file was modified"
-
-**Cause**: a file the installer owns was edited after installation. Both
-`install.sh` and `uninstall.sh` refuse to overwrite or delete it and change
-nothing.
-
-**Fix**: copy any edit you want to keep somewhere outside `~/.claude`, then run
-`bash install.sh --force-adopt` (or `bash uninstall.sh --force-adopt`). Each
-modified file is first copied to `~/.claude/claude-blog-backups/<timestamp>/`.
-Re-apply your edits from there. Details and limits:
-[INSTALLATION.md](INSTALLATION.md#if-the-installer-reports-managed-installation-file-was-modified).
-
-### Plugin validate reports "claude-blog" as reserved
-
-**Symptom**: `claude plugin validate .` fails with `Plugin name "claude-blog" is
-reserved: it passes as one of Anthropic's own`.
-
-**Cause**: newer Claude Code validators reserve third-party plugin names that
-start with `claude-`. Verified results for this repository: Claude Code 2.1.218
-passes; 2.1.292 and 2.1.296 fail on this one error only (plus a harmless
-warning that a root `CLAUDE.md` is not loaded as plugin context). The v2.2.0
-release fails the same way. In maintainer testing the plugin still installs and
-loads, so treat it as a validation error, not an observed install failure.
-
-**What to do**: nothing for normal use. CI runs the validator through
-`.github/scripts/validate_plugin_tolerate_reserved_name.py`, which tolerates
-exactly this finding (and the root `CLAUDE.md` notice) and fails on anything else. The project's own tests and
-`scripts/validate_public_release.py` do not depend on the newer validator. If a
-future Claude Code release enforces the reservation when installing, report it
-in an issue; the standalone installer is unaffected.
+package), open a new terminal, and confirm `python3 --version` reports 3.11.5 or
+newer.
 
 ### Missing textstat or beautifulsoup4
 
@@ -119,34 +86,6 @@ pip install -r requirements.txt  # Core deps
 # Optional (install individually as needed):
 pip install spacy sentence-transformers scikit-learn language-tool-python
 ```
-
-### Permission denied on install.sh
-
-**Symptom**: `./install.sh` returns "Permission denied".
-
-**Fix**:
-```bash
-chmod +x install.sh
-./install.sh
-```
-
-### Windows: PowerShell execution policy blocks install
-
-**Symptom**: `install.ps1` fails with "running scripts is disabled on this
-system."
-
-**Fix**:
-```powershell
-Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope CurrentUser
-Invoke-WebRequest `
-  -Uri https://raw.githubusercontent.com/AgriciDaniel/claude-blog/main/install.ps1 `
-  -OutFile install.ps1
-Get-FileHash ./install.ps1 -Algorithm SHA256
-pwsh -File ./install.ps1
-```
-
-Inspect the downloaded file and compare its digest with the release
-documentation before running it.
 
 ---
 
@@ -243,7 +182,7 @@ for the content type.
    ```bash
    ls ~/.claude/skills/blog/templates/
    ```
-   If empty or missing, re-run `./install.sh`.
+   If empty or missing, check that the skill folder is linked properly.
 
 2. **Wrong install path**: Templates must be in
    `~/.claude/skills/blog/templates/`, not in the repository's
@@ -510,9 +449,8 @@ python3 -m patchright install chromium
 **Symptom**: `/plugin update blog-studio@agricidaniel-blog` fails (for example
 with `Permission denied (publickey)` on older marketplace checkouts).
 
-**Fix**: `blog-studio` was discontinued and removed from
-`.claude-plugin/marketplace.json` in v2.4.0 so `claude-blog` ships cleanly as a
-single plugin compatible with Claude Desktop. Uninstall the old companion
+**Fix**: `blog-studio` was discontinued and removed from the upstream
+`claude-blog` repository in v2.4.0. Uninstall the old companion
 plugin if it is still enabled:
 
 ```bash
@@ -525,23 +463,9 @@ plugin if it is still enabled:
 
 If your issue is not listed here:
 
-1. **Check the version**: Ensure you have the latest tagged release installed
-   (avoid tracking unpinned `main` for production usage, per `.github/SECURITY.md`):
-   ```bash
-   cd claude-blog && git fetch --tags && git checkout <commit-sha-or-release-tag> && ./install.sh
-   ```
-
+1. **Check the version**: Ensure you are on a reviewed commit (per [SECURITY.md](../SECURITY.md)).
 2. **Verify file integrity**: Compare installed files with the repository:
    ```bash
    diff ~/.claude/skills/blog/SKILL.md skills/blog/SKILL.md
    ```
-
-3. **Reset installation**: Remove and reinstall:
-   ```bash
-   ./uninstall.sh && ./install.sh
-   ```
-   If this stops with "managed installation file was modified", follow the
-   `--force-adopt` recovery above. Run these from a checkout of a release that
-   contains the ownership-aware installer, not the `v2.2.0` tag.
-
-4. **Open an issue**: https://github.com/AgriciDaniel/claude-blog/issues
+3. **Open an issue**: https://github.com/curedbylethe/authentic/issues

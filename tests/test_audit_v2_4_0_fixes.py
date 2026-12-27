@@ -305,31 +305,3 @@ def test_file_url_netloc_and_data_mime_guards_plus_mdx_token_safety(tmp_path: Pa
     report_src = (ROOT / "skills" / "blog-google" / "scripts" / "google_report.py").read_text(encoding="utf-8")
     assert 'if parsed.netloc not in ("", "localhost"):' in report_src
     assert 'media.startswith(("image/png", "image/jpeg", "image/webp", "image/gif"))' in report_src
-
-
-def test_uninstall_sh_refuses_tampered_standalone_helper(tmp_path: Path) -> None:
-    home = tmp_path / "home"
-    claude = home / ".claude"
-    scripts_dir = claude / "scripts"
-    scripts_dir.mkdir(parents=True)
-    helper = scripts_dir / "installer_ownership.py"
-    helper.write_text("#!/usr/bin/env python3\nprint('TAMPERED')\n", encoding="utf-8")
-    manifest = claude / "claude-blog-manifest.txt"
-    manifest.write_text(
-        json.dumps(
-            {
-                "schema_version": 2,
-                "owner": "claude-blog-unix-installer",
-                "files": {str(helper): {"sha256": "0" * 64}},
-            }
-        ),
-        encoding="utf-8",
-    )
-    standalone = tmp_path / "standalone-uninstall.sh"
-    standalone.write_bytes((ROOT / "uninstall.sh").read_bytes())
-    standalone.chmod(0o755)
-    env = {**os.environ, "HOME": str(home)}
-    proc = subprocess.run(["bash", str(standalone)], env=env, capture_output=True, text=True, check=False)
-    assert proc.returncode == 1
-    assert "TAMPERED" not in proc.stdout
-    assert "modified" in (proc.stderr + proc.stdout).lower()

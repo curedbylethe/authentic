@@ -1,14 +1,11 @@
-blank_issues_enabled: false
+blank_issues_enabled: true
 contact_links:
-  - name: "Questions, ideas, and general discussion"
-    url: https://github.com/AgriciDaniel/claude-blog/discussions
-    about: "Open a Discussion for questions, ideas, integration help, or sharing how you use claude-blog. Issues are for bugs and feature requests."
-  - name: "AI Marketing Hub Community"
-    url: https://www.skool.com/ai-marketing-hub
-    about: "Join the free community for tips, workflows, and conversations with other users."
   - name: "Security disclosures"
-    url: https://github.com/AgriciDaniel/claude-blog/security/advisories/new
-    about: "Report security vulnerabilities privately via GitHub Security Advisories. Do not open a public issue for security findings (see SECURITY.md)."
+    url: https://github.com/curedbylethe/authentic/security/advisories/new
+    about: "Report security vulnerabilities privately via GitHub Security Advisories when enabled, or follow SECURITY.md. Do not open a public issue with technical details."
+  - name: "Issues"
+    url: https://github.com/curedbylethe/authentic/issues
+    about: "Track bugs, features, and Authentic package work."
   - name: "Documentation"
-    url: https://github.com/AgriciDaniel/claude-blog/tree/main/docs
-    about: "Installation, commands, architecture, templates, and troubleshooting."
+    url: https://github.com/curedbylethe/authentic/tree/main/docs
+    about: "Architecture, guides, and contributor records."

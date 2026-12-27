@@ -160,51 +160,22 @@ jobs:
 
   validate-skills:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
-    strategy:
-      fail-fast: false
-      matrix:
-        claude-version: ["2.1.218", "2.1.292"]
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1, SHA-pinned, closes VULN-503
         with:
           persist-credentials: false
 
-      - name: Set up Node.js 22
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1  # v7.1.0, SHA-pinned
+      - name: Set up Python 3.12
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0, SHA-pinned
         with:
-          node-version: "22"
-
-      - name: Install Claude Code CLI
-        run: npm install --global --no-audit --no-fund @anthropic-ai/claude-code@${{ matrix.claude-version }}
+          python-version: "3.12"
 
       - name: Install metadata validator dependency
         run: python3 -m pip install "PyYAML>=6.0.3,<7.0"
 
       - name: Validate SKILL.md frontmatter
         run: python3 scripts/validate_skills.py --root .
-
-      - name: Validate plugin.json
-        run: |
-          python3 -c "
-          import json, sys
-          with open('.claude-plugin/plugin.json') as f:
-              data = json.load(f)
-          required = ['name', 'description', 'author']
-          missing = [k for k in required if k not in data]
-          if missing:
-              print(f'Missing required fields: {missing}')
-              sys.exit(1)
-          print('plugin.json is valid')
-          "
-
-      - name: Run `claude plugin validate`
-        # Claude Code 2.1.292 and later reserve the name `claude-blog` (also
-        # true of the v2.2.0 baseline; 2.1.218 passes). The wrapper tolerates
-        # exactly that finding in the marketplace manifest and plugin.json
-        # (plus the plugin-root CLAUDE.md notice) and fails on any other error
-        # or warning. See .github/scripts/validate_plugin_tolerate_reserved_name.py.
-        run: python3 .github/scripts/validate_plugin_tolerate_reserved_name.py --root .
 
   lint-markdown:
     runs-on: ubuntu-latest
@@ -238,26 +209,8 @@ jobs:
       - name: Validate repository consistency and FLOW locks
         run: python3 scripts/consistency_check.py --root .
 
-  lint-prose-hygiene:
-    # Enforces CONTRIBUTING.md prose rules (no em-dashes / en-dashes /
-    # ASCII double-hyphen). Added v1.8.4 after the 5th-round hostile audit
-    # found 31 markdown em-dashes the v1.8.2/v1.8.3 cleanup scripts missed.
-    # The actual check is `scripts/lint_prose.py` (fence-aware + backtick-aware).
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1, SHA-pinned
-        with:
-          persist-credentials: false
-      - name: Set up Python 3.12
-        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0, SHA-pinned
-        with:
-          python-version: "3.12"
-      - name: Run prose-hygiene linter
-        run: python3 scripts/lint_prose.py
-
   version-coherence:
-    # Asserts that pyproject.toml, plugin.json, CITATION.cff, AND the
+    # Asserts that pyproject.toml, CITATION.cff, AND the
     # orchestrator skills/blog/SKILL.md frontmatter all report the same
     # version. Added v1.8.4 after the 5th audit found SKILL.md:19 still
     # said "1.8.0" while every other surface had moved to 1.8.3.
@@ -278,128 +231,6 @@ jobs:
         # is now the single source of truth; local devs and CI run the same
         # assertion logic. Closes 7TH-AUDIT-012.
         run: python3 -m pytest tests/test_version_coherence.py -v
-
-  # Keep the brain job conditional on brain/** changes without filtering existing jobs.
-  brain-changes:
-    name: Detect brain changes
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    outputs:
-      changed: ${{ steps.filter.outputs.changed }}
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1, SHA-pinned
-        with:
-          persist-credentials: false
-          fetch-depth: 0
-
-      - name: Check whether brain changed
-        id: filter
-        shell: bash
-        env:
-          EVENT_NAME: ${{ github.event_name }}
-          BEFORE_SHA: ${{ github.event.before }}
-          BASE_SHA: ${{ github.event.pull_request.base.sha }}
-          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
-        run: |
-          if [ "$EVENT_NAME" = "pull_request" ]; then
-            changed_files="$(git diff --name-only "$BASE_SHA...$HEAD_SHA" -- brain/)"
-          elif [ "$BEFORE_SHA" = "0000000000000000000000000000000000000000" ]; then
-            changed_files="$(git ls-tree -r --name-only "$GITHUB_SHA" -- brain/)"
-          else
-            changed_files="$(git diff --name-only "$BEFORE_SHA" "$GITHUB_SHA" -- brain/)"
-          fi
-
-          if [ -n "$changed_files" ]; then
-            echo "changed=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "changed=false" >> "$GITHUB_OUTPUT"
-          fi
-
-  brain:
-    name: Brain
-    needs: brain-changes
-    # Run on every main push so a release commit cannot skip the executable
-    # Brain gate. Pull requests without Brain changes retain the fast path.
-    if: ${{ github.event_name == 'push' || needs.brain-changes.outputs.changed == 'true' }}
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    env:
-      # Deterministic structural/provenance clock for PR & push CI so calendar
-      # rollover never breaks unrelated PRs; run verify_source_ledger.py without
-      # CLAUDE_BLOG_BRAIN_AS_OF during scheduled source-refresh sprints.
-      CLAUDE_BLOG_BRAIN_AS_OF: "2026-11-11"
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1, SHA-pinned
-        with:
-          persist-credentials: false
-
-      - name: Set up Python 3.12
-        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0, SHA-pinned
-        with:
-          python-version: "3.12"
-
-      - name: Install pytest
-        run: python3 -m pip install "pytest>=8.0,<10.0"
-
-      - name: Run brain tests
-        run: python3 -m pytest brain/tests/
-
-      - name: Lint brain vaults
-        run: |
-          python3 brain/scripts/lint_vault.py --vault brain
-          python3 brain/scripts/lint_vault.py --vault brain/assets/template-brain
-          python3 brain/scripts/lint_vault.py --vault brain/examples/sample-vault
-
-      - name: Verify brain source-review records offline
-        run: python3 brain/scripts/verify_source_ledger.py --offline-check
-
-      - name: Audit brain
-        run: python3 brain/scripts/audit_brain.py --json --require market-ready --verify
-
-  unix-installers:
-    runs-on: ${{ matrix.os }}
-    timeout-minutes: 20
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [ubuntu-latest, macos-latest]
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1, SHA-pinned
-        with:
-          persist-credentials: false
-          fetch-depth: 0
-      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0, SHA-pinned
-        with:
-          python-version: "3.11"
-      - name: Install test dependencies
-        run: python3 -m pip install "pytest>=8.0,<10.0"
-      - name: Exercise disposable Unix installer profiles
-        run: >-
-          python3 -m pytest -v -rs
-          tests/test_unix_installer_ownership.py
-          tests/test_legacy_ownership_inventory.py
-          brain/tests/test_installer_ownership.py
-
-  windows-installers:
-    runs-on: windows-latest
-    timeout-minutes: 20
-    strategy:
-      fail-fast: false
-      matrix:
-        shell: [powershell, pwsh]
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1, SHA-pinned
-        with:
-          persist-credentials: false
-          fetch-depth: 0
-      - name: Exercise Windows PowerShell 5.1 installer profiles
-        if: matrix.shell == 'powershell'
-        shell: powershell
-        run: ./tests/windows/windows_installer_ownership_smoke.ps1
-      - name: Exercise PowerShell 7 installer profiles
-        if: matrix.shell == 'pwsh'
-        shell: pwsh
-        run: ./tests/windows/windows_installer_ownership_smoke.ps1
 
   windows-test:
     # Run cross-platform Python unit and browser-gate regressions on Windows so
@@ -443,6 +274,5 @@ jobs:
           tests/test_audio_wave3.py
           tests/test_content_currency.py
           tests/test_google_updates_ledger.py
-          tests/test_manifest_layout.py
           tests/test_command_coherence.py
           tests/test_version_coherence.py
