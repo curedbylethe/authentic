@@ -1,0 +1,252 @@
+{
+  "arm_b_tool": {
+    "name": "claude-blog",
+    "revision": "c513e548d083446c50807536ca6bdf907c127ce1"
+  },
+  "captured_at": "2026-12-27T23:42:29.578095+00:00",
+  "effort": "medium",
+  "fixtures": {
+    "revision": "67437a29bf755c0ce0c73cda3b44fb5298a4b9b0"
+  },
+  "model_requested": "sonnet",
+  "runs": [
+    {
+      "arm": "arm-a",
+      "date": "2026-12-27T23:34:38.879816+00:00",
+      "fixture": "correction-sequence",
+      "model_resolved": [
+        "claude-sonnet-5-6"
+      ],
+      "path": "evals/baseline/arm-a/correction-sequence/run-1",
+      "run": 1,
+      "status": "completed",
+      "stopped_by_gate": null
+    },
+    {
+      "arm": "arm-a",
+      "date": "2026-12-27T23:34:17.740994+00:00",
+      "fixture": "email-reply",
+      "model_resolved": [
+        "claude-sonnet-5-6"
+      ],
+      "path": "evals/baseline/arm-a/email-reply/run-1",
+      "run": 1,
+      "status": "completed",
+      "stopped_by_gate": null
+    },
+    {
+      "arm": "arm-a",
+      "date": "2026-12-27T23:34:02.774312+00:00",
+      "fixture": "engineering-retrospective",
+      "model_resolved": [
+        "claude-sonnet-5-6"
+      ],
+      "path": "evals/baseline/arm-a/engineering-retrospective/run-1",
+      "run": 1,
+      "status": "completed",
+      "stopped_by_gate": null
+    },
+    {
+      "arm": "arm-a",
+      "date": "2026-12-27T23:34:03.059982+00:00",
+      "fixture": "engineering-retrospective",
+      "model_resolved": [
+        "claude-sonnet-5-6"
+      ],
+      "path": "evals/baseline/arm-a/engineering-retrospective/run-2",
+      "run": 2,
+      "status": "completed",
+      "stopped_by_gate": null
+    },
+    {
+      "arm": "arm-a",
+      "date": "2026-12-27T23:34:03.924710+00:00",
+      "fixture": "engineering-retrospective",
+      "model_resolved": [
+        "claude-sonnet-5-6"
+      ],
+      "path": "evals/baseline/arm-a/engineering-retrospective/run-3",
+      "run": 3,
+      "status": "completed",
+      "stopped_by_gate": null
+    },
+    {
+      "arm": "arm-a",
+      "date": "2026-12-27T23:34:37.655727+00:00",
+      "fixture": "intro-only-revision",
+      "model_resolved": [
+        "claude-sonnet-5-6"
+      ],
+      "path": "evals/baseline/arm-a/intro-only-revision/run-1",
+      "run": 1,
+      "status": "completed",
+      "stopped_by_gate": null
+    },
+    {
+      "arm": "arm-a",
+      "date": "2026-12-27T23:34:29.450033+00:00",
+      "fixture": "proposal",
+      "model_resolved": [
+        "claude-sonnet-5-6"
+      ],
+      "path": "evals/baseline/arm-a/proposal/run-1",
+      "run": 1,
+      "status": "completed",
+      "stopped_by_gate": null
+    },
+    {
+      "arm": "arm-a",
+      "date": "2026-12-27T23:34:14.857242+00:00",
+      "fixture": "readme",
+      "model_resolved": [
+        "claude-sonnet-5-6"
+      ],
+      "path": "evals/baseline/arm-a/readme/run-1",
+      "run": 1,
+      "status": "completed",
+      "stopped_by_gate": null
+    },
+    {
+      "arm": "arm-a",
+      "date": "2026-12-27T23:34:16.546357+00:00",
+      "fixture": "reddit-post",
+      "model_resolved": [
+        "claude-sonnet-5-6"
+      ],
+      "path": "evals/baseline/arm-a/reddit-post/run-1",
+      "run": 1,
+      "status": "completed",
+      "stopped_by_gate": null
+    },
+    {
+      "arm": "arm-a",
+      "date": "2026-12-27T23:33:25.663181+00:00",
+      "fixture": "technical-article",
+      "model_resolved": [
+        "claude-sonnet-5-6"
+      ],
+      "path": "evals/baseline/arm-a/technical-article/run-1",
+      "run": 1,
+      "status": "completed",
+      "stopped_by_gate": null
+    },
+    {
+      "arm": "arm-a",
+      "date": "2026-12-27T23:33:25.662944+00:00",
+      "fixture": "technical-article",
+      "model_resolved": [
+        "claude-sonnet-5-6"
+      ],
+      "path": "evals/baseline/arm-a/technical-article/run-2",
+      "run": 2,
+      "status": "completed",
+      "stopped_by_gate": null
+    },
+    {
+      "arm": "arm-a",
+      "date": "2026-12-27T23:33:25.663167+00:00",
+      "fixture": "technical-article",
+      "model_resolved": [
+        "claude-sonnet-5-6"
+      ],
+      "path": "evals/baseline/arm-a/technical-article/run-3",
+      "run": 3,
+      "status": "completed",
+      "stopped_by_gate": null
+    },
+    {
+      "arm": "arm-b",
+      "date": "2026-12-27T23:36:26.269075+00:00",
+      "fixture": "engineering-retrospective",
+      "model_resolved": [
+        "claude-sonnet-5-6"
+      ],
+      "path": "evals/baseline/arm-b/engineering-retrospective/run-1",
+      "run": 1,
+      "status": "blocked_by_gate",
+      "stopped_by_gate": "gate_2"
+    },
+    {
+      "arm": "arm-b",
+      "date": "2026-12-27T23:39:12.692703+00:00",
+      "fixture": "engineering-retrospective",
+      "model_resolved": [
+        "claude-sonnet-5-6"
+      ],
+      "path": "evals/baseline/arm-b/engineering-retrospective/run-2",
+      "run": 2,
+      "status": "blocked_by_gate",
+      "stopped_by_gate": "gate_2"
+    },
+    {
+      "arm": "arm-b",
+      "date": "2026-12-27T23:41:20.176864+00:00",
+      "fixture": "engineering-retrospective",
+      "model_resolved": [
+        "claude-sonnet-5-6"
+      ],
+      "path": "evals/baseline/arm-b/engineering-retrospective/run-3",
+      "run": 3,
+      "status": "blocked_by_gate",
+      "stopped_by_gate": "gate_2"
+    },
+    {
+      "arm": "arm-b",
+      "date": "2026-12-27T23:41:58.991952+00:00",
+      "fixture": "reddit-post",
+      "model_resolved": [
+        "claude-sonnet-5-6"
+      ],
+      "path": "evals/baseline/arm-b/reddit-post/run-1",
+      "run": 1,
+      "status": "completed",
+      "stopped_by_gate": null
+    },
+    {
+      "arm": "arm-b",
+      "date": "2026-12-27T23:35:08.051728+00:00",
+      "fixture": "technical-article",
+      "model_resolved": [
+        "claude-sonnet-5-6"
+      ],
+      "path": "evals/baseline/arm-b/technical-article/run-1",
+      "run": 1,
+      "status": "blocked_by_gate",
+      "stopped_by_gate": "gate_2"
+    },
+    {
+      "arm": "arm-b",
+      "date": "2026-12-27T23:35:08.051802+00:00",
+      "fixture": "technical-article",
+      "model_resolved": [
+        "claude-sonnet-5-6"
+      ],
+      "path": "evals/baseline/arm-b/technical-article/run-2",
+      "run": 2,
+      "status": "blocked_by_gate",
+      "stopped_by_gate": "gate_2"
+    },
+    {
+      "arm": "arm-b",
+      "date": "2026-12-27T23:36:19.156460+00:00",
+      "fixture": "technical-article",
+      "model_resolved": [
+        "claude-sonnet-5-6"
+      ],
+      "path": "evals/baseline/arm-b/technical-article/run-3",
+      "run": 3,
+      "status": "blocked_by_gate",
+      "stopped_by_gate": "gate_1"
+    }
+  ],
+  "runtime": "claude",
+  "runtime_version": "2.1.358 (Claude Code)",
+  "summary": {
+    "arm_a": 12,
+    "arm_b": 7,
+    "blocked_by_gate": 6,
+    "completed": 13,
+    "failed": 0,
+    "total": 19
+  }
+}

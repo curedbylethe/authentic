@@ -1,0 +1,207 @@
+{
+  "arm": "arm-b",
+  "command": "/blog write",
+  "cost_usd": 0.3825262,
+  "date": "2026-12-27T23:41:20.176864+00:00",
+  "duration_ms": 44404,
+  "error": null,
+  "exit_code": 0,
+  "fixture": "engineering-retrospective",
+  "fixtures": {
+    "revision": "67437a29bf755c0ce0c73cda3b44fb5298a4b9b0"
+  },
+  "gate_summary": {
+    "preflight_report": {
+      "blocked": true,
+      "draft": "<disposable-profile>/draft",
+      "evidence": {
+        "completed_gates": [
+          1,
+          2
+        ],
+        "contract_version": "2.4.1",
+        "engine": {
+          "errors": [],
+          "files": {
+            "agents/blog-reviewer.md": {
+              "sha256": "36d7d74cd71a5f4928c350c7ef0647573c91fdbebfdb5a51f0a5eab935cce80b",
+              "size": 16211
+            },
+            "blog_preflight.py": {
+              "sha256": "0c1fbd2977a1d6f5e2142472368ec7680dcd95e3320a8a77ffab9d4bfbe1c893",
+              "size": 166404
+            },
+            "blog_studio_status.py": {
+              "sha256": "2bcfe0e15c55c35ac40da20a882c455275f5b98ca77ef1285be32559a2af1e35",
+              "size": 21087
+            },
+            "skills/blog/references/blog-delivery-contract.md": {
+              "sha256": "8ed2bd3cab9c8294caab6560c30da359306814842f117f26f6156a053df2c439",
+              "size": 32900
+            }
+          },
+          "python": [
+            3,
+            13,
+            18
+          ]
+        },
+        "finished_at": "2026-12-27T23:41:54.548275+00:00",
+        "inputs": {
+          "errors": [
+            "[Errno 20] Not a directory: 'tmp'"
+          ],
+          "files": {
+            "queue-cutover-retrospective.html": {
+              "sha256": "8cd01875bb21e6f2ebbcf95f89935d221473e9fb4af8b61400008a6001a99178",
+              "size": 8199
+            },
+            "queue-cutover-retrospective.md": {
+              "sha256": "e06995d7e394e0dcf703810fde7780298cbb3e5c7a33e6ce1186e5b8aad22d79",
+              "size": 1129
+            }
+          },
+          "review_state": null
+        },
+        "inputs_unchanged": false,
+        "outputs": {
+          "errors": [],
+          "files": {
+            "capabilities.json": {
+              "sha256": "d3cde795c902bdd4965a4c0900b0c15abc80d9fa84a53e1336aeea02a656ff03",
+              "size": 1259
+            }
+          }
+        },
+        "requested_gates": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "run_id": "1684605e6f7b43919a67f6ac6da7b27a",
+        "schema_version": 1,
+        "started_at": "2026-12-27T23:41:53.965717+00:00"
+      },
+      "gates": [
+        {
+          "capabilities": {
+            "agents": {
+              "blog-researcher": true,
+              "blog-reviewer": true,
+              "blog-seo": true,
+              "blog-translator": true,
+              "blog-writer": true
+            },
+            "env_keys_present": {
+              "GEMINI_API_KEY": false,
+              "GOOGLE_AI_API_KEY": false,
+              "PEXELS_API_KEY": false,
+              "PIXABAY_API_KEY": false,
+              "UNSPLASH_ACCESS_KEY": false
+            },
+            "hero_paths": {
+              "banana_mcp": false,
+              "free_path": true,
+              "gemini_api": {
+                "available": false,
+                "paid": true,
+                "requires_consent": true
+              },
+              "local_hero": null,
+              "openverse_reachable": true,
+              "paid_only": false,
+              "stock_api": false
+            },
+            "image_gen_path_available": true,
+            "live_tools": [],
+            "live_tools_source": "not-provided",
+            "project_root": "<disposable-profile>",
+            "project_root_files": {
+              "BRAND.md": false,
+              "DISCOURSE.md": false,
+              "VOICE.md": false
+            },
+            "python_deps": {
+              "google.genai": false,
+              "markdown": false,
+              "patchright": false,
+              "playwright": false,
+              "requests": false,
+              "weasyprint": false
+            },
+            "scripts": {
+              "scripts/analyze_blog.py": true,
+              "scripts/lint_prose.py": true,
+              "scripts/load_untrusted_root.py": true
+            }
+          },
+          "gate": 1,
+          "name": "Capability Discovery",
+          "passed": true,
+          "violations": [],
+          "warnings": [
+            "live tool availability not provided; MCP image tools cannot be verified from declarations",
+            "neither patchright nor playwright installed; strict Gate 3 will block delivery",
+            "no PDF backend installed (patchright/playwright/weasyprint); PDF generation will fail"
+          ]
+        },
+        {
+          "artifacts": {
+            "hero": [],
+            "html": [
+              "queue-cutover-retrospective.html"
+            ],
+            "md": [
+              "queue-cutover-retrospective.md"
+            ],
+            "pdf": [],
+            "review_present": false,
+            "slug": null
+          },
+          "gate": 2,
+          "name": "Format Completeness",
+          "passed": false,
+          "violations": [
+            "no slug-matched .md/.html/.pdf artifact set found (stems found, md: ['queue-cutover-retrospective']; html: ['queue-cutover-retrospective']; pdf: none). The .md, .html and .pdf must share one stem: rename the files, or set `slug:` in the .md frontmatter and re-run scripts/blog_render.py (without a `slug` it names the outputs after the .md file stem)",
+            "no slug-matched .pdf artifact found (run scripts/blog_render.py)",
+            "no hero.<png|jpg|jpeg|webp> found (run scripts/generate_hero.py)"
+          ],
+          "warnings": []
+        }
+      ],
+      "strict": true
+    }
+  },
+  "model": {
+    "requested": "sonnet",
+    "resolved": [
+      "claude-sonnet-5-6"
+    ]
+  },
+  "num_turns": 17,
+  "output_source": "output.md",
+  "run": 3,
+  "saved_draft": true,
+  "settings": {
+    "allowed_tools": "Read,Glob,Grep,Write,Edit,Skill,Agent,Bash(python3 *),Bash(mkdir *),Bash(ls *),Bash(cp *)",
+    "disable_slash_commands": false,
+    "effort": "medium",
+    "no_session_persistence": true,
+    "permission_mode": "acceptEdits",
+    "permission_prompts": "none",
+    "runtime": "claude",
+    "runtime_version": "2.1.358 (Claude Code)",
+    "safe_mode": false,
+    "setting_sources": "project",
+    "strict_mcp_config": true
+  },
+  "status": "blocked_by_gate",
+  "stopped_by_gate": "gate_2",
+  "tool": {
+    "name": "claude-blog",
+    "revision": "c513e548d083446c50807536ca6bdf907c127ce1"
+  },
+  "visible_skills_check": "32 blog* skills, 0 authentic* skills"
+}
