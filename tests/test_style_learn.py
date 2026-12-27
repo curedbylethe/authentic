@@ -1,12 +1,16 @@
-"""Tests for the blog style learning script."""
+"""Tests for the copied shared style learning script."""
 
+import importlib.util
 import json
-import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).parent.parent / "scripts"))
+ROOT = Path(__file__).resolve().parent.parent
+SCRIPT = ROOT / "skills" / "authentic" / "scripts" / "style_learn.py"
 
-import style_learn
+_SPEC = importlib.util.spec_from_file_location("authentic_style_learn", SCRIPT)
+assert _SPEC and _SPEC.loader
+style_learn = importlib.util.module_from_spec(_SPEC)
+_SPEC.loader.exec_module(style_learn)
 
 
 def _post(title: str, body: str) -> str:
