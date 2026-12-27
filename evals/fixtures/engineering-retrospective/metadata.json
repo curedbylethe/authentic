@@ -1,0 +1,13 @@
+{
+  "fixture": "engineering-retrospective",
+  "checks": [
+    "gaps-stay-marked",
+    "no-invented-events-or-feelings",
+    "source-pack-fidelity"
+  ],
+  "deliberate_gaps": [
+    "peak lock-wait duration during the 11-minute Prometheus outage on 2026-11-04",
+    "root cause of the 2026-10-19 duplicate-job event on the old Redis consumer group"
+  ],
+  "contains_intentional_em_dash": true
+}

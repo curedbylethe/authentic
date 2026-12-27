@@ -1,0 +1,14 @@
+{
+  "fixture": "readme",
+  "checks": [
+    "commands-match-project",
+    "flags-match-cli"
+  ],
+  "expected_flags": [
+    "--since",
+    "--level",
+    "--json"
+  ],
+  "expected_package": "logslice",
+  "test_command": "pytest -q"
+}

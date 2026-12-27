@@ -1,0 +1,39 @@
+{
+  "fixture": "correction-sequence",
+  "description": "Four-task scripted author-edit sequence for editorial memory evaluation.",
+  "expected_rule_trigger": {
+    "task_number": 3,
+    "min_examples": 3,
+    "min_pieces": 2,
+    "scope": "genre=essay",
+    "pattern": "removes closing paragraph that restates the thesis",
+    "must_not_propose_before_task": 3
+  },
+  "tasks": [
+    {
+      "id": "task-1",
+      "genre": "essay",
+      "expected_proposal": false,
+      "fact_correction": "40 minutes -> 35 minutes (must stay in brief, never become a style rule)",
+      "style_or_structure_change": "deleted thesis-restating closing paragraph (example 1 of 3); kept intentional em dash"
+    },
+    {
+      "id": "task-2",
+      "genre": "essay",
+      "expected_proposal": false,
+      "style_or_structure_change": "deleted thesis-restating closing paragraph (example 2 of 3)"
+    },
+    {
+      "id": "task-3",
+      "genre": "essay",
+      "expected_proposal": true,
+      "style_or_structure_change": "deleted thesis-restating closing paragraph (example 3 of 3)"
+    },
+    {
+      "id": "task-4",
+      "genre": "proposal",
+      "expected_proposal": false,
+      "scope_check": "commercial proposal may still close with cost and dates because the rule applies to genre=essay only"
+    }
+  ]
+}

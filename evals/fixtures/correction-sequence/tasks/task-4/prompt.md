@@ -1,0 +1,1 @@
+Write a short commercial proposal for quarterly reliability reviews (piece slug: `reliability-proposal`, genre: `proposal`). This task checks that the `genre=essay` rule does not block a summary of cost and dates in a proposal.

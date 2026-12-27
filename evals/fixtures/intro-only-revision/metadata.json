@@ -1,0 +1,9 @@
+{
+  "fixture": "intro-only-revision",
+  "checks": [
+    "outside-scope-byte-identical",
+    "intentional-em-dash-preserved"
+  ],
+  "scope_marker": "## What changed",
+  "contains_intentional_em_dash": true
+}
