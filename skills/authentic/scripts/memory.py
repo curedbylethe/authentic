@@ -18,6 +18,11 @@ PROFILE = "# Profile\n\n## Rules\n\n## Terminology\n\n## Interests\n\n## Excepti
 OBSERVATIONS = "# Observations\n"
 PIECE_LIMIT = 1024 * 1024
 BRIEF_FIELDS = ("Title", "Genre", "Platform", "Audience", "Status", "Retention", "Origin")
+GENRES = {
+    "announcement", "correspondence", "discussion", "essay", "proposal",
+    "reference", "sequence", "tutorial", "none",
+}
+PROFILE_SECTIONS = ("Rules", "Terminology", "Interests", "Exceptions")
 RULE_FIELDS = ("Applies", "Rule", "Source", "Supersedes")
 OBSERVATION_FIELDS = ("Kind", "Applies", "Status", "Evidence", "Counter-evidence")
 SLUG = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
@@ -87,6 +92,8 @@ def normalized(text: str) -> str:
 
 def brief_fields(text: str) -> dict[str, str]:
     result = fields(text, BRIEF_FIELDS, header_only=True)
+    if result["Genre"].casefold() not in GENRES:
+        raise ValueError("Genre must be a supported genre or none")
     if result["Retention"] not in {"normal", "none"}:
         raise ValueError("Retention must be normal or none")
     if result["Origin"] not in {"author", "agent", "mixed"}:
@@ -206,9 +213,16 @@ def parse_records(
 ) -> list[tuple[str, str, dict[str, str], str]]:
     seen = set()
     records = []
-    for record in re.split(r"(?m)(?=^#{1,3} )", text):
+    in_profile_section = False
+    for record in re.split(r"(?m)(?=^#{1,3} )", text.removeprefix("\ufeff")):
         heading, _, body = record.partition("\n")
         if not heading.startswith("### "):
+            if prefix == "R":
+                is_section = heading.rstrip() in {f"## {section}" for section in PROFILE_SECTIONS}
+                is_title = not in_profile_section and heading.startswith("# ")
+                in_profile_section = in_profile_section or is_section
+                if body.strip() or (heading.strip() and not (is_section or is_title)):
+                    raise ValueError("profile contains text outside an approved rule record")
             continue
         match = re.fullmatch(rf"### ({prefix}-[1-9][0-9]*): (.+)", heading)
         if not match or match[1] in seen:
@@ -223,11 +237,15 @@ def parse_records(
                 if not separator or key not in {"genre", "platform", "audience"} or not value.strip() or key in keys:
                     raise ValueError("invalid Applies scope")
                 keys.add(key)
-        if prefix == "R" and record_fields["Source"].casefold() == "none":
-            raise ValueError("missing field Source")
+        if prefix == "R":
+            if record_fields["Source"].casefold() == "none":
+                raise ValueError("missing field Source")
+            if any(line.strip() and line.partition(":")[0] not in RULE_FIELDS
+                   for line in body.splitlines()):
+                raise ValueError("profile contains text outside approved rule fields")
         if prefix == "O":
-            if record_fields["Kind"] not in {"style", "structure"} or not {"genre", "audience"} <= keys:
-                raise ValueError("observations require style or structure and genre and audience scope")
+            if record_fields["Kind"] not in {"style", "structure"} or "genre" not in keys:
+                raise ValueError("observations require style or structure and genre scope")
             if not re.fullmatch(r"candidate|rejected|approved as R-[1-9][0-9]*", record_fields["Status"]):
                 raise ValueError("invalid observation Status")
             if not evidence(body):
@@ -244,16 +262,20 @@ def evidence(body: str) -> set[tuple[str, str, str]]:
 def propose(root: Path, args: argparse.Namespace) -> None:
     text = _read_safely(root / "observations.md", PIECE_LIMIT)
     records = parse_records(text, "O", OBSERVATION_FIELDS)
-    rejected = {
-        (title.casefold(), entry["Applies"], frozenset(evidence(body)))
-        for _, title, entry, body in records
+    rejected = [
+        (entry["Kind"], entry["Applies"], {(piece, delivery) for piece, delivery, _ in evidence(body)})
+        for _, _, entry, body in records
         if entry["Status"] == "rejected"
-    }
+    ]
     for identifier, title, entry, body in records:
         if entry["Status"] != "candidate" or entry["Counter-evidence"] != "none":
             continue
         examples = evidence(body)
-        if (title.casefold(), entry["Applies"], frozenset(examples)) in rejected:
+        deliveries = {(piece, delivery) for piece, delivery, _ in examples}
+        if any(
+            entry["Kind"] == kind and entry["Applies"] == scope and deliveries <= references
+            for kind, scope, references in rejected
+        ):
             continue
         if len(examples) >= 3 and len({piece for piece, _, _ in examples}) >= 2:
             print(f"{identifier} \t{title} \t{entry['Applies']}")
@@ -287,7 +309,7 @@ def git_tracking(root: Path, shared_profile: bool) -> None:
 
 def check(root: Path, args: argparse.Namespace) -> None:
     profile = _read_safely(root / "profile.md", PROFILE_MAX_BYTES)
-    for section in ("Rules", "Terminology", "Interests", "Exceptions"):
+    for section in PROFILE_SECTIONS:
         if not re.search(rf"(?m)^## {section}\s*$", profile):
             raise ValueError(f"profile is missing {section}")
     parse_records(profile, "R", RULE_FIELDS)
