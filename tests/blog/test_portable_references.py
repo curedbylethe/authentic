@@ -50,3 +50,9 @@ def test_locale_profile_uses_an_author_selected_project_path():
     reference = (BLOG / "references/translate/cultural-adaptation.md").read_text(encoding="utf-8")
     assert ".claude/blog-locale-profiles" not in reference
     assert "author chooses" in reference
+
+
+def test_publication_review_uses_shared_blocking_criteria():
+    role = (BLOG / "roles/reviewer.md").read_text(encoding="utf-8")
+    assert "editorial-heuristics.md" not in role
+    assert "../authentic/core/review.md#blocking-findings" in role
