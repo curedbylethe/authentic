@@ -7,20 +7,20 @@ requires = ["setuptools>=83.0.0", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [tool.setuptools]
-# This repo is a Claude Code skill bundle, not a Python package. Declare an
+# This repo is a writing skill bundle, not a Python package. Declare an
 # empty distribution so the editable install gives us only the metadata
 # (extras groups, etc.) without trying to import skill directories.
 py-modules = []
 
 [project]
-name = "claude-blog"
-version = "2.4.1"
-description = "AI-powered blog creation and optimization skill for Claude Code"
+name = "authentic"
+version = "0.1.0"
+description = "Portable writing and editorial skills with optional author memory"
 readme = "README.md"
 license = {text = "MIT"}
 requires-python = ">=3.11.5"
 authors = [
-    {name = "AgriciDaniel"},
+    {name = "Authentic contributors"},
 ]
 
 [project.urls]
