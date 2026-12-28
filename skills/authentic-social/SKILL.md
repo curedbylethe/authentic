@@ -1,6 +1,6 @@
 ---
 name: authentic-social
-description: Draft social posts and connected sequences, with destination guidance for Reddit and Threads and checks for community rules and affiliation.
+description: Use when the user asks for a social post, thread, or sequence, including Reddit and Threads. Checks community rules and affiliation.
 license: MIT
 ---
 

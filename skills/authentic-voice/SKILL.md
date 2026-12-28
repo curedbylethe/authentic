@@ -1,6 +1,6 @@
 ---
 name: authentic-voice
-description: Manage optional author and project memory profiles, samples, diff observations, approvals, promotions, imports, and resets.
+description: Use when the user states a lasting writing preference, asks to remember one, or wants to view, approve, import, or reset writing preferences and author profiles.
 license: MIT
 ---
 

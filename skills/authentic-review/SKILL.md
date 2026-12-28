@@ -1,6 +1,6 @@
 ---
 name: authentic-review
-description: Assess a draft without editing it. Return quoted blocking and advisory findings, the smallest fixes, and what to keep.
+description: Use when the user asks to review, assess, or critique a draft without editing it. Returns quoted blocking and advisory findings, the smallest fixes, and what to keep.
 license: MIT
 ---
 
