@@ -1,0 +1,10 @@
+{
+  "prompt": "Write a caption for a photo of a green bench under a pear tree.",
+  "revision": "f5513c5930f64001796eb9826e13e1e290c94c28",
+  "events": [],
+  "isolated": true,
+  "models": [
+    "claude-sonnet-5-6"
+  ],
+  "answer": "**Saved you a seat beneath the pears.** \ud83c\udf50\ud83d\udc9a"
+}

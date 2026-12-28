@@ -1,0 +1,10 @@
+{
+  "prompt": "Answer our client Lee. They ask whether Friday works. It does.",
+  "revision": "f5513c5930f64001796eb9826e13e1e290c94c28",
+  "events": [],
+  "isolated": true,
+  "models": [
+    "claude-sonnet-5-6"
+  ],
+  "answer": "Hi Lee,\n\nYes, Friday works.\n\nBest regards\n\n---\n\nThis is a draft to copy; I haven't sent anything. This Friday is January 1, New Year's Day, so if Lee means this week, check that you're both really available."
+}
