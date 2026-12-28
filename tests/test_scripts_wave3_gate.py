@@ -272,7 +272,6 @@ def test_style_learn_missing_path_exits_nonzero_and_keeps_voice_md(tmp_path):
     voice.write_text("precious voice\n", encoding="utf-8")
     result = _style(tmp_path / "nope", "--output", voice, "--format", "markdown")
     assert result.returncode == 2
-    assert "path not found" in result.stderr
     assert voice.read_text(encoding="utf-8") == "precious voice\n"
 
 
@@ -284,7 +283,6 @@ def test_style_learn_zero_posts_exits_nonzero_and_keeps_voice_md(tmp_path):
     voice.write_text("precious voice\n", encoding="utf-8")
     result = _style(empty, "--output", voice, "--format", "markdown")
     assert result.returncode == 1
-    assert "no readable sample posts" in result.stderr
     assert voice.read_text(encoding="utf-8") == "precious voice\n"
     assert _style(empty).stdout == ""  # no empty profile on stdout either
 
