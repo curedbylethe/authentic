@@ -173,6 +173,7 @@ def snapshot(root: Path, args: argparse.Namespace) -> None:
         raise ValueError("memory is not initialized; run init after author approval")
 
     require_ignore(root)
+    git_tracking(root, shared_profile=args.location == "project")
     data = read_input(args.delivered)
     version = snapshot_number(piece, args.version, next_version=True)
     private_directory(piece.parent)
@@ -295,10 +296,9 @@ def propose(root: Path, args: argparse.Namespace) -> None:
             return
 
 
-def git_tracking(root: Path, shared_profile: bool) -> None:
+def git_tracking(root: Path, shared_profile: bool) -> str | None:
     if shutil.which("git") is None:
-        print("Git tracking check skipped (Git unavailable)")
-        return
+        return "Git tracking check skipped (Git unavailable)"
     probe = subprocess.run(
         ["git", "-C", str(root.parent), "rev-parse", "--show-toplevel"],
         text=True, capture_output=True, check=False,
@@ -307,17 +307,17 @@ def git_tracking(root: Path, shared_profile: bool) -> None:
         # A Git error inside a repository must not pass as an outside-Git check.
         if any((folder / ".git").exists() for folder in (root.parent, *root.parent.parents)):
             raise ValueError("could not inspect Git worktree")
-        print("Git tracking check skipped (outside a Git worktree)")
-        return
+        return "Git tracking check skipped (outside a Git worktree)"
     top = Path(probe.stdout.strip())
     prefix = root.relative_to(top).as_posix()
     tracked = subprocess.run(
-        ["git", "-C", str(top), "ls-files", "-z", "--", prefix],
+        ["git", "--literal-pathspecs", "-C", str(top), "ls-files", "-z", "--", prefix],
         capture_output=True, text=True, check=True,
     )
     allowed = f"{prefix}/profile.md" if shared_profile else None
     if any(path and path != allowed for path in tracked.stdout.split("\0")):
         raise ValueError("Git tracks private memory files")
+    return None
 
 
 def check(root: Path, args: argparse.Namespace) -> None:
@@ -337,7 +337,9 @@ def check(root: Path, args: argparse.Namespace) -> None:
                 brief_fields(_read_safely(piece_directory(root, piece.name) / "brief.md", PIECE_LIMIT))
     if args.shared_profile and args.location != "project":
         raise ValueError("only a project profile can be shared")
-    git_tracking(root, args.shared_profile)
+    skipped = git_tracking(root, args.shared_profile)
+    if skipped:
+        print(skipped)
     print("Memory check passed")
 
 
