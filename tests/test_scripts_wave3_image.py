@@ -84,7 +84,9 @@ def test_stale_ids_name_current_replacements_and_drop_unverified_ones(validate):
 
 def test_recommendation_points_at_direct_path_and_cites_google(validate):
     text = validate.RECOMMENDATION
-    assert "skills/authentic-blog/scripts/generate_hero.py" in text
+    path = "scripts/generate_hero.py"
+    assert path in text
+    assert (SCRIPTS.parents[1] / path).is_file()
     assert "gemini-3.1-flash-image" in text
     assert "https://ai.google.dev/gemini-api/docs/models" in text
     assert "https://ai.google.dev/gemini-api/docs/deprecations" in text
