@@ -1,0 +1,58 @@
+{
+  "revision": "8fc7f51a037831770b9a8d650ea897211b238016",
+  "settings": {
+    "allowed_tools": "Read,Glob,Grep,Write,Edit,Skill,Agent,Bash(python3 *),Bash(mkdir *),Bash(ls *),Bash(cp *)",
+    "disable_slash_commands": false,
+    "effort": "medium",
+    "no_session_persistence": true,
+    "permission_mode": "acceptEdits",
+    "permission_prompts": "none",
+    "runtime": "claude",
+    "runtime_version": "2.1.358 (Claude Code)",
+    "safe_mode": false,
+    "setting_sources": "project",
+    "strict_mcp_config": true
+  },
+  "note": "Disposable HOME before switching to signed-in project isolation. Catalog check failed and no model ran. Excluded from arm samples.",
+  "attempts": [
+    {
+      "arm": "arm-c",
+      "fixture": "correction-sequence",
+      "run": 1,
+      "date": "2026-12-28T02:00:57.734019+00:00",
+      "reason": "not signed in",
+      "isolated": false,
+      "model": {
+        "requested": "sonnet",
+        "resolved": []
+      },
+      "exit_code": 1
+    },
+    {
+      "arm": "arm-c",
+      "fixture": "email-reply",
+      "run": 1,
+      "date": "2026-12-28T02:01:22.631500+00:00",
+      "reason": "not signed in",
+      "isolated": false,
+      "model": {
+        "requested": "sonnet",
+        "resolved": []
+      },
+      "exit_code": 1
+    },
+    {
+      "arm": "arm-d",
+      "fixture": "correction-sequence",
+      "run": 1,
+      "date": "2026-12-28T02:00:57.733671+00:00",
+      "reason": "not signed in",
+      "isolated": false,
+      "model": {
+        "requested": "sonnet",
+        "resolved": []
+      },
+      "exit_code": 1
+    }
+  ]
+}
