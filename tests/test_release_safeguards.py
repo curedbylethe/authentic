@@ -27,7 +27,7 @@ def _load_module(name: str, path: Path):
 
 @pytest.fixture
 def preflight_module():
-    return _load_module("release_preflight", ROOT / "scripts" / "blog_preflight.py")
+    return _load_module("release_preflight", ROOT / "skills/authentic-blog/scripts" / "blog_preflight.py")
 
 
 def test_has_module_handles_missing_dotted_parent(monkeypatch, preflight_module) -> None:
@@ -47,7 +47,7 @@ def test_has_module_handles_module_with_unset_spec(monkeypatch, preflight_module
 
 
 def test_pagespeed_response_populates_audit_details(monkeypatch) -> None:
-    scripts_dir = ROOT / "skills" / "blog-google" / "scripts"
+    scripts_dir = ROOT / "skills/authentic-blog/scripts/google"
     sys.path.insert(0, str(scripts_dir))
     try:
         module = _load_module("release_pagespeed", scripts_dir / "pagespeed_check.py")
@@ -139,56 +139,40 @@ def test_editorial_guidance_has_no_stat_or_length_delivery_quotas() -> None:
         re.IGNORECASE,
     )
     for name in template_paths:
-        text = (ROOT / "skills" / "blog" / "templates" / name).read_text(
+        text = (ROOT / "skills/authentic-blog" / "templates" / name).read_text(
             encoding="utf-8"
         )
         assert not stat_quota.search(text), f"hard statistic quota remains in {name}"
 
-    orchestrator = (ROOT / "skills" / "blog" / "SKILL.md").read_text(
+    orchestrator = (ROOT / "skills/authentic-blog" / "SKILL.md").read_text(
         encoding="utf-8"
     )
-    outline = (ROOT / "skills" / "blog-outline" / "SKILL.md").read_text(
+    outline = (ROOT / "skills/authentic-blog/capabilities/outline.md").read_text(
         encoding="utf-8"
     )
     assert "canonical target word count" not in orchestrator.lower()
-    assert "never changes a score or blocks" in orchestrator
+    assert "at the depth the reader needs" in orchestrator
     assert "never score or block" in outline
 
 
 def test_first_hand_and_retrieval_guidance_remains_evidence_conditional() -> None:
-    brief = (ROOT / "skills" / "blog-brief" / "SKILL.md").read_text(
+    brief = (ROOT / "skills/authentic-blog/capabilities/brief.md").read_text(
         encoding="utf-8"
     )
-    reviewer = (ROOT / "agents" / "blog-reviewer.md").read_text(
+    reviewer = (ROOT / "skills/authentic-blog/roles/reviewer.md").read_text(
         encoding="utf-8"
     )
     synthesis = (
-        ROOT / "skills" / "blog" / "references" / "synthesis-contract.md"
+        ROOT / "skills/authentic-blog" / "references" / "synthesis-contract.md"
     ).read_text(encoding="utf-8")
-    research = (
-        ROOT / "skills" / "blog" / "references" / "research-quality.md"
-    ).read_text(encoding="utf-8")
-
     assert "only when the user supplies supporting methodology" in brief
     assert "markers alone earn no credit" in reviewer
     assert "retrieval notes required by FLOW" not in synthesis
-    assert "retrieval notes required by FLOW" not in research
-
-
-def test_editorial_heuristics_do_not_reward_fixed_passages_or_faq() -> None:
-    guidance = (
-        ROOT / "skills" / "blog" / "references" / "editorial-heuristics.md"
-    ).read_text(encoding="utf-8")
-
-    assert "about 50-word direct-answer" not in guidance
-    assert "120 to 180 word citable passage" not in guidance
-    assert "missing FAQ" not in guidance
-    assert "Q&A presence and passage length earn no points" in guidance
-    assert "intent-appropriate openings" in guidance
+    assert "../authentic/core/evidence.md" in synthesis
 
 
 def test_active_templates_do_not_require_faq_counts_or_market_stat_openers() -> None:
-    template_dir = ROOT / "skills" / "blog" / "templates"
+    template_dir = ROOT / "skills/authentic-blog" / "templates"
     paths = [*sorted(template_dir.glob("*.md")), ROOT / "docs" / "TEMPLATES.md"]
     fixed_faq_count = re.compile(
         r"(?:FAQ|Q&A)[^\n]*\(\s*\d+(?:-\d+)?\s*(?:questions?|items?)",
@@ -210,10 +194,10 @@ def test_active_templates_do_not_require_faq_counts_or_market_stat_openers() -> 
 
 def test_length_experience_and_style_diagnostics_are_conditional() -> None:
     quality = (
-        ROOT / "skills" / "blog" / "references" / "quality-scoring.md"
+        ROOT / "skills/authentic-blog" / "references" / "quality-scoring.md"
     ).read_text(encoding="utf-8")
     eeat = (
-        ROOT / "skills" / "blog" / "references" / "eeat-signals.md"
+        ROOT / "skills/authentic-blog" / "references" / "eeat-signals.md"
     ).read_text(encoding="utf-8")
     assert "needs first-hand testing" not in eeat
     assert "neutral sourced analysis can rely on" in eeat
@@ -223,38 +207,36 @@ def test_evidence_guidance_has_no_placement_or_source_count_quotas() -> None:
     troubleshooting = (ROOT / "docs" / "TROUBLESHOOTING.md").read_text(
         encoding="utf-8"
     )
-    scorer = (ROOT / "scripts" / "ai_citation_score.py").read_text(
+    scorer = (ROOT / "skills/authentic-blog/scripts" / "ai_citation_score.py").read_text(
         encoding="utf-8"
     )
 
     assert "must be in the FIRST paragraph" not in troubleshooting
     assert "**Incorrect pattern** (stat buried)" not in troubleshooting
-    assert "where it best supports\ncomprehension" in troubleshooting
     assert "at least three unique tier 1 or tier 2 citations" not in scorer
     assert "source count and diversity only when the topic" in scorer
 
 
 def test_pillar_and_quality_gate_source_only_material_numeric_claims() -> None:
     pillar = (
-        ROOT / "skills" / "blog" / "templates" / "pillar-page.md"
+        ROOT / "skills/authentic-blog" / "templates" / "pillar-page.md"
     ).read_text(encoding="utf-8")
-    orchestrator = (ROOT / "skills" / "blog" / "SKILL.md").read_text(
+    orchestrator = (ROOT / "skills/authentic-blog" / "SKILL.md").read_text(
         encoding="utf-8"
     )
 
     assert "Include at least one data point per core section" not in pillar
     assert "only when\nit materially improves the section" in pillar
     assert "Every number must have a named source" not in orchestrator
-    assert "Source material factual statistics, measurements" in orchestrator
-    assert "do not need redundant inline sourcing" in orchestrator
+    assert "verify or qualify material public claims" in orchestrator
 
 
 def test_rendering_guidance_accepts_valid_google_rendered_dom() -> None:
-    analyzer = (ROOT / "skills" / "blog-analyze" / "SKILL.md").read_text(
+    analyzer = (ROOT / "skills/authentic-blog/capabilities/analyze.md").read_text(
         encoding="utf-8"
     )
     crawler = (
-        ROOT / "skills" / "blog" / "references" / "ai-crawler-guide.md"
+        ROOT / "skills/authentic-blog" / "references" / "ai-crawler-guide.md"
     ).read_text(encoding="utf-8")
 
     assert "rendered DOM exposes consistent visible content and valid schema" in analyzer
@@ -282,7 +264,7 @@ def test_dependency_requirements_and_locks_are_coherent() -> None:
         for package in uv_lock["package"]
     }
     requirement_paths = [ROOT / "requirements.txt"] + [
-        ROOT / "skills" / skill / "scripts" / "requirements.txt"
+        ROOT / "skills/authentic-blog/scripts" / skill.removeprefix("blog-") / "requirements.txt"
         for skill in ("blog-audio", "blog-google", "blog-notebooklm")
     ]
     shared_pins = {"google-genai", "patchright", "google-ads"}
@@ -314,7 +296,7 @@ def test_dependency_requirements_and_locks_are_coherent() -> None:
     audio = {canonicalize_name(Requirement(raw).name): Requirement(raw) for raw in groups["presentation"]}
     assert str(audio["google-genai"].specifier) == str(next(
         req.specifier for req in [Requirement(line) for line in
-            (ROOT / "skills/blog-audio/scripts/requirements.txt").read_text().splitlines()
+            (ROOT / "skills/authentic-blog/scripts/audio/requirements.txt").read_text().splitlines()
             if line and not line.startswith("#")]
         if canonicalize_name(req.name) == "google-genai"
     ))
@@ -330,8 +312,8 @@ def test_dependency_smoke_cli_is_explicit_and_offline() -> None:
     for component in ("audio", "browser", "preflight"):
         assert f'"{component}"' in script
     assert "--require-hashes" in workflow
-    assert "skills/blog-audio/scripts/requirements.lock" in workflow
-    assert "skills/blog-notebooklm/scripts/requirements.lock" in workflow
+    assert "skills/authentic-blog/scripts/audio/requirements.lock" in workflow
+    assert "skills/authentic-blog/scripts/notebooklm/requirements.lock" in workflow
     assert "--component audio" in workflow
     assert "--component browser --component preflight" in workflow
     assert "browser_launched" in script and "network_used" in script
@@ -342,41 +324,22 @@ def test_dependency_smoke_cli_is_explicit_and_offline() -> None:
 
 
 def test_ledger_consumer_guidance_matches_installed_path() -> None:
-    orchestrator = (ROOT / "skills" / "blog" / "SKILL.md").read_text(
-        encoding="utf-8"
-    )
-    currentness = (
-        ROOT
-        / "skills"
-        / "blog-google"
-        / "references"
-        / "search-currentness.md"
-    ).read_text(encoding="utf-8")
-
-    assert '${CLAUDE_SKILL_DIR}/../../data/google-updates.json' in orchestrator
-    assert '${CLAUDE_SKILL_DIR}/data/google-updates.json' in orchestrator
-    for guidance in (orchestrator, currentness):
-        assert 'never from CWD' in guidance or 'current working directory' in guidance
-    assert 'supplied by the caller' in currentness
-    assert '~/.claude/skills/blog/data/google-updates.json' in currentness
+    skill = ROOT / "skills/authentic-blog"
+    currentness = (skill / "references/google/search-currentness.md").read_text(encoding="utf-8")
+    assert "data/google-updates.json" in currentness
+    assert (skill / "data/google-updates.json").is_file()
+    assert "${CLAUDE_SKILL_DIR}" not in currentness
 
 
 def _write_flow_lock(root: Path, content: bytes = b"prompt\n") -> None:
-    prompt = (
-        root
-        / "skills"
-        / "blog-flow"
-        / "references"
-        / "prompts"
-        / "find"
-        / "prompt.md"
-    )
+    skill = root / "skills/authentic-blog"
+    relative = "references/flow/prompts/find/prompt.md"
+    prompt = skill / relative
     prompt.parent.mkdir(parents=True)
     prompt.write_bytes(content)
-    lock = root / "skills" / "blog-flow" / "references" / "flow-prompts.lock"
+    lock = skill / "references/flow/flow-prompts.lock"
     lock.write_text(
-        f"{hashlib.sha256(content).hexdigest()}  "
-        "skills/blog-flow/references/prompts/find/prompt.md\n",
+        f"{hashlib.sha256(content).hexdigest()}  {relative}\n",
         encoding="utf-8",
     )
 

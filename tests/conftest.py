@@ -9,6 +9,7 @@ import pytest
 
 # Add scripts directory to path so we can import analyze_blog
 sys.path.insert(0, str(Path(__file__).parent.parent / "scripts"))
+sys.path.insert(0, str(Path(__file__).parent.parent / "skills/authentic-blog/scripts"))
 
 # Browser-gated tests (rendered-DOM, WebSocket and service-worker checks) skip
 # locally when no matching Chromium is installed, so a plain `pytest` never

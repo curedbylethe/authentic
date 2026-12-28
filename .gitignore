@@ -54,6 +54,11 @@ credentials.json
 # Firebase
 firebase-debug.log
 
+# Integration runtime data stored beside its scripts by default
+/skills/authentic-blog/scripts/audio/data/
+/skills/authentic-blog/scripts/google/data/
+/skills/authentic-blog/scripts/notebooklm/data/
+
 # NotebookLM skill data (auth, browser state, library)
 **/browser_state/
 **/auth_info.json

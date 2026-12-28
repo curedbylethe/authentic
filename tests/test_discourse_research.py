@@ -1,11 +1,11 @@
-"""Smoke tests for scripts/discourse_research.py.
+"""Smoke tests for skills/authentic-blog/scripts/discourse_research.py.
 
 Covers:
 1. Happy path: a small set of multi-platform results produces a brief with
    themes, source breakdown, and inline-link citations.
 2. Empty input: zero results does not crash and emits a brief noting
    insufficient coverage.
-3. LAW hygiene: output contains no em-dashes (LAW 3) and no fabricated titles
+3. LAW hygiene: output preserves intentional punctuation and contains no fabricated titles
    that differ from the input data (LAW 2).
 
 Stdlib + pytest only. No network. Subprocess invocation matches the
@@ -23,7 +23,7 @@ from pathlib import Path
 
 import pytest
 
-SCRIPT = Path(__file__).resolve().parent.parent / "scripts" / "discourse_research.py"
+SCRIPT = Path(__file__).resolve().parent.parent / "skills/authentic-blog/scripts" / "discourse_research.py"
 
 
 def _run(input_path: Path, topic: str, days: int = 30, fmt: str = "json") -> dict:
@@ -117,16 +117,15 @@ def test_empty_input_no_crash(tmp_path: Path) -> None:
     assert "No" in brief["markdown"]  # "No distinctly new themes..." or similar
 
 
-def test_law_hygiene_no_em_dashes_no_invented_titles(tmp_path: Path) -> None:
-    """Output must obey LAW 3 (no em-dashes) and LAW 2 (no invented titles)."""
+def test_preserves_source_titles_and_punctuation(tmp_path: Path) -> None:
+    """Source titles retain their original wording and punctuation."""
     today = dt.date.today()
     recent = (today - dt.timedelta(days=10)).isoformat()
-    # Include source titles with em-dashes in the input; LAW 3 should strip them in output.
     results = [
         {
             "platform": "medium",
             "url": "https://medium.com/x/post-1",
-            "title": "Title with em-dash - and more text",  # the upstream variant has unicode em-dash
+            "title": "Title with an em dash\u2014and an en dash 2010\u20132026",
             "snippet": "Some snippet content discussing the topic in depth - including various examples.",
             "date": recent,
             "engagement_proxy": "300",
@@ -140,17 +139,12 @@ def test_law_hygiene_no_em_dashes_no_invented_titles(tmp_path: Path) -> None:
             "engagement_proxy": "150",
         },
     ]
-    # Add an actual unicode em-dash into the snippet to test stripping
     results[0]["snippet"] = "Some snippet \u2014 with a real em-dash \u2014 inside."
     inp = tmp_path / "with_dashes.json"
     inp.write_text(json.dumps(results, ensure_ascii=False), encoding="utf-8")
     brief = _run(inp, "test topic", fmt="json")
     md = brief["markdown"]
-    # LAW 3: no unicode em-dash or en-dash in output
-    assert "\u2014" not in md, "Output contains a unicode em-dash"
-    assert "\u2013" not in md, "Output contains a unicode en-dash"
-    # LAW 2: input titles should appear in output verbatim (up to 80 chars), not fabricated.
-    # Original title contains "Plain title without dashes" - check it's there.
+    assert results[0]["title"] in md
     assert "Plain title without dashes" in md
 
 
@@ -208,15 +202,10 @@ def test_output_file_write_integration_contract(tmp_path: Path) -> None:
     assert "markdown" not in metadata, "markdown should be in file, not stdout, when --output is set"
 
 
-def test_em_dash_in_snippet_does_not_leak_to_output(tmp_path: Path) -> None:
-    """Additional LAW 3 hardening: em-dashes anywhere in the input pipeline
-    (title, snippet, engagement label) must not leak to the output. This is a
-    regression test against future refactors that might bypass strip_em_dashes
-    in the rendering path.
-    """
+def test_dashes_in_snippet_survive_output(tmp_path: Path) -> None:
+    """Preserve intentional punctuation in excerpted source text."""
     today = dt.date.today()
     recent = (today - dt.timedelta(days=3)).isoformat()
-    # Every field carries an em-dash. None should appear in output.
     results = [
         {
             "platform": "x",
@@ -229,10 +218,10 @@ def test_em_dash_in_snippet_does_not_leak_to_output(tmp_path: Path) -> None:
     ]
     inp = tmp_path / "with_dashes.json"
     inp.write_text(json.dumps(results, ensure_ascii=False), encoding="utf-8")
-    brief = _run(inp, "law 3 hardening", fmt="json")
+    brief = _run(inp, "article", fmt="json")
     md = brief["markdown"]
-    assert "\u2014" not in md, f"em-dash leaked: {md!r}"
-    assert "\u2013" not in md, f"en-dash leaked: {md!r}"
+    assert results[0]["title"] in md
+    assert results[0]["snippet"] in md
 
 
 # ---------------------------------------------------------------------------

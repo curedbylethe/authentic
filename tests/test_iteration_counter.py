@@ -18,8 +18,8 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parent.parent
-PREFLIGHT = ROOT / "scripts" / "blog_preflight.py"
-sys.path.insert(0, str(ROOT / "scripts"))
+PREFLIGHT = ROOT / "skills/authentic-blog/scripts" / "blog_preflight.py"
+sys.path.insert(0, str(ROOT / "skills/authentic-blog/scripts"))
 
 import blog_preflight  # noqa: E402
 

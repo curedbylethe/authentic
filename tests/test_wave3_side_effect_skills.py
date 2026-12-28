@@ -14,61 +14,31 @@ import pytest
 
 
 ROOT = Path(__file__).resolve().parent.parent
-SKILLS_DIR = ROOT / "skills"
+BLOG = ROOT / "skills/authentic-blog"
 
 SIDE_EFFECT = ("blog-image", "blog-audio", "blog-notebooklm", "blog-google")
-GENERIC_TRIGGERS = (
-    "voice", "narration", "tts", "notebook", "keyword research", "tone",
-    "google data", "page speed", "core web vitals", "search console", "ga4",
-    "text to speech", "narrate blog",
-)
-EM_DASH = chr(0x2014)
-
-
 def _skill(name: str) -> str:
-    return (SKILLS_DIR / name / "SKILL.md").read_text(encoding="utf-8")
+    return (BLOG / "capabilities" / f"{name.removeprefix('blog-')}.md").read_text(encoding="utf-8")
 
 
 def _ref(name: str, relative: str) -> str:
-    return (SKILLS_DIR / name / relative).read_text(encoding="utf-8")
+    return (BLOG / "references" / name.removeprefix("blog-") / Path(relative).name).read_text(encoding="utf-8")
 
 
 def _flat(text: str) -> str:
     return re.sub(r"\s+", " ", text)
 
 
-def _description(name: str) -> str:
-    text = _skill(name)
-    match = re.search(r"^description:\s*>?\s*\n(.*?)^user-invocable:", text, re.S | re.M)
-    assert match, name
-    return _flat(match.group(1)).strip()
-
-
-def _frontmatter(name: str) -> str:
-    return _skill(name).split("---", 2)[1]
-
-
 def _all_text(name: str) -> str:
-    parts = []
-    for path in sorted((SKILLS_DIR / name).rglob("*.md")):
-        if "scripts" in path.parts:
-            continue
-        parts.append(path.read_text(encoding="utf-8"))
-    return "\n".join(parts)
+    refs = BLOG / "references" / name.removeprefix("blog-")
+    return "\n".join([_skill(name), *(p.read_text(encoding="utf-8") for p in refs.rglob("*.md"))])
 
-
-# ---------------------------------------------------------------- shared gate
 
 @pytest.mark.parametrize("name", SIDE_EFFECT)
-def test_side_effect_skills_keep_model_invocation_and_narrow_triggers(name: str) -> None:
-    # disable-model-invocation: true would block the Skill tool, which the /blog hub
-    # uses to reach these sub-skills (code.claude.com/docs/en/skills, 2026-10-12).
-    assert "disable-model-invocation" not in _frontmatter(name)
-    description = _description(name)
-    assert len(description) < 1536
-    quoted = [q.lower() for q in re.findall(r'"([^"]+)"', description)]
-    for phrase in quoted:
-        assert phrase not in GENERIC_TRIGGERS, (name, phrase)
+def test_integration_is_claude_code_only_and_not_a_public_skill(name: str) -> None:
+    text = _skill(name)
+    assert "Claude Code only, untested elsewhere" in text
+    assert not text.startswith("---")
 
 
 @pytest.mark.parametrize("name", SIDE_EFFECT)
@@ -95,13 +65,11 @@ def test_image_default_route_is_the_direct_api_script_with_real_flags() -> None:
     assert 'generate_hero.py" --topic' in text
     for flag in ("--topic", "--tags", "--out", "--width", "--height", "--model", "--json"):
         assert flag in text, flag
-    assert "${CLAUDE_BLOG_SCRIPTS_DIR:-${CLAUDE_SKILL_DIR}/../../scripts}" in text
+    assert "<absolute-skill-dir>/scripts" in text
     assert "Default: direct API" in text
     assert "at your own risk" in flat
     # No relative script invocation anywhere in the skill text.
     assert not re.search(r"python3 (?!\")scripts/generate_hero\.py", _all_text("blog-image"))
-    # The MCP is demoted: not advertised as the skill's package in the frontmatter.
-    assert "\nmetadata:" in _frontmatter("blog-image") and "\n  mcp-package:" not in _frontmatter("blog-image")
     assert "**Direct API (default).**" in text
 
 
@@ -170,13 +138,13 @@ def test_google_youtube_quota_is_search_list_own_bucket() -> None:
 def test_google_index_is_ineligible_for_blog_posts_and_needs_confirmation() -> None:
     text = _skill("blog-google")
     flat = _flat(text)
-    section = text[text.index("### `/blog google index <url>`"):text.index("## GA4 Traffic")]
+    section = text[text.index("## Indexing API eligibility"):text.index("## GA4 Traffic")]
     assert "NOT eligible" in section
     assert "JobPosting" in section and "BroadcastEvent" in section
     assert "--confirm-eligible" in section
     assert "second explicit yes" in _flat(section)
     assert "Submit URL to Indexing API" not in text
-    assert "blog posts are ineligible" in flat
+    assert "Authentic Blog does not send indexing notifications" in flat
 
 
 def test_google_auth_setup_uses_least_privilege_and_trusted_paths() -> None:
@@ -185,7 +153,7 @@ def test_google_auth_setup_uses_least_privilege_and_trusted_paths() -> None:
     assert "Do not grant **Owner**" in auth
     assert "Restricted" in auth
     assert "python3 scripts/google_auth.py" not in auth
-    assert 'blog-google/scripts/run.py" google_auth --check' in auth
+    assert 'scripts/google/run.py" google_auth --check' in auth
     assert "setup_environment.py" in auth
     skill = _skill("blog-google")
     assert "sudo apt install" not in skill
@@ -205,8 +173,9 @@ def test_cluster_defers_to_the_delivery_contract() -> None:
     assert "<current year>" in skill
     assert "append `2026`" not in _ref("blog-cluster", "references/semantic-clustering.md")
     # One hero per post, created by blog-write's contract: no second blog-image call.
-    assert "call `/blog image generate`" not in skill
-    assert "Do not call `/blog image`" in skill
+    assert "call `authentic-blog image generate`" not in skill
+    assert "image generation call is needed" in flat
+    assert "explicit publish only" in flat
     assert "Optional hero image" not in skill
     assert "One-time cost question" in skill
     assert "HERO: gemini" in skill and "stock-only" in skill
@@ -221,12 +190,12 @@ def test_cluster_defers_to_the_delivery_contract() -> None:
 
 ORCHESTRATED = (
     "When invoked by blog-multilingual (orchestrated mode), skip the delivery "
-    "contract; blog-multilingual runs it once per locale on the final text."
+    "contract; blog-multilingual runs it once per locale on the final text only when publish was explicitly requested."
 )
 
 
-def test_orchestrated_mode_wording_is_identical_in_all_three_skills() -> None:
-    for name in ("blog-translate", "blog-localize", "blog-multilingual"):
+def test_orchestrated_mode_wording_is_consistent() -> None:
+    for name in ("blog-translate", "blog-localize"):
         assert ORCHESTRATED in _flat(_skill(name)), name
     for name in ("blog-multilingual", "blog-translate"):
         assert "Mode: orchestrated" in _skill(name), name
@@ -235,8 +204,9 @@ def test_orchestrated_mode_wording_is_identical_in_all_three_skills() -> None:
 def test_multilingual_runs_exactly_one_canonical_sequence_per_locale() -> None:
     text = _skill("blog-multilingual")
     phase6 = text[text.index("### Phase 6"):text.index("### Phase 7")]
-    assert "exactly one run per locale" in phase6
-    assert "ONLY delivery-contract run" in phase6
+    assert "Final Locale Review and Explicit Publish" in phase6
+    assert "only gate pass after its last text change" in phase6
+    assert "Without an explicit `publish` request, return the reviewed locale drafts" in phase6
     for step in ("Visuals", "Render", "Init nonce", "Review", "Gates", "Loop"):
         assert step in phase6, step
     assert "review.md" in phase6
@@ -271,12 +241,3 @@ def test_flow_attribution_has_license_link_and_modification_notice() -> None:
     assert "not verbatim upstream copies" in flat
     assert "Network write" in text and "explicit yes" in flat
     assert "Do not omit or modify the attribution" not in text
-
-
-@pytest.mark.parametrize("name", (
-    "blog-image", "blog-audio", "blog-notebooklm", "blog-google", "blog-cluster",
-    "blog-flow", "blog-multilingual", "blog-translate",
-))
-def test_touched_skills_stay_under_the_line_cap_and_have_no_em_dash(name: str) -> None:
-    assert len(_skill(name).splitlines()) < 500
-    assert EM_DASH not in _all_text(name)

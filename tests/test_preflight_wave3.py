@@ -32,7 +32,7 @@ MINIMAL_PDF = (
 
 
 def _load(name, filename):
-    spec = importlib.util.spec_from_file_location(name, ROOT / "scripts" / filename)
+    spec = importlib.util.spec_from_file_location(name, ROOT / "skills/authentic-blog/scripts" / filename)
     module = importlib.util.module_from_spec(spec)
     sys.modules[name] = module
     spec.loader.exec_module(module)
@@ -123,10 +123,15 @@ def _review(nonce: str) -> str:
 # --- The unmutated draft passes ---------------------------------------------
 
 
-def test_unmutated_draft_passes_gates_2_and_5(preflight, draft):
-    assert _gate2(preflight, draft)["passed"], _gate2(preflight, draft)["violations"]
-    result = _gate5(preflight, draft)
-    assert result["passed"], result["violations"]
+def test_golden_draft_passes_static_publish_gates(preflight, draft):
+    _issue_review(preflight, draft)
+    for result in (
+        preflight.gate_1_capability_discovery(draft),
+        _gate2(preflight, draft),
+        preflight.gate_4_content_review(draft),
+        _gate5(preflight, draft),
+    ):
+        assert result["passed"], result["violations"]
 
 
 def test_gate_2_reports_hero_and_pdf_evidence(preflight, draft):

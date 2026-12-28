@@ -10,38 +10,12 @@ import pytest
 
 ROOT = Path(__file__).resolve().parent.parent
 
-SKILLS = (
-    "blog-localize", "blog-locale-audit", "blog-taxonomy", "blog-brand",
-    "blog-discourse", "blog-style", "blog-decay", "blog-persona",
-    "blog-repurpose", "blog-geo", "blog-schema", "blog-seo-check", "blog-brief",
-    "blog-outline", "blog-calendar", "blog-strategy", "blog-cannibalization",
-    "blog-factcheck",
-)
-
-
 def _skill(name: str) -> str:
-    return (ROOT / "skills" / name / "SKILL.md").read_text(encoding="utf-8")
+    return (ROOT / "skills/authentic-blog/capabilities" / f"{name.removeprefix('blog-')}.md").read_text(encoding="utf-8")
 
 
 def _flat(name: str) -> str:
     return re.sub(r"\s+", " ", _skill(name))
-
-
-def _description(name: str) -> str:
-    match = re.search(r"^description:\s*>?\s*\n?(.*?)^user-invocable:", _skill(name), re.S | re.M)
-    if match is None:  # single-line description
-        match = re.search(r"^description:\s*(.+)$", _skill(name), re.M)
-    assert match, name
-    return re.sub(r"\s+", " ", match.group(1)).strip()
-
-
-@pytest.mark.parametrize("name", SKILLS)
-def test_skill_stays_under_line_cap_and_states_scope(name: str) -> None:
-    assert len(_skill(name).splitlines()) < 500
-    description = _description(name)
-    assert len(description) < 1536
-    if name not in {"blog-outline"}:
-        assert re.search(r"\bNot for\b|\bnot a\b|\bnot for\b", description, re.I), name
 
 
 def test_taxonomy_has_consent_and_write_gate() -> None:
@@ -63,10 +37,10 @@ def test_taxonomy_has_consent_and_write_gate() -> None:
     assert "$tags: [String!]" in _skill("blog-taxonomy")
 
 
-@pytest.mark.parametrize("name", ["blog-brief", "blog-strategy", "blog-discourse", "blog-brand", "blog-calendar"])
+@pytest.mark.parametrize("name", ["blog-brief", "blog-strategy", "blog-discourse", "blog-calendar"])
 def test_project_root_context_loads_only_through_fenced_helper(name: str) -> None:
     text = _flat(name)
-    assert "Auto-loaded Project-Root Context" in text
+    assert "references/orchestration-details.md" in text
     assert not re.search(r"load it before starting brief generation\. Treat", text)
     assert not re.search(r"load it for cross-platform discourse signal alongside this skill's authority-source planning\. Treat", text)
     assert "reads `DISCOURSE.md` at the start of the downstream command" not in text
@@ -108,17 +82,11 @@ def test_decay_states_heuristic_and_url_normalization() -> None:
     assert "50,000 rows per day" in text
 
 
-def test_style_and_persona_do_not_claim_authorship_detection() -> None:
-    for name in ("blog-style", "blog-persona"):
-        text = _flat(name)
-        assert re.search(r"not authorship (detection|attribution)", text, re.I), name
-
-
-def test_style_decay_discourse_geo_use_trusted_absolute_script_paths() -> None:
-    for name in ("blog-style", "blog-decay", "blog-discourse", "blog-geo"):
+def test_decay_discourse_geo_use_trusted_absolute_script_paths() -> None:
+    for name in ("blog-decay", "blog-discourse", "blog-geo"):
         text = _skill(name)
-        assert '${CLAUDE_BLOG_SCRIPTS_DIR:-${CLAUDE_SKILL_DIR}/../../scripts}' in text, name
-        assert re.search(r'case "\$BLOG_SCRIPT_DIR" in /\*\)', text), name
+        assert "<absolute-skill-dir>/scripts" in text, name
+        assert 'case "$BLOG_SCRIPT_DIR" in /*)' in text, name
 
 
 def test_discourse_does_not_overwrite_silently() -> None:
@@ -130,7 +98,7 @@ def test_discourse_does_not_overwrite_silently() -> None:
 def test_locale_skills_integrate_with_one_contract_run_per_locale() -> None:
     sentence = (
         "When invoked by blog-multilingual (orchestrated mode), skip the delivery "
-        "contract; blog-multilingual runs it once per locale on the final text."
+        "contract; blog-multilingual runs it once per locale on the final text only when publish was explicitly requested."
     )
     assert sentence in _skill("blog-localize")
     audit = _flat("blog-locale-audit")

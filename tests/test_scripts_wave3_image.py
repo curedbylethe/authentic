@@ -14,7 +14,7 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
-SCRIPTS = ROOT / "skills" / "blog-image" / "scripts"
+SCRIPTS = ROOT / "skills/authentic-blog/scripts/image"
 VALIDATE = SCRIPTS / "validate_image_setup.py"
 SETUP = SCRIPTS / "setup_image_mcp.py"
 
@@ -84,7 +84,7 @@ def test_stale_ids_name_current_replacements_and_drop_unverified_ones(validate):
 
 def test_recommendation_points_at_direct_path_and_cites_google(validate):
     text = validate.RECOMMENDATION
-    assert "scripts/generate_hero.py" in text
+    assert "skills/authentic-blog/scripts/generate_hero.py" in text
     assert "gemini-3.1-flash-image" in text
     assert "https://ai.google.dev/gemini-api/docs/models" in text
     assert "https://ai.google.dev/gemini-api/docs/deprecations" in text

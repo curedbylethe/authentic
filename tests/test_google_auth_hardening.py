@@ -15,7 +15,7 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
-SCRIPTS = ROOT / "skills" / "blog-google" / "scripts"
+SCRIPTS = ROOT / "skills/authentic-blog/scripts/google"
 
 
 @pytest.fixture

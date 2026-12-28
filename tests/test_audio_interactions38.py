@@ -15,7 +15,7 @@ import pytest
 
 
 ROOT = Path(__file__).resolve().parents[1]
-GENERATOR = ROOT / "skills" / "blog-audio" / "scripts" / "generate_audio.py"
+GENERATOR = ROOT / "skills/authentic-blog/scripts/audio" / "generate_audio.py"
 
 
 def _load_generator():

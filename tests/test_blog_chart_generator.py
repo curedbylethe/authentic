@@ -4,7 +4,7 @@ from pathlib import Path
 
 
 ROOT = Path(__file__).resolve().parents[1]
-GENERATOR_PATH = ROOT / "skills" / "blog-chart" / "scripts" / "generate_chart_svg.py"
+GENERATOR_PATH = ROOT / "skills/authentic-blog/scripts/chart" / "generate_chart_svg.py"
 
 
 def load_generator():

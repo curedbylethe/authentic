@@ -24,8 +24,8 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parent.parent
-RENDERER = ROOT / "scripts" / "blog_render.py"
-HERO = ROOT / "scripts" / "generate_hero.py"
+RENDERER = ROOT / "skills/authentic-blog/scripts" / "blog_render.py"
+HERO = ROOT / "skills/authentic-blog/scripts" / "generate_hero.py"
 
 
 def _load(name: str, path: Path):

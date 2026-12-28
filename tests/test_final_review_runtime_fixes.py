@@ -14,7 +14,7 @@ import pytest
 
 
 ROOT = Path(__file__).resolve().parent.parent
-RENDERER = ROOT / "scripts" / "blog_render.py"
+RENDERER = ROOT / "skills/authentic-blog/scripts" / "blog_render.py"
 
 
 def load_renderer():
@@ -153,21 +153,20 @@ def test_renderer_atomically_promotes_regular_pdf(monkeypatch, tmp_path: Path) -
 
 
 def make_google_wrapper_fixture(tmp_path: Path) -> tuple[Path, Path, Path]:
-    skill = tmp_path / "blog-google"
-    scripts = skill / "scripts"
+    scripts = tmp_path / "google"
     scripts.mkdir(parents=True)
-    shutil.copy2(ROOT / "skills/blog-google/scripts/run.py", scripts / "run.py")
-    shutil.copy2(ROOT / "skills/blog-google/scripts/runtime_paths.py", scripts / "runtime_paths.py")
+    shutil.copy2(ROOT / "skills/authentic-blog/scripts/google/run.py", scripts / "run.py")
+    shutil.copy2(ROOT / "skills/authentic-blog/scripts/google/runtime_paths.py", scripts / "runtime_paths.py")
     command = scripts / "pagespeed_check.py"
     command.write_text("print('configured-ok')\n", encoding="utf-8")
     lock = scripts / "requirements.lock"
     lock.write_text("fixture lock\n", encoding="utf-8")
-    setup_sentinel = skill / "setup-called"
+    setup_sentinel = scripts / "setup-called"
     (scripts / "setup_environment.py").write_text(
         f"from pathlib import Path\nPath({str(setup_sentinel)!r}).write_text('called')\n",
         encoding="utf-8",
     )
-    return skill, scripts, setup_sentinel
+    return scripts, scripts, setup_sentinel
 
 
 def install_fixture_interpreter(skill: Path) -> Path:

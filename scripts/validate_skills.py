@@ -1,12 +1,5 @@
 #!/usr/bin/env python3
-"""Validate native skill/agent YAML and the stricter maintained bundle contract.
-
-Host fields: https://code.claude.com/docs/en/skills and /sub-agents,
-reviewed 2026-10-07. Repository policy requires explicit invocation booleans,
-names matching directories, no agent Bash access and no skill preapprovals.
-The host itself defaults missing user-invocable to true. allowed-tools is valid
-permission preapproval metadata, not a restriction on the available tool pool.
-"""
+"""Validate portable skill YAML and reject ambiguous frontmatter."""
 
 from __future__ import annotations
 
@@ -133,33 +126,24 @@ def validate_frontmatter(fields: dict, *, agent: bool = False, project_policy: b
 
 def validate_bundle(root: Path) -> list[str]:
     errors = []
-    for agent, paths in ((False, sorted((root / "skills").glob("*/SKILL.md"))), (True, sorted((root / "agents").glob("*.md")))):
-        if not paths:
-            errors.append(f"{root}: no {'agents' if agent else 'skills'} found")
-        names = {}
-        for path in paths:
-            label = path.relative_to(root).as_posix()
-            try:
-                text = path.read_text(encoding="utf-8")
-                fields = parse_frontmatter(text)
-            except (OSError, UnicodeError, FrontmatterError) as exc:
-                errors.append(f"{label}: {exc}")
-                continue
-            errors.extend(f"{label}: {error}" for error in validate_frontmatter(fields, agent=agent))
-            name = fields.get("name")
-            if isinstance(name, str):
-                if name in names:
-                    errors.append(f"{label}: duplicate name {name!r}, also in {names[name]}")
-                names[name] = label
-                if not agent and name != path.parent.name:
-                    errors.append(f"{label}: name must match skill directory {path.parent.name!r} (project policy)")
-            if not agent:
-                if len(text.splitlines()) > 500:
-                    errors.append(f"{label}: exceeds project 500-line cap")
-                if len(text) > 19000:
-                    errors.append(
-                        f"{label}: exceeds project 19000-character (~5000-token) cap ({len(text)} chars)"
-                    )
+    paths = sorted((root / "skills").glob("*/SKILL.md"))
+    if not paths:
+        errors.append(f"{root}: no skills found")
+    for path in paths:
+        label = path.relative_to(root).as_posix()
+        try:
+            text = path.read_text(encoding="utf-8")
+            fields = parse_frontmatter(text)
+        except (OSError, UnicodeError, FrontmatterError) as exc:
+            errors.append(f"{label}: {exc}")
+            continue
+        extras = fields.keys() - {"name", "description", "license", "compatibility", "metadata"}
+        errors.extend(f"{label}: unsupported skill field {key}" for key in sorted(extras))
+        errors.extend(f"{label}: {error}" for error in validate_frontmatter(fields))
+        if fields.get("name") != path.parent.name:
+            errors.append(f"{label}: name must match skill directory {path.parent.name!r}")
+        if len(text.encode("utf-8")) > 6144:
+            errors.append(f"{label}: exceeds 6 KiB")
     return errors
 
 
@@ -171,7 +155,7 @@ def main() -> int:
     if errors:
         print("\n".join(errors), file=sys.stderr)
         return 1
-    print("All skill and agent YAML passed host-field and project-policy checks")
+    print("All skill YAML passed bundle checks")
     return 0
 
 

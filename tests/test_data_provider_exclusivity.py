@@ -3,7 +3,7 @@
 DataForSEO is the only paid SEO data provider documented for claude-blog. The
 Ahrefs and Semrush MCP setup sections were removed from docs/MCP-INTEGRATION.md,
 and vendor domains no longer earn authoritative-source credit in
-scripts/analyze_blog.py. These tests fail if either comes back, or if a source
+skills/authentic-blog/scripts/analyze_blog.py. These tests fail if either comes back, or if a source
 tier list in an agent or the citation rules names one of these vendors again.
 
 Neutral citations of published studies (brain ledger records, FLOW
@@ -18,7 +18,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT / "scripts"))
+sys.path.insert(0, str(ROOT / "skills/authentic-blog/scripts"))
 
 import analyze_blog  # noqa: E402
 
@@ -46,10 +46,10 @@ VENDOR_DOMAINS = {
 
 # Files whose source-tier lines decide which publishers the agents trust.
 TIER_LIST_FILES = (
-    "agents/blog-researcher.md",
-    "agents/blog-reviewer.md",
-    "skills/blog/references/content-rules.md",
-    "skills/blog/references/ai-slop-detection.md",
+    "skills/authentic-blog/roles/researcher.md",
+    "skills/authentic-blog/roles/reviewer.md",
+    "skills/authentic-blog/references/content-rules.md",
+    "skills/authentic-blog/references/ai-slop-detection.md",
 )
 
 

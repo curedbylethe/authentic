@@ -43,7 +43,7 @@ updates:
 
   # Nested skill venvs - audit VULN-504 (Dependabot was blind to these)
   - package-ecosystem: "pip"
-    directory: "/skills/blog-google/scripts"
+    directory: "/skills/authentic-blog/scripts/google"
     schedule:
       interval: "weekly"
     groups:
@@ -64,7 +64,7 @@ updates:
     open-pull-requests-limit: 0
 
   - package-ecosystem: "pip"
-    directory: "/skills/blog-notebooklm/scripts"
+    directory: "/skills/authentic-blog/scripts/notebooklm"
     schedule:
       interval: "weekly"
     groups:
@@ -85,7 +85,7 @@ updates:
     open-pull-requests-limit: 0
 
   - package-ecosystem: "pip"
-    directory: "/skills/blog-audio/scripts"
+    directory: "/skills/authentic-blog/scripts/audio"
     schedule:
       interval: "weekly"
     groups:

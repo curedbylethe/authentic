@@ -15,9 +15,9 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
-CORE = ROOT / "scripts" / "sync_flow.py"
-WRAPPER = ROOT / "skills" / "blog-flow" / "scripts" / "sync_flow.py"
-COMMITTED_REFS = ROOT / "skills" / "blog-flow" / "references"
+CORE = ROOT / "skills/authentic-blog/scripts" / "sync_flow.py"
+WRAPPER = ROOT / "skills/authentic-blog/scripts/flow" / "sync_flow.py"
+COMMITTED_REFS = ROOT / "skills/authentic-blog/references/flow"
 DEAD_PROXY = "http://127.0.0.1:9"
 
 
@@ -59,7 +59,7 @@ def core(tmp_path, monkeypatch):
     )
     _fake_datetime(module)
     module.package = package
-    module.refs = package / "skills" / "blog-flow" / "references"
+    module.refs = package / "references/flow"
     return module
 
 
@@ -116,7 +116,7 @@ def test_legacy_committed_lock_hashes_stay_valid_and_date_blind(tmp_path, monkey
     """The committed lock (hash of the dated file) must keep working unchanged."""
     module = _load(CORE, "wave3_sync_legacy")
     package = tmp_path / "package"
-    refs = package / "skills" / "blog-flow" / "references"
+    refs = package / "references/flow"
     shutil.copytree(COMMITTED_REFS, refs)
     before = _snapshot(refs)
     monkeypatch.setattr(module, "script_root", lambda: package)
@@ -155,7 +155,7 @@ def test_legacy_committed_lock_hashes_stay_valid_and_date_blind(tmp_path, monkey
         line.strip() for line in capsys.readouterr().err.splitlines()
         if line.strip().startswith(("CHANGED", "ADDED", "REMOVED"))
     ]
-    assert drift == ["CHANGED skills/blog-flow/references/prompts/README.md"]
+    assert drift == ["CHANGED references/flow/prompts/README.md"]
     assert _snapshot(refs) == before  # dry run writes nothing
 
 
@@ -195,7 +195,7 @@ def test_dry_run_without_network_is_a_clear_nonzero_error(script, tmp_path):
 
 
 def test_wrapper_without_core_exits_with_a_pointer(tmp_path):
-    lone = tmp_path / "skills" / "blog-flow" / "scripts"
+    lone = tmp_path / "skills/authentic-blog/scripts/flow"
     lone.mkdir(parents=True)
     shutil.copyfile(WRAPPER, lone / "sync_flow.py")
     result = subprocess.run(

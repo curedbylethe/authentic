@@ -17,7 +17,7 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
-GENERATOR = ROOT / "skills" / "blog-audio" / "scripts" / "generate_audio.py"
+GENERATOR = ROOT / "skills/authentic-blog/scripts/audio" / "generate_audio.py"
 # Built at runtime so the repo secret scanner never sees a key-shaped literal.
 FAKE_KEY = "AI" + "za" + "FAKE" * 8 + "abc"  # AIza + 35 characters
 SHORT_KEY = "fake-short-key"

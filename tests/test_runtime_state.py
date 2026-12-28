@@ -24,16 +24,16 @@ def isolated_runtime_override(monkeypatch):
 
 
 def load_paths():
-    spec = importlib.util.spec_from_file_location("runtime_paths_fixture", ROOT / "skills/blog-notebooklm/scripts/runtime_paths.py")
+    spec = importlib.util.spec_from_file_location("runtime_paths_fixture", ROOT / "skills/authentic-blog/scripts/notebooklm/runtime_paths.py")
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module
 
 
 def install_copy(tmp_path, integration, version):
-    skill = tmp_path / f"plugin {version}" / "skills" / integration
-    shutil.copytree(ROOT / "skills" / integration / "scripts", skill / "scripts", ignore=shutil.ignore_patterns("__pycache__"))
-    (skill / "scripts/probe.py").write_text("import json,os,sys\nprint(json.dumps({'args':sys.argv[1:],'runtime':os.environ.get('CLAUDE_BLOG_RUNTIME_DIR')}))")
+    skill = tmp_path / f"plugin {version}" / "skills/authentic-blog/scripts" / integration.removeprefix("blog-")
+    shutil.copytree(ROOT / "skills/authentic-blog/scripts" / integration.removeprefix("blog-"), skill, ignore=shutil.ignore_patterns("__pycache__"))
+    (skill / "probe.py").write_text("import json,os,sys\nprint(json.dumps({'args':sys.argv[1:],'runtime':os.environ.get('CLAUDE_BLOG_RUNTIME_DIR')}))")
     return skill
 
 
@@ -44,7 +44,7 @@ def child(skill, code, runtime=None, cwd=None):
     env["PATH"] = str(Path(sys.executable).parent) + os.pathsep + env.get("PATH", "")
     if runtime is not None:
         env["CLAUDE_BLOG_RUNTIME_DIR"] = str(runtime)
-    prefix = f"import sys; sys.path.insert(0,{str(skill / 'scripts')!r}); "
+    prefix = f"import sys; sys.path.insert(0,{str(skill)!r}); "
     return subprocess.run([sys.executable, "-c", prefix + code], cwd=cwd or skill, env=env, capture_output=True, text=True)
 
 
@@ -59,7 +59,7 @@ def configure_interpreter(venv):
 
 
 def test_shipped_runtime_resolvers_are_identical():
-    contents = [(ROOT / "skills" / name / "scripts/runtime_paths.py").read_bytes() for name in INTEGRATIONS]
+    contents = [(ROOT / "skills/authentic-blog/scripts" / name.removeprefix("blog-") / "runtime_paths.py").read_bytes() for name in INTEGRATIONS]
     assert contents[0] == contents[1] == contents[2]
 
 
@@ -83,7 +83,7 @@ def test_two_plugin_versions_share_opted_in_environment_without_setup(tmp_path, 
     runtime = tmp_path / "persistent root with spaces"
     venv = runtime / integration / ".venv"
     configure_interpreter(venv)
-    source = first / "scripts/requirements.lock"
+    source = first / "requirements.lock"
     (venv / ".requirements.stamp").write_text(hashlib.sha256(source.read_bytes()).hexdigest())
     # Poisoning CWD cannot replace either the runner target or its path helper.
     cwd = tmp_path / "consumer"
@@ -267,7 +267,7 @@ else:
 def test_legacy_package_helper_is_nonmutating_and_requires_explicit_setup(tmp_path):
     skill = install_copy(tmp_path, "blog-notebooklm", "v1")
     runtime = tmp_path / "missing runtime"
-    code = f"import runpy; module=runpy.run_path({str(skill / 'scripts/__init__.py')!r}); module['ensure_venv_and_run']()"
+    code = f"import runpy; module=runpy.run_path({str(skill / '__init__.py')!r}); module['ensure_venv_and_run']()"
     result = child(skill, code, runtime)
     assert result.returncode == 1
     assert "setup required" in result.stdout.lower()
@@ -276,12 +276,12 @@ def test_legacy_package_helper_is_nonmutating_and_requires_explicit_setup(tmp_pa
 
 def test_runtime_documentation_passes_host_data_explicitly():
     for name in INTEGRATIONS:
-        text = (ROOT / "skills" / name / "SKILL.md").read_text()
+        text = (ROOT / "skills/authentic-blog/capabilities" / f"{name.removeprefix('blog-')}.md").read_text()
         assert "CLAUDE_BLOG_RUNTIME_DIR='${CLAUDE_PLUGIN_DATA}/claude-blog-runtime'" in text
         assert "not an exported shell variable" in text
         assert "No state is" in text and "copied or migrated automatically" in text
     for name in ("blog-decay", "blog-geo", "blog-seo-check"):
-        text = (ROOT / "skills" / name / "SKILL.md").read_text()
+        text = (ROOT / "skills/authentic-blog/capabilities" / f"{name.removeprefix('blog-')}.md").read_text()
         assert "Propagate the same absolute `CLAUDE_BLOG_RUNTIME_DIR`" in text
         assert "${CLAUDE_PLUGIN_DATA}/claude-blog-runtime" in text
         assert "standalone use with no override, omit the variable" in text
@@ -294,11 +294,11 @@ def test_documented_plugin_runner_passes_resolved_persistent_path(tmp_path, inte
     runtime = host_data / "claude-blog-runtime"
     venv = runtime / integration / ".venv"
     configure_interpreter(venv)
-    source = skill / "scripts/requirements.lock"
+    source = skill / "requirements.lock"
     (venv / ".requirements.stamp").write_text(hashlib.sha256(source.read_bytes()).hexdigest())
     target = {"blog-audio": "generate_audio.py", "blog-google": "google_auth.py", "blog-notebooklm": "notebook_manager.py"}[integration]
-    (skill / "scripts" / target).write_text("import os\nprint(os.environ['CLAUDE_BLOG_RUNTIME_DIR'])")
-    text = (ROOT / "skills" / integration / "SKILL.md").read_text()
+    (skill / target).write_text("import os\nprint(os.environ['CLAUDE_BLOG_RUNTIME_DIR'])")
+    text = (ROOT / "skills/authentic-blog/capabilities" / f"{integration.removeprefix('blog-')}.md").read_text()
     block = next(block for block in re.findall(r"```bash\n(.*?)\n```", text, re.S) if "CLAUDE_BLOG_RUNTIME_DIR='${CLAUDE_PLUGIN_DATA}" in block)
     command = block.splitlines()[1]
     env = dict(os.environ)
@@ -307,11 +307,11 @@ def test_documented_plugin_runner_passes_resolved_persistent_path(tmp_path, inte
     env.pop("CLAUDE_BLOG_RUNTIME_DIR", None)
     env["PYTHONDONTWRITEBYTECODE"] = "1"
     env["PATH"] = str(Path(sys.executable).parent) + os.pathsep + env.get("PATH", "")
-    rendered = command.replace("${CLAUDE_PLUGIN_DATA}", str(host_data)).replace("${CLAUDE_SKILL_DIR}", str(skill))
+    rendered = command.replace("${CLAUDE_PLUGIN_DATA}", str(host_data)).replace("<absolute-skill-dir>", str(skill.parents[1]))
     result = subprocess.run(["bash", "-c", rendered], cwd=tmp_path, env=env, capture_output=True, text=True)
     assert result.returncode == 0, result.stderr
     assert result.stdout.strip() == str(runtime)
-    unresolved = command.replace("${CLAUDE_SKILL_DIR}", str(skill))
+    unresolved = command.replace("<absolute-skill-dir>", str(skill.parents[1]))
     result = subprocess.run(["bash", "-c", unresolved], cwd=tmp_path, env=env, capture_output=True, text=True)
     assert result.returncode == 1
     assert "CLAUDE_BLOG_RUNTIME_DIR" in result.stdout

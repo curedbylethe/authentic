@@ -9,10 +9,10 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parent.parent
-SCRIPT = ROOT / "scripts" / "quality_gate.py"
+SCRIPT = ROOT / "skills/authentic-blog/scripts" / "quality_gate.py"
 FIXTURES = Path(__file__).parent / "fixtures"
 
-sys.path.insert(0, str(ROOT / "scripts"))
+sys.path.insert(0, str(ROOT / "skills/authentic-blog/scripts"))
 import quality_gate  # noqa: E402
 
 
@@ -121,7 +121,7 @@ def test_help_names_the_analyzer_threshold_not_the_delivery_gate():
 
 # ---- content_decay.py ------------------------------------------------------
 
-DECAY = ROOT / "scripts" / "content_decay.py"
+DECAY = ROOT / "skills/authentic-blog/scripts" / "content_decay.py"
 
 
 def _decay_module():
@@ -251,7 +251,7 @@ def test_hygiene_cli_binary_input_is_a_json_error(tmp_path):
     page = tmp_path / "page.html"
     page.write_bytes(b"<img src='a.png'>\xff\xfe")
     result = subprocess.run(
-        [sys.executable, str(ROOT / "scripts" / "blog_hygiene.py"), "--html", str(page)],
+        [sys.executable, str(ROOT / "skills/authentic-blog/scripts" / "blog_hygiene.py"), "--html", str(page)],
         capture_output=True, text=True)
     assert result.returncode == 2
     assert "Traceback" not in result.stderr
@@ -260,7 +260,7 @@ def test_hygiene_cli_binary_input_is_a_json_error(tmp_path):
 
 # ---- style_learn.py ----------------------------------------------------------
 
-STYLE = ROOT / "scripts" / "style_learn.py"
+STYLE = ROOT / "skills/authentic/scripts/style_learn.py"
 
 
 def _style(*args):
@@ -297,7 +297,7 @@ def test_style_learn_with_posts_still_succeeds(tmp_path):
 
 # ---- cognitive_load.py -------------------------------------------------------
 
-COGNITIVE = ROOT / "scripts" / "cognitive_load.py"
+COGNITIVE = ROOT / "skills/authentic-blog/scripts" / "cognitive_load.py"
 
 
 def _cognitive(*args):
@@ -349,7 +349,7 @@ def test_cognitive_load_docstring_thresholds_match_the_code():
 
 # ---- ai_citation_score.py ------------------------------------------------------
 
-AI_SCORE = ROOT / "scripts" / "ai_citation_score.py"
+AI_SCORE = ROOT / "skills/authentic-blog/scripts" / "ai_citation_score.py"
 
 
 @pytest.mark.parametrize("content", ["", "---\ntitle: Only frontmatter\n---\n", "   \n\n"])

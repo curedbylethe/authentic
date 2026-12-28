@@ -1,8 +1,8 @@
 """The skill-local discourse_research.py is a thin wrapper over the core script.
 
-The skill documents and runs scripts/discourse_research.py. A second, divergent
-302-line copy under skills/blog-discourse/scripts/ used to exist; it is now a
-wrapper (same pattern as skills/blog-flow/scripts/sync_flow.py), so there is one
+The skill documents and runs skills/authentic-blog/scripts/discourse_research.py. A second, divergent
+302-line copy under skills/authentic-blog/scripts/discourse/ used to exist; it is now a
+wrapper (same pattern as skills/authentic-blog/scripts/flow/sync_flow.py), so there is one
 implementation.
 """
 
@@ -16,8 +16,8 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-CORE = ROOT / "scripts" / "discourse_research.py"
-WRAPPER = ROOT / "skills" / "blog-discourse" / "scripts" / "discourse_research.py"
+CORE = ROOT / "skills/authentic-blog/scripts" / "discourse_research.py"
+WRAPPER = ROOT / "skills/authentic-blog/scripts/discourse" / "discourse_research.py"
 
 RESULTS = [
     {
@@ -81,7 +81,7 @@ def test_wrapper_writes_output_like_the_core(tmp_path: Path) -> None:
 
 
 def test_wrapper_without_core_exits_with_a_pointer(tmp_path: Path) -> None:
-    lone = tmp_path / "skills" / "blog-discourse" / "scripts"
+    lone = tmp_path / "skills/authentic-blog/scripts/discourse"
     lone.mkdir(parents=True)
     shutil.copyfile(WRAPPER, lone / "discourse_research.py")
     env = {k: v for k, v in os.environ.items() if k != "CLAUDE_BLOG_SCRIPTS_DIR"}

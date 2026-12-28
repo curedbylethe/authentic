@@ -15,7 +15,7 @@ platforms.
 ```
                     +---------------------------+
                     |      claude-blog          |
-                    |    /blog commands          |
+                    |    authentic-blog commands          |
                     +------+----+----+----------+
                            |    |    |
               +------------+    |    +------------+
@@ -42,12 +42,12 @@ platforms.
 > **Important (2026-06-25 shutdown):** The pinned `@ycse/nanobanana-mcp@1.1.1`
 > package only accepts preview model IDs (`gemini-3.1-flash-image-preview` and
 > `gemini-3-pro-image-preview`) that Google shut down on 2026-06-25. For active
-> Gemini image generation, use the direct API path (`scripts/generate_hero.py`
+> Gemini image generation, use the direct API path (`skills/authentic-blog/scripts/generate_hero.py`
 > with `GOOGLE_AI_API_KEY` and `--allow-paid`, default model
 > `gemini-nano-banana-2.1`). Keep the legacy MCP setup below only if testing an
 > upgraded MCP server that supports stable model IDs.
 
-**When an active image generation path is configured**, `/blog write` and `/blog rewrite` can generate custom hero images,
+**When an active image generation path is configured**, `authentic-blog write` and `authentic-blog rewrite` can generate custom hero images,
 inline illustrations, and social preview cards via Gemini, in addition to stock
 photo sourcing from Pixabay/Unsplash/Pexels.
 
@@ -59,7 +59,7 @@ photo sourcing from Pixabay/Unsplash/Pexels.
 | Inline illustrations | Stock photos only | Stock photos + topic-specific AI illustrations |
 | OG/social cards | Stock photo crop | Custom AI-generated social preview images |
 | Image editing | Not available | Edit existing blog images (crop, enhance, restyle) |
-| Standalone use | Not available | `/blog image generate <idea>` for any image need |
+| Standalone use | Not available | `authentic-blog image generate <idea>` for any image need |
 
 ### Configuration
 
@@ -70,10 +70,10 @@ tracked file).
 
 ```bash
 # Recommended: writes ~/.claude/settings.json (user-private, mode 0600)
-python3 skills/blog-image/scripts/setup_image_mcp.py --key-file /path/to/key.txt   # or omit for an interactive prompt
+python3 skills/authentic-blog/scripts/image/setup_image_mcp.py --key-file /path/to/key.txt   # or omit for an interactive prompt
 
 # Project-local (env-expansion only, NEVER stores literal key)
-python3 skills/blog-image/scripts/setup_image_mcp.py --key-file /path/to/key.txt --project
+python3 skills/authentic-blog/scripts/image/setup_image_mcp.py --key-file /path/to/key.txt --project
 # Then export the key in your shell so the env-expansion resolves:
 export GOOGLE_AI_API_KEY="your-key-from-aistudio.google.com"
 ```
@@ -88,7 +88,7 @@ Create an API key at: https://aistudio.google.com/apikey (image generation is bi
 ### Verify Setup
 
 ```bash
-python3 skills/blog-image/scripts/validate_image_setup.py
+python3 skills/authentic-blog/scripts/image/validate_image_setup.py
 ```
 
 ### Requirements
@@ -120,7 +120,7 @@ consolidating several third-party research workflows. Search Console owner data,
 
 ### Enhanced Workflows
 
-**`/blog brief` with DataForSEO data**:
+**`authentic-blog brief` with DataForSEO data**:
 
 Content briefs include real keyword metrics from DataForSEO Labs:
 
@@ -138,7 +138,7 @@ Competitor SERP Analysis
 | #3       | competitor-c.com    | 67        | 4,100      |
 ```
 
-**`/blog strategy` with DataForSEO data**:
+**`authentic-blog strategy` with DataForSEO data**:
 
 Strategy documents gain competitive intelligence:
 
@@ -153,7 +153,7 @@ Domain Comparison (DataForSEO Labs)
 Content Gap: 234 keywords where competitors rank but you don't
 ```
 
-**`/blog geo` with DataForSEO AI Optimization data**:
+**`authentic-blog geo` with DataForSEO AI Optimization data**:
 
 AI citation audits include LLM visibility metrics:
 
@@ -262,7 +262,7 @@ claude mcp add --transport http dataforseo https://mcp.dataforseo.com/http \
 
 ## Built-in Google Integrations
 
-`/blog google` adds free first-party data from Google alongside DataForSEO. It
+`authentic-blog google` adds free first-party data from Google alongside DataForSEO. It
 needs your own Google credentials, but no MCP server.
 
 ## Google Search Console (built in)
@@ -278,7 +278,7 @@ needs your own Google credentials, but no MCP server.
 
 ### Enhanced Workflows
 
-**`/blog audit` with GSC data**:
+**`authentic-blog audit` with GSC data**:
 
 Instead of scoring posts only on content quality, the audit can incorporate
 actual performance data:
@@ -293,7 +293,7 @@ Blog Audit: 47 Posts Analyzed
 | react-patterns     | 91/100  | -5%           | 4.2%   | Monitor         |
 ```
 
-**`/blog calendar` with GSC data**:
+**`authentic-blog calendar` with GSC data**:
 
 Editorial calendars can prioritize updates based on actual traffic decay
 rather than arbitrary 30-day cycles:
@@ -312,9 +312,9 @@ Freshness Update Queue (Data-Driven)
 No MCP server is needed. Search Console access is built into `claude-blog`:
 
 ```
-/blog google setup            # check or configure credentials
-/blog google gsc <property>   # clicks, impressions, CTR and position
-/blog google inspect <url>    # index status of one URL
+authentic-blog google setup            # check or configure credentials
+authentic-blog google gsc <property>   # clicks, impressions, CTR and position
+authentic-blog google inspect <url>    # index status of one URL
 ```
 
 **Setup requirements**:
@@ -341,7 +341,7 @@ that does not exist. If you added a `google-search-console` entry for it under
 
 ### Enhanced Workflows
 
-**`/blog geo` with PageSpeed data**:
+**`authentic-blog geo` with PageSpeed data**:
 
 AI citation audits can include technical performance checks:
 
@@ -362,9 +362,9 @@ Your pages are accessible to AI crawlers (GPTBot, ClaudeBot, PerplexityBot).
 No MCP server is needed. PageSpeed Insights is built into `claude-blog`:
 
 ```
-/blog google setup              # check or configure the API key
-/blog google pagespeed <url>    # Lighthouse scores plus real-user data
-/blog google crux <url>         # real-user data only
+authentic-blog google setup              # check or configure the API key
+authentic-blog google pagespeed <url>    # Lighthouse scores plus real-user data
+authentic-blog google crux <url>         # real-user data only
 ```
 
 **Setup requirements**:
@@ -451,13 +451,13 @@ Combine Google Search Console data with `claude-blog`'s quality scoring to
 identify posts that need immediate attention:
 
 ```
-1. /blog audit content/blog/        # Quality scores for all posts
-2. /blog google gsc <property>      # QoQ traffic changes
+1. authentic-blog audit content/blog/        # Quality scores for all posts
+2. authentic-blog google gsc <property>      # QoQ traffic changes
 3. Combined report identifies:
    - High quality but declining traffic  --> needs freshness update
    - Low quality and declining traffic   --> needs full rewrite
    - Low quality but stable traffic      --> optimize for AI citations
-4. /blog calendar                    # Auto-prioritized update schedule
+4. authentic-blog calendar                    # Auto-prioritized update schedule
 ```
 
 ### Competitor-Informed Content Strategy (DataForSEO + Strategy)
@@ -465,7 +465,7 @@ identify posts that need immediate attention:
 Use DataForSEO data to ground your content strategy in competitive intelligence:
 
 ```
-1. /blog strategy "your-niche"      # Base strategy from analysis
+1. authentic-blog strategy "your-niche"      # Base strategy from analysis
 2. DataForSEO MCP provides:
    - Competitor keyword rankings
    - Content gap keywords
@@ -474,7 +474,7 @@ Use DataForSEO data to ground your content strategy in competitive intelligence:
    - Data-backed pillar topics
    - Specific keyword targets with volume/difficulty
    - Competitor weakness mapping
-4. /blog calendar                    # Execution plan with keyword targets
+4. authentic-blog calendar                    # Execution plan with keyword targets
 ```
 
 ### Performance-Optimized GEO Audit (PSI + GEO)
@@ -482,8 +482,8 @@ Use DataForSEO data to ground your content strategy in competitive intelligence:
 Validate both content quality and technical readiness for AI crawlers:
 
 ```
-1. /blog geo content/blog/post.mdx  # Content-level GEO audit
-2. /blog google pagespeed <url> provides:
+1. authentic-blog geo content/blog/post.mdx  # Content-level GEO audit
+2. authentic-blog google pagespeed <url> provides:
    - Server response time (target < 200ms)
    - Lighthouse performance score
    - Core Web Vitals scores
@@ -501,8 +501,8 @@ Validate both content quality and technical readiness for AI crawlers:
 |------------|--------|----------|
 | Nano Banana (Gemini) | **Available** | AI image generation for blog content |
 | DataForSEO | **Available** | Recommended: covers SERP, keywords, backlinks, on-page, domain, content, AI optimization |
-| Google Search Console | **Available** (via `/blog google gsc`) | First-party traffic/CTR data |
-| Google Analytics (GA4) | **Available** (via `/blog google ga4`) | Organic traffic reports |
+| Google Search Console | **Available** (via `authentic-blog google gsc`) | First-party traffic/CTR data |
+| Google Analytics (GA4) | **Available** (via `authentic-blog google ga4`) | Organic traffic reports |
 | WordPress REST API | Future | Low |
 | Contentful / Sanity CMS | Future | Low |
 

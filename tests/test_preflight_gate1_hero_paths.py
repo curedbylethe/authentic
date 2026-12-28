@@ -20,7 +20,7 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT / "scripts"))
+sys.path.insert(0, str(ROOT / "skills/authentic-blog/scripts"))
 
 import blog_preflight as preflight  # noqa: E402
 
@@ -291,7 +291,7 @@ def test_main_defaults_to_the_current_directory_not_the_install_root(offline, mo
 
 
 def _contract_warning() -> str:
-    text = (ROOT / "skills/blog/references/blog-delivery-contract.md").read_text(encoding="utf-8")
+    text = (ROOT / "skills/authentic-blog/references/blog-delivery-contract.md").read_text(encoding="utf-8")
     block = text[text.index("## Bypass Mechanism"):]
     return block[block.index("```\n") + 4:block.index("\n```", block.index("```\n") + 4)]
 
@@ -338,7 +338,7 @@ def test_no_bypass_warning_when_nothing_failed_or_strict(offline, monkeypatch, c
 
 def test_project_root_help_matches_the_recorded_path():
     import subprocess
-    text = " ".join(subprocess.run([sys.executable, str(ROOT / "scripts/blog_preflight.py"), "--help"],
+    text = " ".join(subprocess.run([sys.executable, str(ROOT / "skills/authentic-blog/scripts/blog_preflight.py"), "--help"],
                                    capture_output=True, text=True, check=True).stdout.split())
     assert "as given" not in text
     assert "absolute path" in text and "symlinks not resolved" in text

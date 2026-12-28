@@ -25,7 +25,7 @@ def _load(rel_path: str, module_name: str):
 
 
 def test_analyze_blog_crlf_table_and_citation_parity(tmp_path: Path) -> None:
-    analyze_mod = _load("scripts/analyze_blog.py", "audit_analyze_crlf")
+    analyze_mod = _load("skills/authentic-blog/scripts/analyze_blog.py", "audit_analyze_crlf")
     lf_body = (
         "---\n"
         "title: CRLF Table Check\n"
@@ -53,9 +53,9 @@ def test_analyze_blog_crlf_table_and_citation_parity(tmp_path: Path) -> None:
 
 
 def test_blog_hygiene_toc_renders_heading_ids_for_gate_5(tmp_path: Path) -> None:
-    hygiene = _load("scripts/blog_hygiene.py", "audit_hygiene")
-    render = _load("scripts/blog_render.py", "audit_render_toc")
-    preflight = _load("scripts/blog_preflight.py", "audit_preflight_toc")
+    hygiene = _load("skills/authentic-blog/scripts/blog_hygiene.py", "audit_hygiene")
+    render = _load("skills/authentic-blog/scripts/blog_render.py", "audit_render_toc")
+    preflight = _load("skills/authentic-blog/scripts/blog_preflight.py", "audit_preflight_toc")
 
     filler = " ".join(["evidence"] * 1100)
     md = (
@@ -95,8 +95,8 @@ def test_blog_hygiene_toc_renders_heading_ids_for_gate_5(tmp_path: Path) -> None
 
 
 def test_blog_render_preserves_chart_svg_opacity_and_accessibility() -> None:
-    chart = _load("skills/blog-chart/scripts/generate_chart_svg.py", "audit_chart_svg")
-    render = _load("scripts/blog_render.py", "audit_render_svg")
+    chart = _load("skills/authentic-blog/scripts/chart/generate_chart_svg.py", "audit_chart_svg")
+    render = _load("skills/authentic-blog/scripts/blog_render.py", "audit_render_svg")
 
     spec = {
         "type": "area",
@@ -119,7 +119,7 @@ def test_blog_render_preserves_chart_svg_opacity_and_accessibility() -> None:
 def test_preflight_hero_unsupported_format_gate2_smil_and_gate4_added_artifact(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    preflight = _load("scripts/blog_preflight.py", "audit_preflight_sec")
+    preflight = _load("skills/authentic-blog/scripts/blog_preflight.py", "audit_preflight_sec")
     monkeypatch.setenv("CLAUDE_BLOG_REVIEW_STATE_DIR", str(tmp_path / "state"))
 
     # _hero_check must not crash with KeyError on GIF decoded by Pillow
@@ -158,12 +158,12 @@ def test_preflight_hero_unsupported_format_gate2_smil_and_gate4_added_artifact(
 
 
 def test_google_report_css_breakout_and_google_auth_hardening(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    report = _load("skills/blog-google/scripts/google_report.py", "audit_google_report")
+    report = _load("skills/authentic-blog/scripts/google/google_report.py", "audit_google_report")
     escaped = report._css_string('evil.com"</style><script>alert(1)</script>')
     assert "</style>" not in escaped
     assert "<script>" not in escaped
 
-    auth = _load("skills/blog-google/scripts/google_auth.py", "audit_google_auth")
+    auth = _load("skills/authentic-blog/scripts/google/google_auth.py", "audit_google_auth")
     assert "[redacted]" in auth.redact_secrets("developer-token: " + "TESTDEV" + "123456")
     assert "[redacted]" in auth.redact_secrets("token=" + "1//" + "a" * 20)
     with pytest.raises(ValueError, match="untrusted OAuth"):
@@ -177,7 +177,7 @@ def test_google_report_css_breakout_and_google_auth_hardening(tmp_path: Path, mo
 
 
 def test_load_untrusted_root_active_persona_and_truncation(tmp_path: Path) -> None:
-    loader = _load("scripts/load_untrusted_root.py", "audit_loader")
+    loader = _load("skills/authentic/scripts/load_context.py", "audit_loader")
     cb = tmp_path / ".claude-blog"
     (cb / "personas").mkdir(parents=True)
     (cb / "active-persona.json").write_text('{"name": "../escape"}', encoding="utf-8")
@@ -199,7 +199,7 @@ def test_load_untrusted_root_active_persona_and_truncation(tmp_path: Path) -> No
 def test_generate_audio_creates_missing_parent_dir_and_preserves_existing_wav(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    audio = _load("skills/blog-audio/scripts/generate_audio.py", "audit_gen_audio")
+    audio = _load("skills/authentic-blog/scripts/audio/generate_audio.py", "audit_gen_audio")
     monkeypatch.chdir(tmp_path)
     monkeypatch.setenv("GOOGLE_AI_API_KEY", "test-audio-key-placeholder")
     fake_genai = types.ModuleType("google.genai")
@@ -235,7 +235,7 @@ def test_generate_audio_creates_missing_parent_dir_and_preserves_existing_wav(
 def test_setup_image_mcp_global_prints_export_guidance_and_writes_placeholder(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str],
 ) -> None:
-    mcp = _load("skills/blog-image/scripts/setup_image_mcp.py", "audit_setup_mcp")
+    mcp = _load("skills/authentic-blog/scripts/image/setup_image_mcp.py", "audit_setup_mcp")
     settings_path = tmp_path / ".claude" / "settings.json"
     monkeypatch.setattr(mcp, "get_config_path", lambda _g, quiet=False: settings_path)
     mcp.setup_mcp("test-key-" + "a" * 20, use_global=True, as_json=False)
@@ -251,7 +251,7 @@ def test_google_auth_pkce_and_ephemeral_port_flow(monkeypatch: pytest.MonkeyPatc
     import hashlib
     import urllib.parse
 
-    auth = _load("skills/blog-google/scripts/google_auth.py", "audit_google_auth_pkce")
+    auth = _load("skills/authentic-blog/scripts/google/google_auth.py", "audit_google_auth_pkce")
     captured: dict[str, object] = {}
 
     monkeypatch.setattr(auth, "_load_oauth_client", lambda _p: {"client_id": "cid", "client_secret": "csec"})
@@ -286,7 +286,7 @@ def test_google_auth_pkce_and_ephemeral_port_flow(monkeypatch: pytest.MonkeyPatc
 
 
 def test_file_url_netloc_and_data_mime_guards_plus_mdx_token_safety(tmp_path: Path) -> None:
-    chart = _load("skills/blog-chart/scripts/generate_chart_svg.py", "audit_chart_token")
+    chart = _load("skills/authentic-blog/scripts/chart/generate_chart_svg.py", "audit_chart_token")
     spec = {
         "type": "bar",
         "id": "tok-check",
@@ -297,11 +297,11 @@ def test_file_url_netloc_and_data_mime_guards_plus_mdx_token_safety(tmp_path: Pa
     mdx = chart.render_figure(spec, "mdx")
     assert "Literal __MDX_STYLE_BLOCK_0__ Title" in mdx
 
-    report = _load("skills/blog-google/scripts/google_report.py", "audit_report_fetcher")
+    report = _load("skills/authentic-blog/scripts/google/google_report.py", "audit_report_fetcher")
     # Inspect _local_pdf_asset_allowed via generate_report's WeasyPrint fetcher when available,
     # and verify file:// netloc guard directly in blog_render source.
-    render_src = (ROOT / "scripts" / "blog_render.py").read_text(encoding="utf-8")
+    render_src = (ROOT / "skills/authentic-blog/scripts" / "blog_render.py").read_text(encoding="utf-8")
     assert 'if parsed.netloc not in ("", "localhost"):' in render_src
-    report_src = (ROOT / "skills" / "blog-google" / "scripts" / "google_report.py").read_text(encoding="utf-8")
+    report_src = (ROOT / "skills/authentic-blog/scripts/google" / "google_report.py").read_text(encoding="utf-8")
     assert 'if parsed.netloc not in ("", "localhost"):' in report_src
     assert 'media.startswith(("image/png", "image/jpeg", "image/webp", "image/gif"))' in report_src

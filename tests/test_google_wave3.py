@@ -25,7 +25,7 @@ from types import SimpleNamespace
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
-SCRIPTS = ROOT / "skills/blog-google/scripts"
+SCRIPTS = ROOT / "skills/authentic-blog/scripts/google"
 # Built at runtime so the repo secret scanner never sees a key-shaped literal.
 FAKE_KEY = "AI" + "za" + "FAKE" * 8 + "abc"  # AIza + 35 characters
 SHORT_KEY = "fake-short-key"
@@ -649,7 +649,7 @@ def run_cli(args, cwd=ROOT):
 @pytest.mark.parametrize("skill", ["blog-google", "blog-notebooklm"])
 @pytest.mark.parametrize("flag", ["--help", "-h"])
 def test_run_py_help_prints_usage_and_exits_zero(skill, flag, tmp_path):
-    result = run_cli([sys.executable, str(ROOT / "skills" / skill / "scripts/run.py"), flag], cwd=tmp_path)
+    result = run_cli([sys.executable, str(ROOT / "skills/authentic-blog/scripts" / skill.removeprefix("blog-") / "run.py"), flag], cwd=tmp_path)
     assert result.returncode == 0, result.stdout + result.stderr
     assert "Usage: python run.py" in result.stdout
     assert "Script not found" not in result.stdout + result.stderr

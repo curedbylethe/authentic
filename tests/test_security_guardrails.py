@@ -7,10 +7,10 @@ project-wide invariant and must fix the underlying file before merging.
 
 Invariants enforced:
 
-1. No agent grants the ``Bash`` tool in its YAML frontmatter ``tools`` list.
+1. Blog roles contain no host frontmatter granting tools.
 2. No SKILL.md grants permission preapprovals (intentional project policy).
 3. Every skill has a unique ``name`` (no duplicate command routes).
-4. ``scripts/sync_flow.py``, when present, contains the required security
+4. ``skills/authentic-blog/scripts/sync_flow.py``, when present, contains the required security
    primitives (host allowlist, size cap, ``--dry-run``, ``--ref``, lock file,
    license-header injection, path-traversal guard).
 5. Credential write helpers in ``google_auth.py`` produce mode 0o600 files
@@ -38,20 +38,20 @@ import pytest
 # ---------------------------------------------------------------------------
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
-AGENTS_DIR = REPO_ROOT / "agents"
+ROLES_DIR = REPO_ROOT / "skills/authentic-blog/roles"
 SKILLS_DIR = REPO_ROOT / "skills"
-SYNC_FLOW_PATH = REPO_ROOT / "scripts" / "sync_flow.py"
-GOOGLE_AUTH_PATH = REPO_ROOT / "skills" / "blog-google" / "scripts" / "google_auth.py"
+SYNC_FLOW_PATH = REPO_ROOT / "skills/authentic-blog/scripts" / "sync_flow.py"
+GOOGLE_AUTH_PATH = REPO_ROOT / "skills/authentic-blog/scripts/google" / "google_auth.py"
 NOTEBOOKLM_AUTH_MANAGER_PATH = (
-    REPO_ROOT / "skills" / "blog-notebooklm" / "scripts" / "auth_manager.py"
+    REPO_ROOT / "skills/authentic-blog/scripts/notebooklm" / "auth_manager.py"
 )
 NOTEBOOKLM_BROWSER_UTILS_PATH = (
-    REPO_ROOT / "skills" / "blog-notebooklm" / "scripts" / "browser_utils.py"
+    REPO_ROOT / "skills/authentic-blog/scripts/notebooklm" / "browser_utils.py"
 )
 
 
 # All metadata checks share the real YAML parser and policy authority.
-sys.path.insert(0, str(REPO_ROOT / "scripts"))
+sys.path.insert(0, str(REPO_ROOT / "skills/authentic-blog/scripts"))
 from validate_skills import parse_frontmatter, validate_bundle, validate_frontmatter
 
 
@@ -64,13 +64,11 @@ def _read(path: Path) -> str:
 # ---------------------------------------------------------------------------
 
 
-def test_no_bash_tool_in_any_agent_frontmatter() -> None:
-    """Agent tools is an allowlist; every maintained agent excludes Bash."""
-    paths = sorted(AGENTS_DIR.glob("*.md"))
+def test_blog_roles_have_no_host_frontmatter() -> None:
+    paths = sorted(ROLES_DIR.glob("*.md"))
     assert paths
     for path in paths:
-        errors = validate_frontmatter(parse_frontmatter(_read(path)), agent=True)
-        assert not errors, f"{path}: {errors}"
+        assert not _read(path).startswith("---"), f"{path} must be a plain role file"
 
 
 def test_no_skill_permission_preapprovals_project_policy() -> None:
@@ -98,7 +96,7 @@ def _check_pattern(source: str, *patterns: str) -> bool:
 
 
 def test_sync_flow_security_invariants() -> None:
-    """``scripts/sync_flow.py`` must encode key security primitives in source.
+    """``skills/authentic-blog/scripts/sync_flow.py`` must encode key security primitives in source.
 
     These are checked by reading the script as text rather than executing it,
     so the test never makes network calls and never spawns the script. If
@@ -151,7 +149,7 @@ def test_sync_flow_security_invariants() -> None:
     ]
 
     assert not missing, (
-        f"scripts/sync_flow.py is missing required security primitives. "
+        f"skills/authentic-blog/scripts/sync_flow.py is missing required security primitives. "
         f"Add the following before merging:\n  - " + "\n  - ".join(missing)
     )
 

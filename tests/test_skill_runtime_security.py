@@ -58,7 +58,7 @@ def test_skill_discourse_atomic_write_does_not_follow_predictable_temp_symlink(
     ):
         predictable.symlink_to(victim)
 
-    wrapper = ROOT / "skills/blog-discourse/scripts/discourse_research.py"
+    wrapper = ROOT / "skills/authentic-blog/scripts/discourse/discourse_research.py"
     result = subprocess.run(
         [sys.executable, str(wrapper), "--input", str(results), "--topic", "topic",
          "--output", str(target)],
@@ -77,11 +77,11 @@ def configure_flow_fixture(monkeypatch: pytest.MonkeyPatch, tmp_path: Path):
     wrapper = load_script(
         monkeypatch,
         "skill_sync_flow",
-        "skills/blog-flow/scripts/sync_flow.py",
+        "skills/authentic-blog/scripts/flow/sync_flow.py",
     )
     module = wrapper.load_core()
     package = tmp_path / "package"
-    references = package / "skills" / "blog-flow" / "references"
+    references = package / "references/flow"
     state = {"text": "reviewed bytes\n"}
     monkeypatch.setattr(module, "script_root", lambda: package)
     monkeypatch.setattr(module, "STATIC_FILES", [("docs/demo.md", "demo.md")])
@@ -123,14 +123,14 @@ def test_skill_flow_allow_drift_updates_target_and_lock(
 
     result = sync(allow_drift=True)
 
-    assert result["updated"] == ["skills/blog-flow/references/demo.md"]
+    assert result["updated"] == ["references/flow/demo.md"]
     assert b"upstream drift" in target.read_bytes()
     locked = dict(
         reversed(line.split("  ", 1))
         for line in lock_file.read_text(encoding="utf-8").splitlines()
         if line and not line.startswith("#")
     )
-    rel = "skills/blog-flow/references/demo.md"
+    rel = "references/flow/demo.md"
     assert locked[rel] == hashlib.sha256(target.read_bytes()).hexdigest()
 
 
@@ -154,7 +154,7 @@ def test_nlp_pinned_https_connects_to_vetted_ip_and_keeps_sni(
     module = load_script(
         monkeypatch,
         "skill_nlp_analyze",
-        "skills/blog-google/scripts/nlp_analyze.py",
+        "skills/authentic-blog/scripts/google/nlp_analyze.py",
     )
     calls = {}
 
@@ -191,7 +191,7 @@ def test_nlp_host_header_preserves_hostname_and_nondefault_port(
     module = load_script(
         monkeypatch,
         "skill_nlp_analyze_host",
-        "skills/blog-google/scripts/nlp_analyze.py",
+        "skills/authentic-blog/scripts/google/nlp_analyze.py",
     )
     target = module._FetchTarget(
         url="https://public.example:8443/article",
@@ -211,7 +211,7 @@ def test_nlp_redirect_is_revalidated_before_second_request(
     module = load_script(
         monkeypatch,
         "skill_nlp_analyze_redirect",
-        "skills/blog-google/scripts/nlp_analyze.py",
+        "skills/authentic-blog/scripts/google/nlp_analyze.py",
     )
 
     def resolve(host, port, type):
@@ -241,7 +241,7 @@ def test_nlp_rejects_non_global_shared_and_multicast_addresses(
     module = load_script(
         monkeypatch,
         f"skill_nlp_analyze_blocked_{blocked_address}",
-        "skills/blog-google/scripts/nlp_analyze.py",
+        "skills/authentic-blog/scripts/google/nlp_analyze.py",
     )
     monkeypatch.setattr(
         module.socket,
@@ -259,7 +259,7 @@ def test_nlp_successful_fetch_decodes_bounded_body(
     module = load_script(
         monkeypatch,
         "skill_nlp_analyze_success",
-        "skills/blog-google/scripts/nlp_analyze.py",
+        "skills/authentic-blog/scripts/google/nlp_analyze.py",
     )
     monkeypatch.setattr(
         module.socket,
@@ -281,7 +281,7 @@ def test_nlp_invalid_charset_returns_analyze_url_error_envelope(
     module = load_script(
         monkeypatch,
         "skill_nlp_analyze_charset",
-        "skills/blog-google/scripts/nlp_analyze.py",
+        "skills/authentic-blog/scripts/google/nlp_analyze.py",
     )
     monkeypatch.setattr(
         module.socket,

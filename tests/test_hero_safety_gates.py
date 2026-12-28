@@ -21,7 +21,7 @@ PIL = pytest.importorskip("PIL")
 from PIL import Image, features  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
-HERO = ROOT / "scripts" / "generate_hero.py"
+HERO = ROOT / "skills/authentic-blog/scripts" / "generate_hero.py"
 KEY_VARS = ("GOOGLE_AI_API_KEY", "GEMINI_API_KEY", "UNSPLASH_ACCESS_KEY", "PEXELS_API_KEY", "PIXABAY_API_KEY")
 
 
@@ -399,7 +399,7 @@ def test_a_credit_refused_at_write_time_keeps_the_old_files(hero, monkeypatch, t
 # every write target is checked before any provider (paid or free) runs.
 
 def test_minimum_matches_the_delivery_gates(hero):
-    text = (ROOT / "scripts" / "blog_preflight.py").read_text(encoding="utf-8")
+    text = (ROOT / "skills/authentic-blog/scripts" / "blog_preflight.py").read_text(encoding="utf-8")
     width = re.search(r"^HERO_MIN_WIDTH\s*=\s*(\d+)", text, re.MULTILINE)
     height = re.search(r"^HERO_MIN_HEIGHT\s*=\s*(\d+)", text, re.MULTILINE)
     assert width and height, "blog_preflight.py no longer defines HERO_MIN_WIDTH/HERO_MIN_HEIGHT"

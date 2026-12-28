@@ -11,7 +11,7 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parent.parent
-SCRIPT = ROOT / "scripts" / "blog_render.py"
+SCRIPT = ROOT / "skills/authentic-blog/scripts" / "blog_render.py"
 SPEC = importlib.util.spec_from_file_location("render_wave3", SCRIPT)
 RENDER = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(RENDER)

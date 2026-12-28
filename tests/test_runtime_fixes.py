@@ -30,12 +30,12 @@ def _load(name: str, relative_path: str):
 
 @pytest.fixture()
 def preflight():
-    return _load("runtime_preflight", "scripts/blog_preflight.py")
+    return _load("runtime_preflight", "skills/authentic-blog/scripts/blog_preflight.py")
 
 
 @pytest.fixture()
 def hero():
-    return _load("runtime_hero", "scripts/generate_hero.py")
+    return _load("runtime_hero", "skills/authentic-blog/scripts/generate_hero.py")
 
 
 def test_gate_3_without_renderer_blocks_strict_but_no_strict_preserves_blocked_report(
@@ -47,7 +47,7 @@ def test_gate_3_without_renderer_blocks_strict_but_no_strict_preserves_blocked_r
         [
             sys.executable,
             "-S",
-            str(ROOT / "scripts" / "blog_preflight.py"),
+            str(ROOT / "skills/authentic-blog/scripts" / "blog_preflight.py"),
             "--draft",
             str(tmp_path),
             "--gate",
@@ -67,7 +67,7 @@ def test_gate_3_without_renderer_blocks_strict_but_no_strict_preserves_blocked_r
         [
             sys.executable,
             "-S",
-            str(ROOT / "scripts" / "blog_preflight.py"),
+            str(ROOT / "skills/authentic-blog/scripts" / "blog_preflight.py"),
             "--draft",
             str(tmp_path),
             "--gate",
@@ -346,7 +346,7 @@ Reader-visible body.
     result = subprocess.run(
         [
             sys.executable,
-            str(ROOT / "scripts" / "blog_render.py"),
+            str(ROOT / "skills/authentic-blog/scripts" / "blog_render.py"),
             "--md",
             str(source),
             "--out-dir",
@@ -367,7 +367,7 @@ Reader-visible body.
 def test_batch_recurses_layouts_and_skips_artifacts_and_symlink_escape(
     monkeypatch, tmp_path: Path
 ) -> None:
-    analyzer = _load("runtime_analyzer", "scripts/analyze_blog.py")
+    analyzer = _load("runtime_analyzer", "skills/authentic-blog/scripts/analyze_blog.py")
     included = [
         "app/blog/next-post/page.mdx",
         "src/content/blog/astro-post.md",
@@ -416,7 +416,7 @@ def test_batch_recurses_layouts_and_skips_artifacts_and_symlink_escape(
 def test_schema_full_credit_requires_article_person_and_supporting_type(
     supporting_type: str, tmp_path: Path
 ) -> None:
-    analyzer = _load(f"runtime_schema_{supporting_type}", "scripts/analyze_blog.py")
+    analyzer = _load(f"runtime_schema_{supporting_type}", "skills/authentic-blog/scripts/analyze_blog.py")
     post = tmp_path / f"schema-{supporting_type}.md"
     post.write_text(
         """---
@@ -449,7 +449,7 @@ Reader-visible evidence.
 def test_indonesian_profile_is_declared_only_and_recognizes_supported_signals(
     tmp_path: Path,
 ) -> None:
-    analyzer = _load("runtime_indonesian", "scripts/analyze_blog.py")
+    analyzer = _load("runtime_indonesian", "skills/authentic-blog/scripts/analyze_blog.py")
     body = """# Audit Iklan Google
 
 ## Jawaban singkat
@@ -488,7 +488,7 @@ Lihat [tentang kami](/tentang-kami) dan [hubungi kami](/kontak).
 def test_readability_falls_back_to_estimate_without_textstat(
     monkeypatch, tmp_path: Path
 ) -> None:
-    analyzer = _load("runtime_no_textstat", "scripts/analyze_blog.py")
+    analyzer = _load("runtime_no_textstat", "skills/authentic-blog/scripts/analyze_blog.py")
     monkeypatch.setattr(analyzer, "HAS_TEXTSTAT", False)
     post = tmp_path / "post.md"
     post.write_text(
@@ -506,9 +506,9 @@ def test_readability_falls_back_to_estimate_without_textstat(
 def test_runtime_wrappers_require_explicit_setup_without_installing(
     monkeypatch, tmp_path: Path
 ) -> None:
-    audio = _load("runtime_audio_runner", "skills/blog-audio/scripts/run.py")
+    audio = _load("runtime_audio_runner", "skills/authentic-blog/scripts/audio/run.py")
     notebook = _load(
-        "runtime_notebook_runner", "skills/blog-notebooklm/scripts/run.py"
+        "runtime_notebook_runner", "skills/authentic-blog/scripts/notebooklm/run.py"
     )
     missing_python = tmp_path / "missing" / "python"
     monkeypatch.setattr(audio, "get_venv_python", lambda: missing_python)
@@ -533,15 +533,14 @@ def test_runtime_wrappers_require_explicit_setup_without_installing(
 @pytest.mark.parametrize(
     ("source", "script_name"),
     [
-        ("skills/blog-audio/scripts/run.py", "voices.py"),
-        ("skills/blog-notebooklm/scripts/run.py", "ask_question.py"),
+        ("skills/authentic-blog/scripts/audio/run.py", "voices.py"),
+        ("skills/authentic-blog/scripts/notebooklm/run.py", "ask_question.py"),
     ],
 )
 def test_fresh_wrapper_command_never_creates_environment(
     source: str, script_name: str, tmp_path: Path
 ) -> None:
-    skill = tmp_path / Path(source).parts[-3]
-    scripts = skill / "scripts"
+    scripts = tmp_path / Path(source).parts[-2]
     scripts.mkdir(parents=True)
     shutil.copy2(ROOT / source, scripts / "run.py")
     shutil.copy2((ROOT / source).with_name("runtime_paths.py"), scripts / "runtime_paths.py")
@@ -557,28 +556,27 @@ def test_fresh_wrapper_command_never_creates_environment(
 
     assert result.returncode == 1
     assert "setup required" in (result.stdout + result.stderr).lower()
-    assert not (skill / ".venv").exists()
+    assert not (scripts / ".venv").exists()
 
 
 @pytest.mark.parametrize(
     ("source", "script_name", "needs_stamp"),
     [
-        ("skills/blog-audio/scripts/run.py", "voices.py", False),
-        ("skills/blog-notebooklm/scripts/run.py", "ask_question.py", True),
+        ("skills/authentic-blog/scripts/audio/run.py", "voices.py", False),
+        ("skills/authentic-blog/scripts/notebooklm/run.py", "ask_question.py", True),
     ],
 )
 def test_configured_wrapper_still_runs_existing_environment(
     source: str, script_name: str, needs_stamp: bool, tmp_path: Path
 ) -> None:
-    skill = tmp_path / Path(source).parts[-3]
-    scripts = skill / "scripts"
+    scripts = tmp_path / Path(source).parts[-2]
     scripts.mkdir(parents=True)
     shutil.copy2(ROOT / source, scripts / "run.py")
     shutil.copy2((ROOT / source).with_name("runtime_paths.py"), scripts / "runtime_paths.py")
     (scripts / script_name).write_text("print('configured-ok')\n", encoding="utf-8")
     lock = scripts / "requirements.lock"
     lock.write_text("fixture\n", encoding="utf-8")
-    interpreter = skill / ".venv" / ("Scripts" if os.name == "nt" else "bin")
+    interpreter = scripts / ".venv" / ("Scripts" if os.name == "nt" else "bin")
     interpreter.mkdir(parents=True)
     executable = interpreter / ("python.exe" if os.name == "nt" else "python")
     try:
@@ -586,7 +584,7 @@ def test_configured_wrapper_still_runs_existing_environment(
     except OSError:
         shutil.copy2(sys.executable, executable)
     if needs_stamp:
-        (skill / ".venv" / ".requirements.stamp").write_text(
+        (scripts / ".venv" / ".requirements.stamp").write_text(
             hashlib.sha256(lock.read_bytes()).hexdigest(),
             encoding="utf-8",
         )
@@ -605,7 +603,7 @@ def test_configured_wrapper_still_runs_existing_environment(
 def test_notebook_setup_run_mode_does_not_call_mutating_setup(monkeypatch) -> None:
     setup = _load(
         "runtime_notebook_setup",
-        "skills/blog-notebooklm/scripts/setup_environment.py",
+        "skills/authentic-blog/scripts/notebooklm/setup_environment.py",
     )
     environment = setup.SkillEnvironment()
     monkeypatch.setattr(environment, "runtime_ready", lambda: False)
@@ -619,7 +617,7 @@ def test_notebook_setup_run_mode_does_not_call_mutating_setup(monkeypatch) -> No
 
 
 def test_weasyprint_70_fetcher_preserves_local_asset_boundary(monkeypatch, tmp_path: Path) -> None:
-    renderer = _load("runtime_weasy70", "scripts/blog_render.py")
+    renderer = _load("runtime_weasy70", "skills/authentic-blog/scripts/blog_render.py")
     page = tmp_path / "post.html"
     page.write_text("<h1>Fixture</h1>")
     hero = tmp_path / "hero.png"

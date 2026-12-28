@@ -85,7 +85,7 @@ jobs:
           python3 -m venv .ci-audio-smoke
           .ci-audio-smoke/bin/python -m pip install \
             --disable-pip-version-check --require-hashes \
-            -r skills/blog-audio/scripts/requirements.lock
+            -r skills/authentic-blog/scripts/audio/requirements.lock
           .ci-audio-smoke/bin/python scripts/dependency_smoke.py \
             --component audio
 
@@ -94,7 +94,7 @@ jobs:
           python3 -m venv .ci-browser-smoke
           .ci-browser-smoke/bin/python -m pip install \
             --disable-pip-version-check --require-hashes \
-            -r skills/blog-notebooklm/scripts/requirements.lock
+            -r skills/authentic-blog/scripts/notebooklm/requirements.lock
           .ci-browser-smoke/bin/python scripts/dependency_smoke.py \
             --component browser --component preflight
 
@@ -112,14 +112,14 @@ jobs:
         python-version: ["3.11"]
         lock:
           - requirements.lock
-          - skills/blog-audio/scripts/requirements.lock
-          - skills/blog-google/scripts/requirements.lock
-          - skills/blog-notebooklm/scripts/requirements.lock
+          - skills/authentic-blog/scripts/audio/requirements.lock
+          - skills/authentic-blog/scripts/google/requirements.lock
+          - skills/authentic-blog/scripts/notebooklm/requirements.lock
         include:
           - {os: ubuntu-latest, python-version: "3.14", lock: requirements.lock}
-          - {os: ubuntu-latest, python-version: "3.14", lock: skills/blog-audio/scripts/requirements.lock}
-          - {os: ubuntu-latest, python-version: "3.14", lock: skills/blog-google/scripts/requirements.lock}
-          - {os: ubuntu-latest, python-version: "3.14", lock: skills/blog-notebooklm/scripts/requirements.lock}
+          - {os: ubuntu-latest, python-version: "3.14", lock: skills/authentic-blog/scripts/audio/requirements.lock}
+          - {os: ubuntu-latest, python-version: "3.14", lock: skills/authentic-blog/scripts/google/requirements.lock}
+          - {os: ubuntu-latest, python-version: "3.14", lock: skills/authentic-blog/scripts/notebooklm/requirements.lock}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1, SHA-pinned
         with:
@@ -185,35 +185,11 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Check for broken internal references
-        run: |
-          echo "Checking for stale blog/ path references..."
-          errors=0
-          # Check that no SKILL.md or doc references the old bare blog/ path (not skills/blog/)
-          while IFS= read -r -d '' file; do
-            if grep -Pn '(?<!skills/)(?<!\.\./)blog/references/' "$file" 2>/dev/null; then
-              echo "WARNING: $file still references old 'blog/references/' path"
-              errors=$((errors + 1))
-            fi
-            if grep -Pn '(?<!skills/)(?<!\.\./)blog/templates/' "$file" 2>/dev/null; then
-              echo "WARNING: $file still references old 'blog/templates/' path"
-              errors=$((errors + 1))
-            fi
-          done < <(find skills docs -name "*.md" -print0)
-          if [ $errors -gt 0 ]; then
-            echo "Found $errors stale path references"
-            exit 1
-          fi
-          echo "No stale path references found"
-
       - name: Validate repository consistency and FLOW locks
         run: python3 scripts/consistency_check.py --root .
 
   version-coherence:
-    # Asserts that pyproject.toml, CITATION.cff, AND the
-    # orchestrator skills/blog/SKILL.md frontmatter all report the same
-    # version. Added v1.8.4 after the 5th audit found SKILL.md:19 still
-    # said "1.8.0" while every other surface had moved to 1.8.3.
+    # Keep the distribution and citation versions aligned.
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:

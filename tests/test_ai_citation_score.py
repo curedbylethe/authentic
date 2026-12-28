@@ -7,13 +7,13 @@ from pathlib import Path
 
 import pytest
 
-sys.path.insert(0, str(Path(__file__).parent.parent / "scripts"))
+sys.path.insert(0, str(Path(__file__).parent.parent / "skills/authentic-blog/scripts"))
 
 import ai_citation_score
 
 
 ROOT = Path(__file__).resolve().parent.parent
-SCRIPT = ROOT / "scripts" / "ai_citation_score.py"
+SCRIPT = ROOT / "skills/authentic-blog/scripts" / "ai_citation_score.py"
 FRONTMATTER_BOUNDARY = "-" * 3
 
 

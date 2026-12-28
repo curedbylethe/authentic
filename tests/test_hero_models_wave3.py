@@ -17,7 +17,7 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parent.parent
-HERO = ROOT / "scripts" / "generate_hero.py"
+HERO = ROOT / "skills/authentic-blog/scripts" / "generate_hero.py"
 
 # A valid 1x1 PNG, base64 encoded.
 PNG_1X1 = base64.b64decode(

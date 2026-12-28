@@ -16,7 +16,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def _load(name, filename):
-    spec = importlib.util.spec_from_file_location(name, ROOT / 'scripts' / filename)
+    spec = importlib.util.spec_from_file_location(name, ROOT / 'skills/authentic-blog/scripts' / filename)
     module = importlib.util.module_from_spec(spec)
     sys.modules[name] = module
     spec.loader.exec_module(module)

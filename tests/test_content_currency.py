@@ -5,8 +5,8 @@ from __future__ import annotations
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-SKILLS = ROOT / "skills"
-REFS = SKILLS / "blog" / "references"
+BLOG = ROOT / "skills/authentic-blog"
+REFS = BLOG / "references"
 
 
 def _read(path: Path) -> str:
@@ -38,7 +38,7 @@ def test_unsourced_statistics_are_gone() -> None:
     corpus = "\n".join(
         _read(p)
         for p in list(REFS.glob("*.md"))
-        + [SKILLS / "blog-write" / "SKILL.md"]
+        + [REFS / "drafting-reference.md"]
     )
     for banned in ("25.1%", "43.4%", "159%", "Stratabeat", "Animalz", "266%", "317%"):
         assert banned not in corpus, banned
@@ -49,7 +49,7 @@ def test_unsourced_statistics_are_gone() -> None:
 
 
 def test_case_study_template_marks_invented_metrics() -> None:
-    text = _read(SKILLS / "blog" / "templates" / "case-study.md")
+    text = _read(BLOG / "templates" / "case-study.md")
     assert text.count("ILLUSTRATIVE, REPLACE WITH REAL DATA") >= 6
 
 
@@ -68,24 +68,23 @@ def test_subject_led_patterns_are_described_and_referenced() -> None:
     assert "Subject-led sentence patterns" in slop
     assert "unproven" in slop
     for path in (
-        SKILLS / "blog-write" / "SKILL.md",
-        ROOT / "agents" / "blog-writer.md",
-        ROOT / "agents" / "blog-reviewer.md",
+        ROOT / "skills/authentic-blog/roles/writer.md",
+        ROOT / "skills/authentic-blog/roles/reviewer.md",
     ):
         assert "ubject-led sentence patterns" in _read(path), path
 
 
 def test_sub_skill_fallbacks_are_reported_not_silent() -> None:
-    write = _read(SKILLS / "blog-write" / "SKILL.md")
-    assert "Fallback report" in write
-    assert len(write.splitlines()) < 500
+    write = _read(BLOG / "SKILL.md")
+    assert "failed or skipped checks" in write
+    assert len(write.encode("utf-8")) <= 6144
     assert "Falls back silently" not in write
     for name in ("blog-image", "blog-audio", "blog-notebooklm"):
-        text = _read(SKILLS / name / "SKILL.md")
+        text = _read(BLOG / "capabilities" / f"{name.removeprefix('blog-')}.md")
         assert "return silently" not in text.lower(), name
         assert "one-line" in text, name
     assert "Fallbacks and skips" in _read(
-        SKILLS / "blog-write" / "references" / "delivery.md"
+        REFS / "delivery.md"
     )
 
 

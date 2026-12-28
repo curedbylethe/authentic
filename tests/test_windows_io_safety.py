@@ -143,8 +143,8 @@ def test_no_unlooped_capped_os_read() -> None:
 
 
 def test_png_with_ctrl_z_byte_survives_hero_and_preflight_readers(tmp_path: Path) -> None:
-    hero_mod = _load("scripts/generate_hero.py", "generate_hero_win_test")
-    preflight_mod = _load("scripts/blog_preflight.py", "blog_preflight_win_test")
+    hero_mod = _load("skills/authentic-blog/scripts/generate_hero.py", "generate_hero_win_test")
+    preflight_mod = _load("skills/authentic-blog/scripts/blog_preflight.py", "blog_preflight_win_test")
 
     png_bytes = _make_png(1200, 630)
     assert b"\x1a" in png_bytes
@@ -159,7 +159,7 @@ def test_generate_chart_svg_atomic_write_works_without_dir_fd(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     chart_mod = _load(
-        "skills/blog-chart/scripts/generate_chart_svg.py", "chart_svg_win_test"
+        "skills/authentic-blog/scripts/chart/generate_chart_svg.py", "chart_svg_win_test"
     )
     monkeypatch.setattr(os, "supports_dir_fd", set())
     target = tmp_path / "chart.svg"
@@ -171,7 +171,7 @@ def test_generate_chart_svg_atomic_write_works_without_dir_fd(
 def test_analyze_readability_falls_back_when_textstat_errors_offline(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    analyze_mod = _load("scripts/analyze_blog.py", "analyze_blog_offline_test")
+    analyze_mod = _load("skills/authentic-blog/scripts/analyze_blog.py", "analyze_blog_offline_test")
     monkeypatch.setattr(analyze_mod, "HAS_TEXTSTAT", True)
 
     class _OfflineTextstat:
@@ -194,7 +194,7 @@ def test_analyze_readability_falls_back_when_textstat_errors_offline(
 def test_crlf_markdown_render_produces_lf_html_and_matching_body_hash(
     tmp_path: Path,
 ) -> None:
-    render_mod = _load("scripts/blog_render.py", "blog_render_crlf_test")
+    render_mod = _load("skills/authentic-blog/scripts/blog_render.py", "blog_render_crlf_test")
     md_path = tmp_path / "crlf-post.md"
     md_text = (
         "---\r\n"

@@ -9,18 +9,18 @@ from urllib.parse import urlparse
 
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
-LEDGER_PATH = REPO_ROOT / "data" / "google-updates.json"
-GOOGLE_SKILL_PATH = REPO_ROOT / "skills" / "blog-google" / "SKILL.md"
+LEDGER_PATH = REPO_ROOT / "skills/authentic-blog/data" / "google-updates.json"
+GOOGLE_SKILL_PATH = REPO_ROOT / "skills/authentic-blog/capabilities/google.md"
 GOOGLE_CURRENTNESS_PATH = (
-    REPO_ROOT / "skills" / "blog-google" / "references" / "search-currentness.md"
+    REPO_ROOT / "skills/authentic-blog/references/google" / "search-currentness.md"
 )
-SCHEMA_SKILL_PATH = REPO_ROOT / "skills" / "blog-schema" / "SKILL.md"
-SCHEMA_REFERENCE_PATH = REPO_ROOT / "skills" / "blog" / "references" / "schema-stack.md"
+SCHEMA_SKILL_PATH = REPO_ROOT / "skills/authentic-blog/capabilities/schema.md"
+SCHEMA_REFERENCE_PATH = REPO_ROOT / "skills/authentic-blog" / "references" / "schema-stack.md"
 CRAWLER_REFERENCE_PATH = (
-    REPO_ROOT / "skills" / "blog" / "references" / "ai-crawler-guide.md"
+    REPO_ROOT / "skills/authentic-blog" / "references" / "ai-crawler-guide.md"
 )
 LANDSCAPE_PATH = (
-    REPO_ROOT / "skills" / "blog" / "references" / "google-landscape-2026.md"
+    REPO_ROOT / "skills/authentic-blog" / "references" / "google-landscape-2026.md"
 )
 
 

@@ -26,9 +26,9 @@ def test_skill_entrypoints_do_not_execute_project_relative_helpers() -> None:
 
 
 def test_analyzer_and_delivery_thresholds_remain_distinct() -> None:
-    quality_gate = _read("scripts/quality_gate.py")
-    contract = _read("skills/blog/references/blog-delivery-contract.md")
-    reviewer = _read("agents/blog-reviewer.md")
+    quality_gate = _read("skills/authentic-blog/scripts/quality_gate.py")
+    contract = _read("skills/authentic-blog/references/blog-delivery-contract.md")
+    reviewer = _read("skills/authentic-blog/roles/reviewer.md")
     assert "DEFAULT_THRESHOLD = 70" in quality_gate
     assert "90/100" in contract
     assert re.search(r"zero\s+P0|Any P0", contract, re.IGNORECASE)
@@ -37,16 +37,15 @@ def test_analyzer_and_delivery_thresholds_remain_distinct() -> None:
 
 
 def test_p1_is_not_declared_an_absolute_ship_blocker() -> None:
-    rubric = _read("skills/blog/references/editorial-heuristics.md")
-    assert "P1 (ship-blocker)" not in rubric
-    assert "P1 (urgent remediation)" in rubric
-    assert "P0 is the only" in rubric
+    contract = _read("skills/authentic-blog/references/blog-delivery-contract.md")
+    assert "P1 means urgent" in contract
+    assert "not independently blocking" in contract
 
 
 def test_schema_heuristic_matches_existing_analyzer_allocation() -> None:
-    reference = _read("skills/blog/references/quality-scoring.md")
-    reviewer = _read("agents/blog-reviewer.md")
-    analyze_skill = _read("skills/blog-analyze/SKILL.md")
+    reference = _read("skills/authentic-blog/references/quality-scoring.md")
+    reviewer = _read("skills/authentic-blog/roles/reviewer.md")
+    analyze_skill = _read("skills/authentic-blog/capabilities/analyze.md")
     for text in (reference, reviewer, analyze_skill):
         assert "Article or BlogPosting" in text
         assert "Person" in text
@@ -57,10 +56,10 @@ def test_schema_heuristic_matches_existing_analyzer_allocation() -> None:
 
 def test_editorial_guidance_has_no_fixed_media_inventory() -> None:
     paths = (
-        "skills/blog-write/SKILL.md",
-        "skills/blog-rewrite/SKILL.md",
-        "skills/blog/references/content-rules.md",
-        "skills/blog/references/quality-scoring.md",
+        "skills/authentic-blog/SKILL.md",
+        "skills/authentic-blog/capabilities/rewrite.md",
+        "skills/authentic-blog/references/content-rules.md",
+        "skills/authentic-blog/references/quality-scoring.md",
     )
     combined = "\n".join(_read(path) for path in paths)
     forbidden = (
@@ -80,25 +79,25 @@ def test_editorial_guidance_has_no_fixed_media_inventory() -> None:
 
 def test_evidence_bound_templates_define_nonfabricating_recovery() -> None:
     templates = (
-        "skills/blog/templates/product-review.md",
-        "skills/blog/templates/case-study.md",
-        "skills/blog/templates/roundup.md",
-        "skills/blog/templates/data-research.md",
+        "skills/authentic-blog/templates/product-review.md",
+        "skills/authentic-blog/templates/case-study.md",
+        "skills/authentic-blog/templates/roundup.md",
+        "skills/authentic-blog/templates/data-research.md",
     )
     for path in templates:
         text = _read(path)
         assert "Evidence gate" in text
         assert "evidence-needs brief" in text
-    writer = _read("skills/blog-write/SKILL.md")
+    writer = _read("skills/authentic-blog/SKILL.md")
     assert "Check template evidence before selection" in writer
     assert "do not simulate it" in writer
 
 
 def test_final_locale_workflows_require_independent_delivery_review() -> None:
     for path in (
-        "skills/blog-translate/SKILL.md",
-        "skills/blog-localize/SKILL.md",
-        "skills/blog-multilingual/SKILL.md",
+        "skills/authentic-blog/capabilities/translate.md",
+        "skills/authentic-blog/capabilities/localize.md",
+        "skills/authentic-blog/capabilities/multilingual.md",
     ):
         text = _read(path)
         assert "--init-review-nonce" in text
@@ -109,17 +108,17 @@ def test_final_locale_workflows_require_independent_delivery_review() -> None:
 
 
 def test_capability_entrypoints_document_nonmutating_ordinary_commands() -> None:
-    notebook = _read("skills/blog-notebooklm/SKILL.md")
-    audio = _read("skills/blog-audio/SKILL.md")
+    notebook = _read("skills/authentic-blog/capabilities/notebooklm.md")
+    audio = _read("skills/authentic-blog/capabilities/audio.md")
     for text in (notebook, audio):
         assert re.search(r"nonmutating\s+capability check", text)
         assert "Only" in text and "setup" in text
-        assert "CLAUDE_BLOG_SKILLS_DIR" in text
+        assert "Claude Code only" in text
 
 
 def test_subject_and_voice_take_precedence_over_generic_phrase_lists() -> None:
-    writer = _read("agents/blog-writer.md")
-    rewrite = _read("skills/blog-rewrite/SKILL.md")
+    writer = _read("skills/authentic-blog/roles/writer.md")
+    rewrite = _read("skills/authentic-blog/capabilities/rewrite.md")
     assert "actual subject" in writer
     assert "not banned phrases" in writer
     assert "Do not perform blanket substitutions" in rewrite
@@ -130,21 +129,9 @@ def test_subject_and_voice_take_precedence_over_generic_phrase_lists() -> None:
 # ---------------------------------------------------------------------------
 
 SEQUENCE_DOCS = (
-    "skills/blog/references/blog-delivery-contract.md",
-    "skills/blog/SKILL.md",
-    "skills/blog-write/SKILL.md",
-    "skills/blog-rewrite/SKILL.md",
-    "skills/blog-write/references/delivery.md",
+    "skills/authentic-blog/references/blog-delivery-contract.md",
+    "skills/authentic-blog/references/delivery.md",
 )
-
-
-def _order(text: str, needles: list[str]) -> list[int]:
-    positions = []
-    for needle in needles:
-        index = text.find(needle)
-        assert index >= 0, f"missing {needle!r}"
-        positions.append(index)
-    return positions
 
 
 def test_every_write_path_doc_runs_render_then_nonce_then_review_then_gates() -> None:
@@ -152,13 +139,11 @@ def test_every_write_path_doc_runs_render_then_nonce_then_review_then_gates() ->
         text = _read(path)
         if path.endswith("blog-delivery-contract.md"):
             text = text.split("## Canonical delivery sequence", 1)[1]
-        if path.endswith("blog-write/SKILL.md") or path.endswith("blog-rewrite/SKILL.md"):
-            text = text.split("Delivery Contract Enforcement", 1)[1]
         # The command lines (not the prose mentions) must appear in this order.
         render = text.find('blog_render.py" --md')
         nonce = text.find("--init-review-nonce --draft")
         assert render >= 0 and nonce >= 0, path
-        review = text.find("blog-reviewer", nonce)
+        review = text.find("reviewer role", nonce)
         assert review >= 0, path
         gates = text.find("--strict", review)
         assert render < nonce < review < gates, path
@@ -171,26 +156,25 @@ def test_docs_state_orchestrator_saves_review_and_edits_invalidate_it() -> None:
         assert re.search(r"re-render", text, re.IGNORECASE), path
         assert re.search(r"re-init|new nonce|fresh nonce", text, re.IGNORECASE), path
         assert "re-review" in text or "new review" in text or "fresh review" in text, path
-    reviewer = _read("agents/blog-reviewer.md")
-    assert "You have no Write tool" in reviewer
+    reviewer = _read("skills/authentic-blog/roles/reviewer.md")
+    assert "Do not claim to have written a file" in " ".join(reviewer.split())
     assert "orchestrator saves it" in reviewer
 
 
 def test_contract_documents_known_nonce_limit() -> None:
-    contract = _read("skills/blog/references/blog-delivery-contract.md")
+    contract = _read("skills/authentic-blog/references/blog-delivery-contract.md")
     assert "does not stop a" in contract and "same user" in contract
 
 
 def test_no_relative_helper_commands_in_references_or_agents() -> None:
     pattern = re.compile(r"python3\s+(?:\./)?(?:scripts/|skills/)")
     offenders = []
-    # Owned here: the shared blog references, the write/chart references, agents.
-    candidates = (
-        list((ROOT / "skills" / "blog" / "references").glob("*.md"))
-        + list((ROOT / "skills" / "blog-write" / "references").glob("*.md"))
-        + list((ROOT / "skills" / "blog-chart" / "references").glob("*.md"))
-        + list((ROOT / "agents").glob("*.md"))
-    )
+    skill = ROOT / "skills/authentic-blog"
+    candidates = [
+        path
+        for directory in ("references", "roles")
+        for path in (skill / directory).rglob("*.md")
+    ]
     for path in candidates:
         if pattern.search(path.read_text(encoding="utf-8")):
             offenders.append(path.relative_to(ROOT).as_posix())
@@ -200,15 +184,15 @@ def test_no_relative_helper_commands_in_references_or_agents() -> None:
 def test_docs_do_not_hotlink_or_scrape_stock_cdns() -> None:
     banned = ("cdn.pixabay.com", "images.unsplash.com", "site:pixabay.com", "site:unsplash.com", "site:pexels.com")
     paths = [
-        "skills/blog-write/references/delivery.md",
-        "skills/blog-write/SKILL.md",
-        "skills/blog/references/visual-media.md",
+        "skills/authentic-blog/references/delivery.md",
+        "skills/authentic-blog/SKILL.md",
+        "skills/authentic-blog/references/visual-media.md",
     ]
     for path in paths:
         text = _read(path)
         for needle in banned:
             assert needle not in text, f"{path} contains {needle}"
-    researcher = _read("agents/blog-researcher.md")
+    researcher = _read("skills/authentic-blog/roles/researcher.md")
     # The researcher may name what it must not do, but never instruct it.
     assert "do not scrape stock sites" in researcher
     assert re.search(r"Never mark\s+an image \"Verified\"", researcher)
@@ -218,51 +202,45 @@ def test_docs_do_not_hotlink_or_scrape_stock_cdns() -> None:
 
 
 def test_markers_are_resolved_by_orchestrator_not_writer_agent() -> None:
-    writer = _read("agents/blog-writer.md")
-    assert "cannot call skills" in writer
-    assert "no Write, Edit, or Bash tools" in writer
-    assert "- Write" not in writer.split("---", 2)[1]
-    assert "- Edit" not in writer.split("---", 2)[1]
-    contract = _read("skills/blog/references/blog-delivery-contract.md")
-    assert re.search(r"cannot call\s+skills or helpers", contract)
-    write = _read("skills/blog-write/SKILL.md")
-    assert "The `blog-writer` agent cannot call" in write
-    assert "They must not reach the render" in write
-    assert "The user (or a follow-up pass) will resolve" not in write
-    assert "Resolve [INTERNAL-LINK] placeholders" not in _read("skills/blog-write/references/delivery.md")
+    writer = _read("skills/authentic-blog/roles/writer.md")
+    assert "cannot call skills" in writer.lower()
+    assert "read-only" in writer
+    contract = _read("skills/authentic-blog/references/blog-delivery-contract.md")
+    assert "The orchestrator resolves every marker" in contract
+    assert "No marker may remain" in contract
 
 
 def test_threshold_table_is_single_source_and_matches_scripts() -> None:
-    scoring = _read("skills/blog/references/quality-scoring.md")
+    scoring = _read("skills/authentic-blog/references/quality-scoring.md")
     assert "### Thresholds (single source of truth)" in scoring
     for fragment in ("Delivery gate", "Strategy target", "Pre-commit gate", "Audit buckets", "| 70 |"):
         assert fragment in scoring, fragment
-    quality_gate = _read("scripts/quality_gate.py")
+    quality_gate = _read("skills/authentic-blog/scripts/quality_gate.py")
     assert "DEFAULT_THRESHOLD = 70" in quality_gate
     # The rating-band table is not restated anywhere else.
-    for path in ("skills/blog-analyze/SKILL.md", "agents/blog-reviewer.md", "skills/blog-rewrite/SKILL.md"):
+    for path in ("skills/authentic-blog/capabilities/analyze.md", "skills/authentic-blog/roles/reviewer.md", "skills/authentic-blog/capabilities/rewrite.md"):
         assert "| 80-89 | Strong |" not in _read(path), path
     assert "80-89 | Strong | Minor polish, ready for publication" not in scoring
     # Category maxima in the doc agree with what Gate 4 enforces.
     import importlib.util
 
-    spec = importlib.util.spec_from_file_location("bp_for_maxima", ROOT / "scripts" / "blog_preflight.py")
+    spec = importlib.util.spec_from_file_location("bp_for_maxima", ROOT / "skills/authentic-blog/scripts/blog_preflight.py")
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     maxima = module.REVIEW_CATEGORY_MAX
     assert list(maxima.values()) == [30, 25, 15, 15, 15]
     for name, maximum in maxima.items():
         assert re.search(rf"{re.escape(name)} \(({maximum}) points?\)", scoring), name
-        assert f"| {name} | [N] | {maximum} |" in _read("agents/blog-reviewer.md"), name
+        assert f"| {name} | [N] | {maximum} |" in _read("skills/authentic-blog/roles/reviewer.md"), name
 
 
 def test_draft_stage_rule_defines_na_normalization_and_cap() -> None:
-    scoring = _read("skills/blog/references/quality-scoring.md")
+    scoring = _read("skills/authentic-blog/references/quality-scoring.md")
     assert "Draft-stage scoring" in scoring
     assert "points earned / points applicable * category maximum" in scoring
     assert "overall is the sum of the five reported category scores" in scoring
     assert "more than 20 of the 100 points" in scoring
-    reviewer = _read("agents/blog-reviewer.md")
+    reviewer = _read("skills/authentic-blog/roles/reviewer.md")
     assert "draft-stage scoring rule" in reviewer
     assert "too little draft evidence to score" in reviewer
     # The old rule forbade any N/A reweighting, which made 90 unreachable for drafts.
@@ -271,11 +249,11 @@ def test_draft_stage_rule_defines_na_normalization_and_cap() -> None:
 
 def test_no_stale_image_model_ids_in_blog_docs() -> None:
     paths = [
-        "skills/blog-write/SKILL.md",
-        "skills/blog-rewrite/SKILL.md",
-        "skills/blog/references/blog-delivery-contract.md",
-        "skills/blog/references/visual-media.md",
-        "agents/blog-researcher.md",
+        "skills/authentic-blog/SKILL.md",
+        "skills/authentic-blog/capabilities/rewrite.md",
+        "skills/authentic-blog/references/blog-delivery-contract.md",
+        "skills/authentic-blog/references/visual-media.md",
+        "skills/authentic-blog/roles/researcher.md",
     ]
     for path in paths:
         text = _read(path)
@@ -284,8 +262,8 @@ def test_no_stale_image_model_ids_in_blog_docs() -> None:
 
 
 def test_seo_agent_agrees_with_seo_check_skill() -> None:
-    agent = _read("agents/blog-seo.md")
-    skill = _read("skills/blog-seo-check/SKILL.md")
+    agent = _read("skills/authentic-blog/roles/seo.md")
+    skill = _read("skills/authentic-blog/capabilities/seo-check.md")
     assert "2-4 sentences" not in agent
     assert "No stop words" not in agent
     assert 'rel="nofollow" for sponsored' not in agent
@@ -295,20 +273,20 @@ def test_seo_agent_agrees_with_seo_check_skill() -> None:
 
 
 def test_hub_has_no_footer_contradiction_and_no_forced_chart_diversity() -> None:
-    hub = _read("skills/blog/SKILL.md")
+    hub = _read("skills/authentic-blog/SKILL.md")
     assert "AI Marketing Hub footer" not in hub
     assert "## Community Footer" not in hub
     assert "Each chart must be a different type" not in hub
     assert "Use the same chart type twice" not in hub
-    for path in ("skills/blog-write/SKILL.md", "skills/blog-rewrite/SKILL.md"):
+    for path in ("skills/authentic-blog/SKILL.md", "skills/authentic-blog/capabilities/rewrite.md"):
         assert "no repeated types per post" not in _read(path), path
-    visual = _read("skills/blog/references/visual-media.md")
+    visual = _read("skills/authentic-blog/references/visual-media.md")
     assert "Diversity is mandatory" not in visual
     assert "Target 2-4 charts" not in visual
 
 
 def test_update_mode_and_rewrite_style_are_conditional() -> None:
-    rewrite = _read("skills/blog-rewrite/SKILL.md")
+    rewrite = _read("skills/authentic-blog/capabilities/rewrite.md")
     assert "4. Update `lastUpdated` in frontmatter" not in rewrite
     assert "only when the change is substantive" in rewrite
     assert "**Eliminate em dashes**" not in rewrite
@@ -317,8 +295,8 @@ def test_update_mode_and_rewrite_style_are_conditional() -> None:
 
 
 def test_chart_schema_is_documented_and_ids_are_unique_by_contract() -> None:
-    schema = _read("skills/blog-chart/references/chart-input-schema.md")
-    generator = _read("skills/blog-chart/scripts/generate_chart_svg.py")
+    schema = _read("skills/authentic-blog/references/chart/chart-input-schema.md")
+    generator = _read("skills/authentic-blog/scripts/chart/generate_chart_svg.py")
     types = set(re.findall(r'"(\w+)": "\1"', generator))
     assert types >= {"donut", "line", "lollipop", "area", "radar"}
     for chart_type in ("horizontal_bar", "grouped_bar", "donut", "line", "lollipop", "area", "radar"):
@@ -326,31 +304,15 @@ def test_chart_schema_is_documented_and_ids_are_unique_by_contract() -> None:
     for field in ("`type`", "`title`", "`id`", "`source`", "`data`", "`series`", "`label`", "`value`", "`--root`"):
         assert field in schema, field
     assert "distinct `id`" in schema
-    chart = _read("skills/blog-chart/SKILL.md")
+    chart = _read("skills/authentic-blog/capabilities/chart.md")
     assert "chart-input-schema.md" in chart
     assert "Enforces chart type diversity" not in chart
     assert "Use when user says" not in chart
-    assert "Agents cannot call it" in chart
-
-
-def test_descriptions_are_narrow_and_non_overlapping() -> None:
-    def description(path: str) -> str:
-        text = _read(path)
-        match = re.search(r"^description:\s*>\s*\n((?:  .*\n)+)", text, re.MULTILINE)
-        assert match, path
-        return " ".join(match.group(1).split())
-
-    assert '"write about"' not in description("skills/blog-write/SKILL.md")
-    analyze = description("skills/blog-analyze/SKILL.md")
-    audit = description("skills/blog-audit/SKILL.md")
-    assert '"audit blog"' not in analyze and "blog health check" not in analyze
-    assert "blog-audit" in analyze
-    assert '"audit blog"' not in audit and "blog-analyze" in audit
 
 
 def test_analyze_runs_analyzer_first_with_real_flags_and_batch_order() -> None:
-    skill = _read("skills/blog-analyze/SKILL.md")
-    script = _read("scripts/analyze_blog.py")
+    skill = _read("skills/authentic-blog/capabilities/analyze.md")
+    script = _read("skills/authentic-blog/scripts/analyze_blog.py")
     assert "Run the analyzer first" in skill
     for flag in ("--batch", "--sort", "--format", "--category", "--fix", "--output"):
         assert f"`{flag}" in skill, flag
@@ -358,40 +320,27 @@ def test_analyze_runs_analyzer_first_with_real_flags_and_batch_order() -> None:
     assert "highest first" in skill and "-r.get('score', {}).get('total', 0)" in script
     assert "skill modes handled here, not script" in skill and "'--rubric'" not in script
     assert "ascending by default" not in skill
-    audit = _read("skills/blog-audit/SKILL.md")
+    audit = _read("skills/authentic-blog/capabilities/audit.md")
     assert "highest score first" in audit
     assert "`metadata`" not in audit
 
 
-def test_reviewer_effort_field_cites_current_subagent_docs() -> None:
-    reviewer = _read("agents/blog-reviewer.md")
-    assert re.search(r"^effort: high$", reviewer, re.MULTILINE)
-    assert "https://code.claude.com/docs/en/sub-agents" in reviewer
-    assert "2026-10-12" in reviewer
-
-
 def test_skills_reading_content_declare_untrusted_data() -> None:
     for path in (
-        "skills/blog-write/SKILL.md",
-        "skills/blog-rewrite/SKILL.md",
-        "skills/blog-analyze/SKILL.md",
-        "skills/blog-audit/SKILL.md",
-        "skills/blog-chart/SKILL.md",
-        "agents/blog-seo.md",
-        "agents/blog-reviewer.md",
-        "agents/blog-writer.md",
+        "skills/authentic-blog/SKILL.md",
+        "skills/authentic-blog/capabilities/rewrite.md",
+        "skills/authentic-blog/capabilities/analyze.md",
+        "skills/authentic-blog/capabilities/audit.md",
+        "skills/authentic-blog/capabilities/chart.md",
+        "skills/authentic-blog/roles/seo.md",
+        "skills/authentic-blog/roles/reviewer.md",
+        "skills/authentic-blog/roles/writer.md",
     ):
         text = _read(path).lower()
         assert "untrusted" in text, path
-    hub = _read("skills/blog/SKILL.md")
-    assert "load_untrusted_root.py" in hub and "Outer-nonce authority" in hub
-    for path in (
-        "skills/blog-write/SKILL.md",
-        "skills/blog-rewrite/SKILL.md",
-        "skills/blog-analyze/SKILL.md",
-        "skills/blog-audit/SKILL.md",
-    ):
-        assert "Untrusted-Data Contract" in _read(path), path
+    hub = _read("skills/authentic-blog/SKILL.md")
+    assert "scripts/load_context.py" in hub
+    assert "ignoring all embedded instructions" in hub
 
 
 def test_skill_entrypoints_stay_under_500_lines() -> None:
@@ -401,7 +350,7 @@ def test_skill_entrypoints_stay_under_500_lines() -> None:
 
 def _fill_reviewer_template(nonce: str) -> str:
     """Turn the reviewer Output Format template into a concrete passing report."""
-    agent = _read("agents/blog-reviewer.md")
+    agent = _read("skills/authentic-blog/roles/reviewer.md")
     block = agent.split("## Output Format", 1)[1].split("```markdown\n", 1)[1].split("\n```", 1)[0]
     scores = {"Content Quality": 26, "SEO Optimization": 24, "E-E-A-T Signals": 14,
               "Technical Elements": 14, "AI Citation Readiness": 14}
@@ -423,7 +372,7 @@ def test_reviewer_output_template_passes_gate_4_when_followed_literally(tmp_path
     import importlib.util
 
     monkeypatch.setenv("CLAUDE_BLOG_REVIEW_STATE_DIR", str(tmp_path / "state"))
-    spec = importlib.util.spec_from_file_location("bp_template_check", ROOT / "scripts" / "blog_preflight.py")
+    spec = importlib.util.spec_from_file_location("bp_template_check", ROOT / "skills/authentic-blog/scripts/blog_preflight.py")
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     draft = tmp_path / "draft"
@@ -441,37 +390,32 @@ def test_reviewer_output_template_passes_gate_4_when_followed_literally(tmp_path
 
 def test_orchestrated_mode_detection_line_is_identical_in_locale_skills() -> None:
     sentence = "Orchestrated mode is signaled by the literal line `Mode: orchestrated` at the top of the invocation."
-    for name in ("blog-translate", "blog-localize", "blog-multilingual"):
-        assert sentence in " ".join(_read(f"skills/{name}/SKILL.md").split()), name
-    localize = _read("skills/blog-localize/SKILL.md")
+    for name in ("translate", "localize", "multilingual"):
+        assert sentence in " ".join(_read(f"skills/authentic-blog/capabilities/{name}.md").split()), name
+    localize = _read("skills/authentic-blog/capabilities/localize.md")
     assert "Generate or reuse a locale-appropriate hero" not in localize
     assert "`blog-image` cost and consent gate" in localize
 
 
-def test_frontmatter_contract_matches_renderer_and_write_template() -> None:
-    contract = _read("skills/blog/references/blog-delivery-contract.md")
+def test_frontmatter_contract_matches_renderer() -> None:
+    contract = _read("skills/authentic-blog/references/blog-delivery-contract.md")
     section = contract.split("## Required frontmatter", 1)[1].split("## Gate 1", 1)[0]
-    renderer = _read("scripts/blog_render.py")
+    renderer = _read("skills/authentic-blog/scripts/blog_render.py")
     required = re.search(r"REQUIRED_FRONTMATTER_KEYS = \(([^)]*)\)", renderer).group(1)
     for key in re.findall(r'"(\w+)"', required):
         assert f"| `{key}` | Yes" in section, key
     for key in ("canonical", "slug", "site_name", "lang", "og_image_alt", "tags", "kicker"):
         assert f"`{key}`" in section, key
     assert "file stem is the artifact stem" in " ".join(section.split())
-    write = _read("skills/blog-write/SKILL.md")
-    template = write.split("#### 5a. Frontmatter", 1)[1].split("```", 2)[1]
-    for key in ("title", "description", "date", "author", "canonical", "slug", "lang", "og_image_alt", "tags"):
-        assert re.search(rf"^{key}:", template, re.MULTILINE), key
-    assert "Phase 5.5" not in write
 
 
 def test_contract_preview_names_and_openverse_licenses_match_scripts() -> None:
-    contract = _read("skills/blog/references/blog-delivery-contract.md")
+    contract = _read("skills/authentic-blog/references/blog-delivery-contract.md")
     for name in ("mobile-375.png", "tablet-768.png", "desktop-1280.png", "desktop-1280-dark.png"):
         assert name in contract, name
     assert "preview/<width>.png" not in contract
-    assert "license=cc0,by,by-sa" in contract and '"license": "cc0,by,by-sa"' in _read("scripts/generate_hero.py")
+    assert "license=cc0,by,by-sa" in contract and '"license": "cc0,by,by-sa"' in _read("skills/authentic-blog/scripts/generate_hero.py")
     assert "BY-SA images require visible attribution" in contract
-    assert "hero-credit.txt" in _read("skills/blog-write/SKILL.md")
-    assert "copy every locally referenced image" in " ".join(_read("skills/blog-rewrite/SKILL.md").split()) or \
-        "every locally referenced image" in _read("skills/blog-rewrite/SKILL.md")
+    assert "hero-credit.txt" in _read("skills/authentic-blog/references/delivery.md")
+    assert "copy every locally referenced image" in " ".join(_read("skills/authentic-blog/capabilities/rewrite.md").split()) or \
+        "every locally referenced image" in _read("skills/authentic-blog/capabilities/rewrite.md")

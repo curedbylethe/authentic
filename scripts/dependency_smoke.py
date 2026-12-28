@@ -37,7 +37,7 @@ def smoke_audio() -> dict:
         client.close()
 
     generator_path = (
-        ROOT / "skills" / "blog-audio" / "scripts" / "generate_audio.py"
+        ROOT / "skills" / "authentic-blog" / "scripts" / "audio" / "generate_audio.py"
     )
     spec = importlib.util.spec_from_file_location(
         "dependency_smoke_generate_audio", generator_path
@@ -224,7 +224,7 @@ def smoke_browser() -> dict:
 
 def smoke_preflight() -> dict:
     """Exercise Gate 1 capability discovery with Patchright installed."""
-    preflight_path = ROOT / "scripts" / "blog_preflight.py"
+    preflight_path = ROOT / "skills" / "authentic-blog" / "scripts" / "blog_preflight.py"
     spec = importlib.util.spec_from_file_location(
         "dependency_smoke_blog_preflight", preflight_path
     )
