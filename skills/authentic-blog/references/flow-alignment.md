@@ -50,7 +50,7 @@ The Leverage stage (off-site authority, 1 prompt) and Local stage (11 GBP/citati
 ## 5. What claude-blog adds beyond FLOW
 
 - Visual media pipeline: AI image generation via Gemini (`capabilities/image.md`), inline SVG charts (`capabilities/chart.md`), Pixabay/Unsplash/Pexels integration. FLOW does not prescribe asset generation.
-- Writing-persona system (`../authentic-voice/SKILL.md`) for voice/tone profiles. FLOW is voice-agnostic.
+- Author voice and tone profiles routed through `../authentic/SKILL.md`. FLOW is voice-agnostic.
 - 5-category 100-point scoring (`capabilities/analyze.md`). FLOW provides quality bars but no numeric scoring.
 - Topic-cluster execution engine (`capabilities/cluster.md`). FLOW prescribes content planning; claude-blog also executes clusters end-to-end with auto-interlinks.
 - Multilingual publishing (`capabilities/multilingual.md`, `capabilities/translate.md`, `capabilities/localize.md`, `capabilities/locale-audit.md`). FLOW is single-locale by default.
