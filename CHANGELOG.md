@@ -7,6 +7,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Authentic 0.1.0 release notes
+
+Authentic brings nine writing skills to a single installation. Start with `authentic` for an open-ended request, or choose a skill for articles, documentation, proposals, social posts, correspondence, review, revision or voice preferences.
+
+- Article drafting and research work without publication tools. Request `publish` to add scoring and packaging. Sending or publishing still needs separate approval.
+- Review leaves the draft unchanged. Revision works within the requested scope. Optional author and project memory keeps approved preferences separate from observations. Correspondence defaults to no retention.
+- The [installation guide](docs/INSTALLATION.md) covers linked installs and removal. Keep the checkout in place. The [migration guide](docs/migration.md) maps former commands and explains how to bring over preferences.
+- The Python distribution metadata now identifies Authentic 0.1.0. Earlier entries below describe the original claude-blog project. See [NOTICE](NOTICE) for attribution.
+
+### Known limits
+
+Some clients can list linked skills yet deny access to their shared files. Test a real task after setup. OpenCode discovery remains unverified. Hosted macOS installation of the relocated dependency locks still needs confirmation. Portable review relies on instructions for read-only behavior. Check sensitive output before sharing it.
+
+The [evaluation report](evals/REPORT.md) separates automated checks from editorial judgment. Maintainer judgments are missing. Real-author voice preservation was not evaluated.
+
 ## [2.4.1] - 2026-12-15
 
 ### Security
