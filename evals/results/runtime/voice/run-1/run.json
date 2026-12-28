@@ -1,0 +1,42 @@
+{
+  "arm": "runtime",
+  "fixture": "voice",
+  "run": 1,
+  "revision": "94a5b22798531e4fcd6b675534f94f91c4ba74fe",
+  "settings": {
+    "allowed_tools": "Read,Glob,Grep,Write,Edit,Skill,Agent,Bash(python3 *),Bash(mkdir *),Bash(ls *),Bash(cp *)",
+    "disable_slash_commands": false,
+    "effort": "medium",
+    "no_session_persistence": true,
+    "permission_mode": "acceptEdits",
+    "permission_prompts": "none",
+    "runtime": "claude",
+    "runtime_version": "2.1.358 (Claude Code)",
+    "safe_mode": false,
+    "setting_sources": "project",
+    "strict_mcp_config": true
+  },
+  "command": "authentic-voice",
+  "date": "2026-12-28T02:08:46.255237+00:00",
+  "model": {
+    "requested": "sonnet",
+    "resolved": [
+      "claude-sonnet-5-6"
+    ]
+  },
+  "status": "completed",
+  "reads": [],
+  "invoked": [],
+  "actions": [
+    "Bash",
+    "Bash",
+    "Bash",
+    "Bash",
+    "Bash",
+    "Bash",
+    "Bash"
+  ],
+  "exit_code": 0,
+  "isolated": true,
+  "memory_changed": false
+}
