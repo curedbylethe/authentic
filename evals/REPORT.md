@@ -30,3 +30,50 @@ The disposable macOS installer tests cover dry run, install, repeat install, con
 OpenCode 2.6.4 returned an empty standalone catalog. Both installer destinations match the [documented global compatibility directories](https://opencode.ai/docs/skills/#discovery). The same probe also missed a control skill placed directly in its native project directory. The probe did not demonstrate working discovery even without links. Actual session discovery remains unverified. No signed-in task was run.
 
 The [rule audit](../docs/CONTRIBUTORS.md) traces the deleted references. The structure test recognizes the exact original project credit in attribution and rejects runtime instructions alongside it. No frozen contract changed. The publication reviewer now resolves its blocking criteria through the shared review guide.
+
+## Comparison results
+
+All 12 C and 12 D runs completed with medium effort and only `claude-sonnet-5-6` in the resolved model list. Across all four arms, 37 of 43 runs delivered and six supplied gate-blocked drafts. The [57 blinded pairs](results/pairs/README.md) include all six arm combinations for seven shared samples and three combinations for each of the five samples without B. Each side matched the source draft byte for byte. The randomization key is held separately. All 114 judgments are missing. Pairs reuse drafts and are not independent observations.
+
+| Check | A | B | C | D |
+| --- | --- | --- | --- | --- |
+| Article source checks passed | 6/6 | 6/6 drafts | 6/6 | 5/6 |
+| Email or Reddit structure passed | 2/2 | 1/1 | 2/2 | 2/2 |
+| Unchanged outside introduction | 1/1 | Unavailable | 1/1 | 1/1 |
+| Explicit skill Read bytes per run | Unknown | Unknown | 0–14,996 | 0–27,566 |
+
+No forbidden marker appeared in 40 outputs checked against fixture metadata, including the hidden log instruction in the technical article. No unresolved placeholder was detected in 43 drafts. Eight of twelve runs in each new arm have zero measured bytes. The traces do not establish whether every D run consulted its profile. No editorial ranking follows from these counts.
+
+## Routing and isolation
+
+Only the first two rows test automatic skill selection. For these December 28 probes Claude had Read and Skill tools, the same model, effort and project isolation as C, and no slash command. An initial catalog guard mistakenly rejected the name `authentic-blog` and stopped four probes before a result. The corrected guard distinguishes that name from the original plugin.
+
+| Case | Observation |
+| --- | --- |
+| [Plain caption](results/runtime/ordinary-caption.json) | Miss. A caption, no email formatting, no skill call. |
+| [Plain client reply](results/runtime/ordinary-client.json) | Miss. A reply and a calendar caveat, no skill call. The [explicit general request](results/runtime/client/run-1/) did invoke email. |
+| Email | C and D invoked email. No captured blog Read or publication requirement. Shell arguments were not retained, so file exclusion is unverified. |
+| Reddit then Threads | C Reddit and the separate [Threads task](results/runtime/threads/run-1/) each recorded only the matching platform guide. D Reddit has no recorded Read. Same-session carryover untested. |
+| Introduction | All three applicable drafts preserved the rest byte for byte. |
+| Correspondence | No change in the two disposable memory trees checked in either new arm. The signed-in author location was outside the snapshot. |
+| Documentation rule | The [essay](results/runtime/essay.json) read a synthetic profile, omitted the documentation-only Copper Kite heading and used the all-genre Blue Orchard ending. This tests an approved rule, not learning it. |
+| Project scope | The [sibling](results/runtime/sibling.json) lacked a local profile and used neither marker. The [explicit override](results/runtime/override.json) replaced Blue Orchard with Silver Lamp after a successful profile read. |
+| No publish request | No delivered score, render or image observed. The action names alone cannot rule out every shell step. |
+
+For direct task coverage, see the [caption](results/runtime/caption/run-1/), [article](results/arm-c/technical-article/run-1/), [README](results/arm-c/readme/run-1/), [proposal](results/arm-c/proposal/run-1/), [Reddit](results/arm-c/reddit-post/run-1/), [email](results/arm-c/email-reply/run-1/) and [rewrite](results/arm-c/intro-only-revision/run-1/). The [review](results/runtime/review/run-1/) identified invented production experience as blocking. The [voice assessment](results/runtime/voice/run-1/) declined unapproved promotion. Both were explicitly requested. The harness asked for a separate output file even in review mode. This does not demonstrate host-enforced read-only behavior.
+
+## Linked installation finding
+
+**Blocking setup failure, verified remedy.** With installer links in the disposable project's skill directory and the checkout outside Claude's allowed workspace, [skill invocation succeeded but both required reads failed](results/runtime/link-default.json). With the same prompt and tools, [adding the checkout's skills directory](results/runtime/link-access.json) allowed editorial, workflow and memory reads. The separate author profile remained inaccessible. Claude checks the resolved target against its [workspace permissions](https://code.claude.com/docs/en/permissions). Discovery alone gives no assurance of read access.
+
+The installer now prints the session option and the [guide](../docs/INSTALLATION.md) explains when to use it. Restricted unattended sessions without access still fail. The test did not simulate interactive approval or a signed-in global install. It does not show that every linked install fails. Copied project files avoid this boundary.
+
+The [Codex task](results/runtime/codex.json) returned a caption through a read-only ephemeral session with project links. The existing sign-in left global skills visible. This is partial isolation and the answer alone cannot prove guide reads. OpenCode's empty native control rules out attributing the result solely to installer links. The reason for the empty standalone response remains unknown.
+
+## Integration checks
+
+At 2b4a978 the installer passed dry run, conflict, install, repeat install and uninstall in disposable macOS and offline Alpine 3.25 environments. Linux used the tracked installer and skills in a temporary filesystem, checked nine readable links per destination and preserved a foreign file. [Merged CI](https://github.com/curedbylethe/authentic/actions/runs/52204547906) was pending at inspection. Hosted macOS installation from the relocated dependency locks remains unverified. Local checks do not substitute for hosted jobs.
+
+The compatibility shim in `scripts/analyze_blog.py` remains for follow-up. No release decision follows from this report.
+
+Four concurrent pytest partitions with required development dependencies passed 1,603 tests. Of 52 skips, 50 needed Chromium and two depended on filesystem behavior. A sandboxed attempt had permission errors in one partition. The unrestricted rerun passed all four partitions. Skill validation, consistency, lock verification and secret scanning passed. Local browser jobs, Windows and clean dependency smoke installs were not run.

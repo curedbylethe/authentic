@@ -18,7 +18,7 @@ Authentic brings nine writing skills to a single installation. Start with `authe
 
 ### Known limits
 
-Some clients can list linked skills yet deny access to their shared files. Test a real task after setup. OpenCode discovery remains unverified. Hosted macOS installation of the relocated dependency locks still needs confirmation. Portable review relies on instructions for read-only behavior. Check sensitive output before sharing it.
+Claude Code may list linked skills but deny guide reads outside the workspace. Follow the installer’s session instructions for trusted checkouts. Two plain-language probes bypassed the skills. Invoke the desired skill explicitly when it matters. OpenCode discovery remains unverified. Hosted macOS installation of the relocated dependency locks still needs confirmation. Portable review relies on instructions for read-only behavior. Check sensitive output before sharing it.
 
 The [evaluation report](evals/REPORT.md) separates automated checks from editorial judgment. Maintainer judgments are missing. Real-author voice preservation was not evaluated.
 
