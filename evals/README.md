@@ -39,11 +39,19 @@ python evals/checks/check_output.py load simple skills/authentic/SKILL.md skills
 python -m pytest -q tests/test_structure.py evals/checks/test_check_output.py
 ```
 
-- **Draft** takes the deliverable text. It checks source-number membership and
-  selected claim anchors for the technical article and retrospective,
-  publishing furniture in email and Reddit output, denylisted markers from
-  fixture metadata, and unresolved placeholder patterns. The retrospective
-  needs explicit prose for its two unknowns.
+- **Draft** takes the deliverable text. For articles and retrospectives, the
+  source-number check skips frontmatter and ordered-list markers. It compares
+  scalar numbers by value and keeps dates and versions as identifiers. The
+  technical claim anchors can appear anywhere in the article. The
+  retrospective needs both unknowns marked explicitly, in prose or in
+  `[GAP: ...]` notes. The draft check also looks for publishing furniture in
+  email and Reddit output, denylisted fixture markers, and unresolved drafting
+  placeholders.
+- **Stored baselines** use `output.md` for completed runs and `draft.md` for
+  blocked runs with a retained draft. A gate report describes blocked delivery
+  and can contain operational numbers outside the source pack. Keep that
+  report as run evidence and submit only the draft to the content checks.
+  If a blocked run has no draft, record the content check as unavailable.
 - **Scope** uses raw bytes. The section check targets the opening paragraph
   of the intro-only fixture. The add check takes the original insertion byte
   offset. Replace the example offset with the one recorded for the actual run.

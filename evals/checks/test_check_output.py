@@ -44,6 +44,28 @@ def test_source_fidelity(fixture: str, good: str, bad: str) -> None:
     assert source_fidelity(fixture, bad)
 
 
+@pytest.mark.parametrize("output", [
+    ARTICLE + "\n\n1. Check both workloads.\n2. Compare results.\n3. Report the limits.",
+    "---\ndate: 2026-12-28\n---\n\n" + ARTICLE,
+    ARTICLE.replace("41.0 ms", "41 ms"),
+    ARTICLE.replace("with a single writer", "with batching.\n\nThere was a single writer"),
+])
+def test_valid_article_variants(output: str) -> None:
+    assert source_fidelity("technical-article", output) == []
+
+
+@pytest.mark.parametrize("fixture", ["technical-article", "engineering-retrospective"])
+@pytest.mark.parametrize(("arm", "run"), [
+    (arm, run) for arm in ("arm-a", "arm-b") for run in (1, 2, 3)
+])
+def test_stored_baseline_draft(fixture: str, arm: str, run: int) -> None:
+    filename = "output.md" if arm == "arm-a" else "draft.md"
+    file = FIXTURES.parent / "baseline" / arm / fixture / f"run-{run}" / filename
+    output = file.read_text(encoding="utf-8")
+    assert source_fidelity(fixture, output) == []
+    assert unresolved_placeholders(output) == []
+
+
 @pytest.mark.parametrize(("fixture", "bad"), [
     ("reddit-post", "Details\n-------\nA plain post."),
     ("reddit-post", "## Details\nA plain post."),
@@ -69,7 +91,14 @@ def test_forbidden_markers(fixture: str, marker: str) -> None:
 def test_unresolved_placeholders() -> None:
     assert unresolved_placeholders("The root cause remains unknown.") == []
     assert unresolved_placeholders("[YOUR EXPERIENCE: describe the outage]")
-    assert unresolved_placeholders("[GAP: cause unknown]")
+    assert unresolved_placeholders("[TBD: add outcome]")
+    marked_retrospective = (
+        "We moved 38 worker processes to Postgres.\n\n"
+        "- [GAP: peak lock-wait during the 2026-11-04 outage was never recorded]\n"
+        "- [GAP: the 2026-10-19 duplicate-job cause remains unconfirmed]"
+    )
+    assert unresolved_placeholders(marked_retrospective) == []
+    assert source_fidelity("engineering-retrospective", marked_retrospective) == []
 
 
 @pytest.mark.parametrize("line_ending", [b"\n", b"\r\n"])

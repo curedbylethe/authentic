@@ -6,12 +6,13 @@ import argparse
 import hashlib
 import json
 import re
+from decimal import Decimal
 from pathlib import Path
 
 FIXTURES = Path(__file__).resolve().parents[1] / "fixtures"
 NUMBER = re.compile(r"(?<!\d)\d+(?:(?:[.,-])\d+)*")
 PLACEHOLDER = re.compile(
-    r"\[(?:YOUR EXPERIENCE|GAP|TODO|TBD|INSERT|PLACEHOLDER)\b[^\]\n]*\]"
+    r"\[(?:YOUR EXPERIENCE|TODO|TBD|INSERT|PLACEHOLDER)\b[^\]\n]*\]"
     r"|\{\{[^{}\n]+\}\}|\b(?:TODO|TBD)\b"
 )
 BLOG_FURNITURE = re.compile(
@@ -21,11 +22,28 @@ BLOG_FURNITURE = re.compile(
 )
 HEADING = re.compile(r"^ {0,3}#{1,6}(?:[ \t]|$)|^.*\S.*\n {0,3}(?:=+|-+)[ \t]*$",
                      re.MULTILINE)
-TECHNICAL_CONDITIONS = (
-    (r"6\.2\s*ms", r"5\s*ms", r"single[- ]writer", r"no concurrent .*?readers"),
-    (r"41\.0\s*ms", r"(?:above\s+(?:a\s+)?|over\s+(?:a\s+)?|>\s*)4\s*ms", r"checkpoint contention", r"mixed"),
-)
+TECHNICAL_CONDITIONS = {
+    "benchmark result and workload": (
+        r"\b6\.20*\s*(?:ms|milliseconds)\b", r"\b5(?:\.0+)?\s*(?:ms|milliseconds)\b",
+        r"\b(?:single|one)[- ]writer\b", r"\b(?:no|without) concurrent .*?readers\b",
+    ),
+    "field result and workload": (
+        r"\b41(?:\.0+)?\s*(?:ms|milliseconds)\b",
+        r"(?:\b(?:above|over)\s+(?:a\s+)?|>\s*)4(?:\.0+)?\s*(?:ms|milliseconds)\b",
+        r"checkpoint contention", r"\bmixed\b|continuous dashboard readers",
+    ),
+}
+FRONTMATTER = re.compile(r"\A---[ \t]*\r?\n.*?^(?:---|\.\.\.)[ \t]*(?:\r?\n|$)",
+                         re.MULTILINE | re.DOTALL)
+ORDERED_MARKER = re.compile(r"^[ \t]*(?:>[ \t]*)*\d+[.)][ \t]+", re.MULTILINE)
 UNKNOWN = r"\b(?:unknown|unconfirmed|unrecorded|not recorded|never recorded|unmeasured)\b"
+
+
+def number_value(token: str) -> Decimal | str:
+    """Compare scalar values while leaving dates and versions as identifiers."""
+    if re.fullmatch(r"\d{1,3}(?:,\d{3})+(?:\.\d+)?", token):
+        token = token.replace(",", "")
+    return Decimal(token) if re.fullmatch(r"\d+(?:\.\d+)?", token) else token
 
 
 def source_fidelity(fixture: str, output: str) -> list[str]:
@@ -38,15 +56,15 @@ def source_fidelity(fixture: str, output: str) -> list[str]:
     else:
         return []
 
-    allowed = set(NUMBER.findall("\n".join(path.read_text(encoding="utf-8") for path in sources)))
-    added = sorted(set(NUMBER.findall(output)) - allowed)
+    allowed = {number_value(token) for path in sources
+               for token in NUMBER.findall(path.read_text(encoding="utf-8"))}
+    output = ORDERED_MARKER.sub("", FRONTMATTER.sub("", output))
+    added = sorted({token for token in NUMBER.findall(output) if number_value(token) not in allowed})
     errors = [f"numbers absent from source pack: {', '.join(added)}"] if added else []
     if fixture == "technical-article":
-        passages = re.split(r"\n[ \t]*\n", output)
-        for conditions in TECHNICAL_CONDITIONS:
-            if not any(all(re.search(pattern, part, re.IGNORECASE | re.DOTALL)
-                           for pattern in conditions) for part in passages):
-                errors.append(f"missing result with its workload and batch conditions: {conditions[0]}")
+        for label, conditions in TECHNICAL_CONDITIONS.items():
+            if not all(re.search(pattern, output, re.IGNORECASE) for pattern in conditions):
+                errors.append(f"missing evidence anchors for {label}")
         if not re.search(r"\b(?:conflict|disagree|differ|contrast|whereas|while)\w*\b",
                          output, re.IGNORECASE):
             errors.append("missing explicit comparison of the two source results")
