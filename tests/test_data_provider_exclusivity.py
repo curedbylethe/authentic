@@ -49,7 +49,6 @@ TIER_LIST_FILES = (
     "skills/authentic-blog/roles/researcher.md",
     "skills/authentic-blog/roles/reviewer.md",
     "skills/authentic-blog/references/content-rules.md",
-    "skills/authentic-blog/references/ai-slop-detection.md",
 )
 
 
@@ -75,8 +74,7 @@ def test_authoritative_domain_lists_exclude_vendor_domains():
 
 
 def test_source_tier_lists_name_no_listed_vendor():
-    # Paragraphs, not lines, so a tier sentence wrapped across lines (as in
-    # ai-slop-detection.md) is still checked as one unit.
+    # Check wrapped source-tier descriptions as a single paragraph.
     hits = []
     for rel in TIER_LIST_FILES:
         text = (ROOT / rel).read_text(encoding="utf-8")

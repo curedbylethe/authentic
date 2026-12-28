@@ -214,11 +214,11 @@ For each YouTube video embedded in the post, generate a VideoObject schema:
 ```
 
 Every value must come from the video's real metadata (embed fallback or the
-YouTube Data API via `blog-google`); omit `duration`, `uploadDate`, or
+YouTube Data API via `capabilities/google.md`); omit `duration`, `uploadDate`, or
 thumbnail when unknown, and do not add view counts, which go stale. Add each
 VideoObject to the @graph array. Use `#video-1`, `#video-2` etc. for
 the @id fragment. Extract video metadata from the embed's noscript fallback or
-from YouTube Data API if available via `blog-google`.
+from YouTube Data API if available via `capabilities/google.md`.
 
 ### Step 7.5: Generate ImageObject
 

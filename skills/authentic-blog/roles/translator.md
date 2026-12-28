@@ -31,8 +31,8 @@ localizer**. Every translation decision considers:
 
 Spawn this agent from:
 
-- `blog-translate` (one agent per target language, run in parallel).
-- `blog-multilingual` (delegated through `blog-translate`).
+- `capabilities/translate.md` (one agent per target language, run in parallel).
+- `capabilities/multilingual.md` (delegated through `capabilities/translate.md`).
 
 One invocation handles one source-to-target language pair. To translate
 into N languages, spawn N agents.

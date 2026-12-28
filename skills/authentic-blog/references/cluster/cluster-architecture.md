@@ -1,6 +1,6 @@
 # Cluster Architecture: Hub-and-Spoke Linking & Schema
 
-> Reference document for `blog-cluster`. Loaded on demand during Plan Phase
+> Reference document for `capabilities/cluster.md`. Loaded on demand during Plan Phase
 > Step 3 and during scorecard generation.
 
 ## Why hub and spoke?
@@ -102,7 +102,7 @@ Optional links:
 ### Anchor text strategy (overrides only the cluster context; site-wide rules from `references/internal-linking.md` still apply)
 
 Within a single cluster, vary anchors to avoid repetition. Distribution
-target across all internal links produced by `blog-cluster`:
+target across all internal links produced by `capabilities/cluster.md`:
 
 | Anchor type | Target share | Example for primary keyword "ai marketing for small business" |
 |-------------|--------------|----------------------------------------------------------------|

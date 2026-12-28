@@ -189,8 +189,8 @@ def test_cluster_defers_to_the_delivery_contract() -> None:
 # ------------------------------------------------------------ multilingual chain
 
 ORCHESTRATED = (
-    "When invoked by blog-multilingual (orchestrated mode), skip the delivery "
-    "contract; blog-multilingual runs it once per locale on the final text only when publish was explicitly requested."
+    "When following `capabilities/multilingual.md` in orchestrated mode, defer packaging "
+        "to that workflow. It runs one publish sequence per locale on the final text, only on explicit request."
 )
 
 

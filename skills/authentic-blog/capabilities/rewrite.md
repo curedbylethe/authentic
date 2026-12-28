@@ -62,7 +62,7 @@ rewrite work, see `authentic-blog flow optimize`.
    - Never estimate AI authorship from TTR, sentence-length variation, punctuation,
      or phrase density. These are advisory project-style observations only.
    - **Structural repetition scan** - Use
-     `references/ai-slop-detection.md` as an advisory diagnostic.
+     `../authentic/core/editorial.md#diagnostics` as an advisory diagnostic.
      Flag repeated patterns only when they make this subject harder to follow or
      conflict with the publication voice. No count or density threshold changes
      the score or blocks delivery by itself.
@@ -97,16 +97,14 @@ Wait for user approval before proceeding.
    - Prefer original screenshots, product visuals, diagrams, or data graphics when available
    - For stock, use official provider APIs such as Openverse, Unsplash, Pexels, or Pixabay so license, creator, source URL, and download URL are captured
    - Download approved assets locally, store attribution, and reject `javascript:`, `data:`, and `file:` URLs
-   - If `blog-image` is available, offer AI generation for missing or insufficient images and record the selected model ID
+   - If `capabilities/image.md` is available, offer AI generation for missing or insufficient images and record the selected model ID
 4. **For explicit publish, plan charts** only where comparison, distribution, or trend data is materially clearer visually:
    - Identify data suitable for visualization
    - Select diverse chart types
 
 ### Phase 3: Chart Generation (Explicit publish only)
 
-When the post needs more visual elements, the orchestrator (this skill's
-context, not a `blog-writer` agent, which cannot call skills) invokes the
-`blog-chart` sub-skill:
+When a chart adds evidence or clarity, follow `capabilities/chart.md`:
 
 1. Choose the chart type that fits the data; prefer variety, but repeat a type when comparability needs it
 2. Pass: chart type, title, data values, source, platform format, and a unique chart `id` (schema: `references/chart/chart-input-schema.md`)
@@ -132,8 +130,8 @@ Apply changes in this order:
   visible content
 - On explicit `publish`, add `og_image_alt` (and the platform's own cover fields, such as `coverImage`/`ogImage`, if it uses them) if missing; the delivery render needs a local hero file plus `canonical`, `date` and `author` (see the "Required frontmatter" table in the delivery contract)
   - Use a licensed wide hero (at least 1200x630) from an official stock API or Openverse, downloaded locally with its attribution
-  - Or generate custom SVG cover via `blog-chart` (text-on-gradient with key stat)
-  - Or generate custom AI image via `blog-image` sub-skill when available, using the default model that skill documents; record the model ID
+  - Or generate custom SVG cover via `capabilities/chart.md` (text-on-gradient with key stat)
+  - Or generate custom AI image by following `capabilities/image.md` and using its documented default model; record the model ID
 - Verify tags/categories are appropriate
 
 #### 4c. Apply Purpose-First Formatting
@@ -149,7 +147,7 @@ context each claim needs. Do not force statistics or word bands.
 
 #### 4e. Headings, Paragraphs, Visuals, Video, FAQ & Self-Promotion
 - **Headings & paragraphs:** use intent-appropriate headings (no ratio/keyword quotas), lead paragraphs with key info, split only when comprehension improves.
-- **Visuals & video (publish only):** place local images/SVG charts beside the passage they clarify (record AI model ID if `blog-image` is used); embed qualifying YouTube videos with srcdoc lazy loading, `aria-label`, and `noscript` fallback (`video-embeds.md`).
+- **Visuals & video (publish only):** place local images/SVG charts beside the passage they clarify (record AI model ID if `capabilities/image.md` is used); embed qualifying YouTube videos with srcdoc lazy loading, `aria-label`, and `noscript` fallback (`video-embeds.md`).
 - **FAQ & self-promotion:** add/update 3-5 FAQ items only when warranted (`FAQPage` is optional entity markup only; Google retired FAQ rich results on 2026-05-07). Apply a brand-mention cap only when explicitly configured. Convert unhelpful promotional sections to useful prose.
 - **Evidence-backed explanations:** make key claims self-contained with verified provenance (publisher, date, sample/method, stable URL) placed naturally in prose without padding.
 
@@ -178,8 +176,8 @@ case "$BLOG_SCRIPT_DIR" in /*) ;; *) echo "ERROR: script dir must be absolute" >
 
 Rewrite-specific rules on top of the contract:
 - **Draft copy:** work in `D/S.md` with the existing hero and every locally referenced image copied into `D` before Gate 1 so the original stays untouched until gates pass. Ensure `canonical` is set in frontmatter; filename stem matches `slug` if set.
-- **Hero & markers:** run `generate_hero.py --topic '<new title>' --tags '<tags>' --out "$D"` (keeps a valid local hero >= 1200x630; add `--replace` only for a substantial topic change, `--allow-paid` only after `blog-image` consent; copy required license attribution from `hero-credit.txt`). Resolve every `[CHART]`, `[INTERNAL-LINK]`, and `[IMAGE]` marker before rendering.
-- **Render, nonce, review, gates:** run `python3 "$BLOG_SCRIPT_DIR/blog_render.py" --md "$D/S.md" --out-dir "$D"`, issue `NONCE=$(python3 "$BLOG_SCRIPT_DIR/blog_preflight.py" --init-review-nonce --draft "$D")`, dispatch `blog-reviewer` with draft path, reference roots, `$NONCE`, and both scores (so it sets `"baseline_overall_score"` in `review-verdict:v1` and `BLOCKING: true` if the score regresses below baseline, a rewrite-specific block rather than a P0 label), save its output verbatim to `D/review.md`, and run `python3 "$BLOG_SCRIPT_DIR/blog_preflight.py" --draft "$D" --strict` (cap of 3 failed full runs; any edit to `S.md`/`S.html`/`S.pdf`/hero requires re-render, new nonce, and new review).
+- **Hero & markers:** run `generate_hero.py --topic '<new title>' --tags '<tags>' --out "$D"` (keeps a valid local hero >= 1200x630; add `--replace` only for a substantial topic change, `--allow-paid` only after `capabilities/image.md` consent; copy required license attribution from `hero-credit.txt`). Resolve every `[CHART]`, `[INTERNAL-LINK]`, and `[IMAGE]` marker before rendering.
+- **Render, nonce, review, gates:** run `python3 "$BLOG_SCRIPT_DIR/blog_render.py" --md "$D/S.md" --out-dir "$D"`, issue `NONCE=$(python3 "$BLOG_SCRIPT_DIR/blog_preflight.py" --init-review-nonce --draft "$D")`, dispatch `roles/reviewer.md` with draft path, reference roots, `$NONCE`, and both scores (so it sets `"baseline_overall_score"` in `review-verdict:v1` and `BLOCKING: true` if the score regresses below baseline, a rewrite-specific block rather than a P0 label), save its output verbatim to `D/review.md`, and run `python3 "$BLOG_SCRIPT_DIR/blog_preflight.py" --draft "$D" --strict` (cap of 3 failed full runs; any edit to `S.md`/`S.html`/`S.pdf`/hero requires re-render, new nonce, and new review).
 - **Apply to original:** only after all gates pass, back up the original (timestamped copy or clean VCS), copy `D/S.md` and new local images into place, and report the backup path. If gates fail, leave the original untouched and report `D/preflight-report.json`.
 
 ### Phase 6: Summary

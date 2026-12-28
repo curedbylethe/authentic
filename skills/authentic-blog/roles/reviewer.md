@@ -120,31 +120,11 @@ Flag these only when they conflict with the configured project voice:
 Calculate `unique_words / total_words` only as a descriptive sample. Interpret
 it against text length and specialist terminology; do not assign pass/fail bands.
 
-### Second-Order Structural Reflex Check (v1.8.0)
+### Editorial diagnostics
 
-The phrase list, sentence-length variation, and TTR are first-order editorial
-observations. Use `<blog_reference_root>/ai-slop-detection.md` for an optional
-second-order review of repetition and filler, never for an authorship verdict.
-
-Flag any of the following:
-
-- **Question-cadence H2s**: repeated question headings that do not suit the
-  reader's intent or make the article feel mechanically templated.
-- **"Here" openers**: three or more paragraphs begin with the word "Here."
-- **Three-clause sentence rhythm**: more than 50% of sentences in any 200-word window follow the `[clause], [clause], [clause].` shape.
-- **False-balance framing**: "While X, also Y" / "On one hand X, on the other Y" appearing more than twice per 1,000 words.
-- **Hedge stacking**: any 20-word window with more than 2 of: may, might, often, typically, generally, usually, tend to, perhaps, somewhat, likely.
-- **Symmetric list bloat**: list-item word-count standard deviation below 5.
-- **Wrap-up rhetorical questions**: "What does this mean for...?" / "Why does this matter?" more than twice per post.
-- **Capsule H2 transitions**: more than half of H2 openers start with a single-word transition (First, Next, Additionally, Crucially).
-- **"Key insight" sentence openers**: "The key insight is..." or "What's important here is..." as sentence-starters.
-- **Listicle intro bloat**: more than 250 words of context before the actual list.
-- **Sentence-length flatness within paragraphs**: any paragraph with internal sentence-length SD below 4.
-- **Opening-word repetition**: top three first-word frequencies account for more than 25% of all sentence openings.
-- **Paragraph-shape flatness**: paragraph-length SD across the post below 25.
-- **Subject-led sentence patterns**: sentences about the prose instead of the subject (importance announcements, count-announcing noun stubs, abstract-noun subjects, stacked triplets or contrasts). Describe examples per `ai-slop-detection.md`; advisory only, unproven as a fix, and not a score input.
-
-Do not score AI Citation Readiness from these style diagnostics.
+Apply `../authentic/core/editorial.md#diagnostics` to assess the draft in context.
+Describe the affected passage and the effect on the reader. These observations
+are advisory and do not determine authorship or the AI Citation Readiness score.
 
 ## Source Tier Verification
 

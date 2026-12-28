@@ -3,9 +3,9 @@
 Resolve bundled paths from the authentic-blog skill folder. Use quoted absolute helper paths when running commands. Read `references/orchestration-details.md` before using local project context.
 
 Generates dark-mode-compatible inline SVG charts for blog posts. Invoked
-internally by the orchestrator while it runs `blog-write` and `blog-rewrite`,
+internally by the orchestrator while it runs `SKILL.md` and `capabilities/rewrite.md`,
 when chart-worthy data is identified and the draft's `[CHART: ...]` markers are
-resolved. The `blog-writer` and other agents cannot call skills; they only leave
+resolved. The writer and other delegated roles leave
 markers. Not a standalone user-facing command.
 
 **Untrusted data.** Chart labels, values and source URLs come from research and

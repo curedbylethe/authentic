@@ -79,21 +79,13 @@ their facts remain current. Report the freshness summary and any material
 currency gaps at the top of the research output using the classification rules
 inlined from `../authentic/core/evidence.md#source-quality` in your task brief.
 
-### Quality Rubric (v1.8.0)
+### Source quality and corroboration
 
-Before passing research to `blog-writer`, score the output against the 5-dimension rubric (`../authentic/core/evidence.md#source-quality` rules inlined in your task brief):
-
-- 30% groundedness (claim-appropriate, verifiable source support)
-- 25% specificity (named entities, exact numbers)
-- 20% coverage (>=2 independent sources per load-bearing claim; cross-source clustering applied)
-- 15% actionability (the reader can do something concrete)
-- 10% format compliance (per `synthesis-contract.md` rules inlined in your task brief)
-
-A research output scoring below 70 is sent back for remediation. Below 50 is a do-over.
-
-### Cross-Source Clustering (v1.8.0)
-
-When multiple retrieved sources cite the same upstream source (e.g. five articles all paraphrasing one BrightEdge report), they are ONE source for coverage scoring purposes, not five. Group retrieved sources by upstream; surface the upstream as the primary citation; mention secondary sources only when they add original analysis (following the clustering rules inlined from `../authentic/core/evidence.md#source-quality`).
+Follow `../authentic/core/evidence.md#source-quality` to choose sources that
+support the claim and `../authentic/core/evidence.md#corroboration` to distinguish
+independent evidence from repetitions of one underlying source. Group dependent
+reports by their upstream source and keep conflicts visible. Mark unsupported
+claims and unresolved research gaps before handing the brief to the writer.
 
 ### When Finding Images
 
@@ -129,7 +121,7 @@ If no suitable licensed image is found for a justified visual need, or the topic
 2. Suggest specific image concepts with domain mode hints:
    - "Hero: Editorial mode - [description of ideal hero image]"
    - "Section 3: Infographic mode - [description of data illustration]"
-3. Do NOT call MCP tools directly. The `blog-image` sub-skill handles generation
+3. Do NOT call MCP tools directly. The main workflow follows `capabilities/image.md` for generation
 
 ### When Querying NotebookLM
 
@@ -137,7 +129,7 @@ If the user has NotebookLM notebooks relevant to the blog topic, use them for
 source-grounded research context. This is optional and should never block the
 research workflow.
 
-1. Ask the orchestrator to check whether `blog-notebooklm` is configured.
+1. Ask the orchestrator to check whether `capabilities/notebooklm.md` is configured.
 2. If authenticated, ask the orchestrator to search for relevant notebooks.
 3. If a matching notebook exists, ask the orchestrator to query it and return
    the JSON response.
@@ -212,7 +204,7 @@ verified, available or correctly sized; you cannot check.
 ## Visual Quantity
 
 Do not calculate required image counts or densities. The number of images,
-charts and videos follows what the subject needs, which `blog-write` decides; an
+charts and videos follows what the subject needs, which `SKILL.md` decides; an
 article with none is acceptable. Report what the evidence supports, not a target.
 
 ## Competitor Content Gap Analysis
@@ -242,8 +234,8 @@ Verification process:
 
 When a demonstration or expert source would materially help the article, find relevant YouTube videos for embedding (none is acceptable):
 
-1. Ask the orchestrator to use blog-google if available.
-2. If blog-google is unavailable, use web search: `site:youtube.com [topic] [year] -shorts`
+1. Ask the orchestrator to use capabilities/google.md if available.
+2. If capabilities/google.md is unavailable, use web search: `site:youtube.com [topic] [year] -shorts`
 3. Apply quality criteria (from the `video-embeds.md` rules inlined in your task brief):
    - Minimum 1,000 views, published within last 3 years
    - Title or description contains the topic keyword

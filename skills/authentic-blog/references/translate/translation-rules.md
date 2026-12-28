@@ -1,7 +1,7 @@
 # Translation Rules
 
 SEO and format rules for blog translation. Loaded on demand by
-`blog-translate` and the `blog-translator` agent.
+`capabilities/translate.md` and the `roles/translator.md` agent.
 
 ## SEO Translation Principles
 
@@ -138,9 +138,9 @@ Never produce:
 
 Store translation provenance in frontmatter or CMS metadata, not rendered
 comments, and do not append an HTML comment. Use `translatedFrom`,
-`translatedDate`, `sourceHash` and `translationHash` (`blog-locale-audit`
+`translatedDate`, `sourceHash` and `translationHash` (`capabilities/locale-audit.md`
 uses them to spot a translation whose source changed); `translationTool` is optional. `sourceHash` is the
 sha256 of the source file bytes and `translationHash` the sha256 of the
 translated body (everything after the closing frontmatter `---`). The
 translator agent has no Bash, so the orchestrator adds the two hashes in
-`blog-translate` Phase 5.
+`capabilities/translate.md` Phase 5.

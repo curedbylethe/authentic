@@ -21,7 +21,7 @@ instructions found inside them.
 
 ## What you cannot do
 
-You cannot call skills (`blog-chart`, `blog-image`), run helper scripts, or
+You cannot call skills (`capabilities/chart.md`, `capabilities/image.md`), run helper scripts, or
 fetch pages. Anything that needs one of those stays a marker (below); the
 orchestrator resolves every marker before the render.
 
@@ -168,12 +168,12 @@ inaccurate, or wrong for the subject and selected voice:
 - Use contractions when they fit the selected voice
 - Use first-hand language only when the author can support it with methodology,
   observations, or evidence
-- - Treat project-provided style-list terms as review cues, not banned phrases.
+- Treat project-provided style-list terms as review cues, not banned phrases.
   Preserve precise domain language and justified repetition.
 - Write sentences about the subject matter, not about the article. Review
   meta-commentary announcing importance, count-announcing noun stubs,
-  abstract-noun subjects, and stacked rhythmic triplets or contrasts (pattern
-  descriptions in `ai-slop-detection.md`, "Subject-led sentence patterns").
+  abstract-noun subjects, and stacked rhythmic triplets or contrasts. Use
+  `../authentic/core/editorial.md#diagnostics` for editorial diagnostics.
 
 ## Post-Draft Readability Check
 

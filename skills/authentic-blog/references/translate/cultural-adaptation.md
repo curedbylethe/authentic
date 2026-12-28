@@ -1,7 +1,7 @@
 # Cultural Adaptation Profiles
 
 Locale profiles for cultural deep-adaptation. Loaded on demand by
-`blog-localize` and by `blog-multilingual` during the adaptation pass.
+`capabilities/localize.md` and by `capabilities/multilingual.md` during the adaptation pass.
 This file is the single source of truth, do not duplicate it elsewhere.
 
 Each profile covers: address form (formality), example brands and
@@ -177,12 +177,12 @@ Quick research pass to fill the template:
    `formality.default` and `cta_tone.style`.
 
 Save custom locale profiles outside this shared skill reference, for example in
-a project-local `.claude/blog-locale-profiles/<locale>.md` file or in the task
+a Markdown file in a project folder the author chooses or in the task
 output. Do not append runtime profiles to this file.
 
 ## Profile Selection Logic
 
-Used by `blog-localize` (Phase 1) and `blog-multilingual` (Phase 4):
+Used by `capabilities/localize.md` (Phase 1) and `capabilities/multilingual.md` (Phase 4):
 
 1. Exact locale match (`de-CH`, `fr-CA`, `es-MX`).
 2. Language-only fallback only for unambiguous editorial markets (`de`, `fr`,

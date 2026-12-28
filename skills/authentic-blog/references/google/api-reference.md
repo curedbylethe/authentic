@@ -1,6 +1,6 @@
 # Blog Google - API Reference
 
-Consolidated reference for all Google APIs used by the blog-google skill.
+Consolidated reference for all Google APIs used by `capabilities/google.md`.
 
 ---
 

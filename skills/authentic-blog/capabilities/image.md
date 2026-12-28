@@ -78,7 +78,7 @@ Before using the MCP route, check availability: call `get_image_history` with
 `conversation_id: "default"` (no side effects). If it fails, use the direct
 API route instead of asking the user to install the MCP.
 
-When called internally (from blog-write/blog-rewrite) and no route works:
+When called internally (from SKILL.md/capabilities/rewrite.md) and no route works:
 no error, but return a one-line fallback note (what was skipped, why) for the
 caller's final summary. The calling workflow continues with stock photos.
 
@@ -190,9 +190,9 @@ ogImage: "/path/to/generated-image.png"
 in `references/image/mcp-route.md`. Without a working MCP, say so
 and offer to regenerate through the direct API instead.
 
-## Internal API (for blog-write / blog-rewrite)
+## Internal API (for SKILL.md / capabilities/rewrite.md)
 
-When the orchestrator invokes this skill for blog-write or blog-rewrite (the orchestrator runs this skill itself; the suite's agents have no Skill or Bash tool):
+When the main workflow follows this capability during explicit publish packaging:
 
 **Input** (provided by calling skill):
 - `image_type`: hero, inline, og, divider
@@ -219,7 +219,7 @@ cost gate, return immediately with no error and a one-line fallback note
 (what, why) for the caller's final summary. The calling workflow continues
 with stock photos. The delivery contract still requires a hero file, so the
 orchestrator must supply one (stock or manual) before rendering. Do not call
-this skill a second time for the same post's hero: blog-write already
+this skill a second time for the same post's hero: SKILL.md already
 requests it once.
 
 ## Alt Text Generation

@@ -1,6 +1,6 @@
 # Semantic Clustering: Keyword Grouping & Intent Classification
 
-> Reference document for `blog-cluster`. Loaded on demand during Plan Phase.
+> Reference document for `capabilities/cluster.md`. Loaded on demand during Plan Phase.
 
 ## What is semantic clustering?
 

@@ -67,7 +67,7 @@ itself. Reference: `flow-alignment.md`.
 
 Every other file in this package refers to this table instead of restating a
 number. Two different scorers exist and they are not interchangeable: the
-**reviewer** (`blog-reviewer` agent, judgment-based, drives delivery) and the
+**reviewer** (`roles/reviewer.md` agent, judgment-based, drives delivery) and the
 **analyzer** (`scripts/analyze_blog.py`, mechanical heuristic, drives audits and
 the pre-commit hook). Both use the same 30/25/15/15/15 category maxima.
 
@@ -75,10 +75,10 @@ the pre-commit hook). Both use the same 30/25/15/15/15 category maxima.
 |---|---|---|---|
 | Delivery gate | Overall 90 or higher AND zero P0 issues | Reviewer | Gate 4 in `scripts/blog_preflight.py`; packaging is blocked below it |
 | Rating bands | 90-100 Exceptional, 80-89 Strong, 70-79 Acceptable, 60-69 Below Standard, under 60 Rewrite | Either | Labels only. 80-89 means "minor polish still needed"; it does not clear the delivery gate |
-| Strategy target | 80 or higher on existing posts | Analyzer | `blog-strategy` planning goal for a back catalog, not a delivery rule |
+| Strategy target | 80 or higher on existing posts | Analyzer | `capabilities/strategy.md` planning goal for a back catalog, not a delivery rule |
 | Pre-commit gate | 70 | Analyzer | `scripts/quality_gate.py` (`DEFAULT_THRESHOLD`); a hook floor, not a delivery gate |
-| Audit buckets | 90+ Excellent, 70-89 Good, 50-69 Needs Work, under 50 Poor | Analyzer | `blog-audit` summary dashboard |
-| Rewrite regression | New score no lower than the original | Reviewer | `blog-rewrite`; a drop sets `BLOCKING: true` |
+| Audit buckets | 90+ Excellent, 70-89 Good, 50-69 Needs Work, under 50 Poor | Analyzer | `capabilities/audit.md` summary dashboard |
+| Rewrite regression | New score no lower than the original | Reviewer | `capabilities/rewrite.md`; a drop sets `BLOCKING: true` |
 
 ### Draft-stage scoring (how the 90 applies to an unpublished draft)
 

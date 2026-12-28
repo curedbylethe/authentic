@@ -68,7 +68,7 @@ The CrUX API and CrUX History API share the same 150 QPM quota per project. Plan
 
 ## Cost Summary
 
-**Most APIs used by blog-google are free** at normal usage levels. No billing is required for:
+**Most APIs used by capabilities/google.md are free** at normal usage levels. No billing is required for:
 - PSI, CrUX, CrUX History (API key, unlimited free)
 - GSC (service account, 30M QPD per project)
 - Indexing API (service account, 200 publish/day)
@@ -79,4 +79,4 @@ Cloud Natural Language requires billing enabled, with a free monthly tier. Googl
 
 ## Planned or Out-of-Scope APIs
 
-Knowledge Graph, Custom Search, and Web Risk are not implemented by scoped blog-google scripts. Do not count their quotas as available capabilities until a script and command surface exist.
+Knowledge Graph, Custom Search, and Web Risk are not implemented by scoped capabilities/google.md scripts. Do not count their quotas as available capabilities until a script and command surface exist.
