@@ -110,3 +110,12 @@ def test_conflict_in_second_destination_stops_before_writing(home, kind):
         assert conflict.read_text() == "foreign"
     else:
         assert list(conflict.parent.iterdir()) == [conflict]
+
+
+def test_linked_skill_access_hint(home):
+    result = run_install(home)
+    assert result.returncode == 0
+    assert str(ROOT / "skills") in result.stderr
+    assert 'claude --add-dir "$guides"' in result.stderr
+    for args in [("--dry-run",), ("--uninstall",)]:
+        assert "--add-dir" not in run_install(home, *args).stderr
