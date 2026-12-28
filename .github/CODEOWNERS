@@ -3,9 +3,7 @@
 
 # Security-critical paths require explicit review
 skills/ @curedbylethe
-agents/ @curedbylethe
 scripts/ @curedbylethe
-data/ @curedbylethe
 pyproject.toml @curedbylethe
 *.lock @curedbylethe
 .mcp.json @curedbylethe

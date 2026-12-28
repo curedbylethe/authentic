@@ -20,7 +20,7 @@ from types import SimpleNamespace
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
-SCRIPTS = ROOT / "skills" / "blog-notebooklm" / "scripts"
+SCRIPTS = ROOT / "skills/authentic-blog/scripts/notebooklm"
 NEW = "https://notebook.google.com"
 OLD = "https://notebooklm.google.com"
 

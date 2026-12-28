@@ -8,7 +8,7 @@ import pytest
 
 
 ROOT = Path(__file__).resolve().parent.parent
-SPEC = importlib.util.spec_from_file_location("render_contrast", ROOT / "scripts/blog_render.py")
+SPEC = importlib.util.spec_from_file_location("render_contrast", ROOT / "skills/authentic-blog/scripts/blog_render.py")
 RENDER = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(RENDER)
 THEMES = [dict(re.findall(r"(--[\w-]+):(#[a-f0-9]{6})", block)) for block in re.findall(r":root\{([^}]+)", RENDER.CSS)[:2]]

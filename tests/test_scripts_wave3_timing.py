@@ -10,7 +10,7 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
-SCRIPTS = ROOT / "scripts"
+SCRIPTS = ROOT / "skills/authentic-blog/scripts"
 FRONT = "---\ntitle: Timing\ndescription: Pathological input.\ndate: 2026-01-01\n---\n\n# Timing\n\n"
 # Measured after the fix: about 1 s for 20,000 repeats. Before it, the first two
 # payloads took over 15 s and style_learn did not finish in minutes.

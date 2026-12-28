@@ -82,7 +82,7 @@ def test_every_hash_lock_is_installed_with_hash_checking_on_three_oses():
     assert {"ubuntu-latest", "windows-latest", "macos-latest"} <= set(matrix["os"])
     on_disk = {
         path.relative_to(ROOT).as_posix()
-        for path in [ROOT / "requirements.lock", *(ROOT / "skills").glob("*/scripts/requirements.lock")]
+        for path in [ROOT / "requirements.lock", *(ROOT / "skills/authentic-blog/scripts").glob("*/requirements.lock")]
     }
     assert on_disk == set(matrix["lock"])
     install = "\n".join(step.get("run", "") for step in job["steps"])

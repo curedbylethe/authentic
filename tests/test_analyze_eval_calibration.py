@@ -11,7 +11,7 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "scripts"))
+sys.path.insert(0, str(ROOT / "skills/authentic-blog/scripts"))
 
 import analyze_blog
 
@@ -271,7 +271,7 @@ The cohort achieved 91% accuracy ([Example Lab](https://data.clinical-benchmark.
     import subprocess
     for extra_args in (["--lang", "zz"], ["--primary-source-domain", "com"], ["--primary-source-domain", "127.0.0.1"]):
         proc = subprocess.run(
-            [sys.executable, str(ROOT / "scripts" / "analyze_blog.py"), str(path), *extra_args],
+            [sys.executable, str(ROOT / "skills/authentic-blog/scripts" / "analyze_blog.py"), str(path), *extra_args],
             capture_output=True,
             text=True,
             check=False,
@@ -282,7 +282,7 @@ The cohort achieved 91% accuracy ([Example Lab](https://data.clinical-benchmark.
 
 def test_language_profiles_json_schema_redos_safety_and_installer_parity() -> None:
     """Validate data/language-profiles.json schema, bounded regexes, and installer inventory parity."""
-    profiles_path = ROOT / "data" / "language-profiles.json"
+    profiles_path = ROOT / "skills/authentic-blog/data" / "language-profiles.json"
     data = json.loads(profiles_path.read_text(encoding="utf-8"))
     assert data["schema_version"] == 1
     profiles = data["profiles"]

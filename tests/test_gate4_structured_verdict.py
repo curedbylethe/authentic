@@ -13,7 +13,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 def _load_preflight():
     spec = importlib.util.spec_from_file_location(
-        "blog_preflight_verdict_test", ROOT / "scripts" / "blog_preflight.py"
+        "blog_preflight_verdict_test", ROOT / "skills/authentic-blog/scripts" / "blog_preflight.py"
     )
     assert spec and spec.loader
     mod = importlib.util.module_from_spec(spec)

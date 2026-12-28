@@ -13,7 +13,7 @@ from types import SimpleNamespace
 
 import pytest
 
-SCRIPTS = Path(__file__).resolve().parents[1] / "skills/blog-google/scripts"
+SCRIPTS = Path(__file__).resolve().parents[1] / "skills/authentic-blog/scripts/google"
 
 
 def load_script(name, monkeypatch):

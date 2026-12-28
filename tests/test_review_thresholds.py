@@ -16,7 +16,7 @@ def load(name, path):
 
 @pytest.mark.parametrize("score,threshold,passed", [(69,70,False),(70,70,True),(70,71,False),(90,90,True)])
 def test_configurable_quality_gate_boundaries(monkeypatch, score, threshold, passed):
-    gate = load("boundary_quality", "scripts/quality_gate.py")
+    gate = load("boundary_quality", "skills/authentic-blog/scripts/quality_gate.py")
     monkeypatch.setattr(gate, "_safe_analyze_file", lambda path: {"score":{"total":score,"issues":[]}})
     assert gate.DEFAULT_THRESHOLD == 70
     assert gate.analyze_post("post.md", threshold)["passed"] is passed
@@ -46,7 +46,7 @@ def _verdict(nonce: str, score: int, *, p0_open=None, reason: str = "review deci
     (90, [], "P0: unresolved fabricated statistic", False),
 ])
 def test_delivery_score_and_explicit_p0_clearance(monkeypatch, tmp_path, score, p0_open, outer, passed):
-    gate = load("boundary_preflight", "scripts/blog_preflight.py")
+    gate = load("boundary_preflight", "skills/authentic-blog/scripts/blog_preflight.py")
     monkeypatch.setenv("CLAUDE_BLOG_REVIEW_STATE_DIR", str(tmp_path / "state"))
     draft = tmp_path / "draft"; draft.mkdir()
     nonce = gate._init_review_nonce(draft)
@@ -60,7 +60,7 @@ def test_delivery_score_and_explicit_p0_clearance(monkeypatch, tmp_path, score, 
     "legacy-prose-without-verdict",
 ])
 def test_delivery_rejects_ambiguous_review_fields(monkeypatch, tmp_path, mutation):
-    gate = load("ambiguous_preflight", "scripts/blog_preflight.py")
+    gate = load("ambiguous_preflight", "skills/authentic-blog/scripts/blog_preflight.py")
     monkeypatch.setenv("CLAUDE_BLOG_REVIEW_STATE_DIR", str(tmp_path / "state"))
     draft = tmp_path / "draft"; draft.mkdir()
     nonce = gate._init_review_nonce(draft)
@@ -82,7 +82,7 @@ def test_delivery_rejects_ambiguous_review_fields(monkeypatch, tmp_path, mutatio
 
 
 def test_delivery_accepts_structured_verdict_with_resolved_p0(monkeypatch, tmp_path):
-    gate = load("affirmative_preflight", "scripts/blog_preflight.py")
+    gate = load("affirmative_preflight", "skills/authentic-blog/scripts/blog_preflight.py")
     monkeypatch.setenv("CLAUDE_BLOG_REVIEW_STATE_DIR", str(tmp_path / "state"))
     draft = tmp_path / "draft"; draft.mkdir()
     nonce = gate._init_review_nonce(draft)

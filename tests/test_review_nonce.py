@@ -25,7 +25,7 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parent.parent
-PREFLIGHT = ROOT / "scripts" / "blog_preflight.py"
+PREFLIGHT = ROOT / "skills/authentic-blog/scripts" / "blog_preflight.py"
 
 
 @pytest.fixture

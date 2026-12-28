@@ -28,7 +28,7 @@ from pathlib import Path
 
 import pytest
 
-SCRIPTS = Path(__file__).resolve().parent.parent / "scripts"
+SCRIPTS = Path(__file__).resolve().parent.parent / "skills/authentic-blog/scripts"
 HEX32 = re.compile(r"^[0-9a-f]{32}$")
 LABELS = {"passed", "blocked", "partial", "stale", "unverified", "error"}
 

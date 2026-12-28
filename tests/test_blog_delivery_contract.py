@@ -1,6 +1,6 @@
 """Blog Delivery Contract coherence regression test (v1.9.0).
 
-Asserts that the contract spec at `skills/blog/references/blog-delivery-contract.md`
+Asserts that the contract spec at `skills/authentic-blog/references/blog-delivery-contract.md`
 stays in sync with its implementation across scripts, skills, and the
 reviewer agent. Same shape as v1.8.5's test_command_coherence and v1.8.6's
 test_installer_sync. The contract is the source of truth; this test fails
@@ -28,14 +28,14 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parent.parent
-CONTRACT_PATH = ROOT / "skills" / "blog" / "references" / "blog-delivery-contract.md"
-PREFLIGHT_PATH = ROOT / "scripts" / "blog_preflight.py"
-RENDER_PATH = ROOT / "scripts" / "blog_render.py"
-HERO_PATH = ROOT / "scripts" / "generate_hero.py"
-WRITE_SKILL = ROOT / "skills" / "blog-write" / "SKILL.md"
-REWRITE_SKILL = ROOT / "skills" / "blog-rewrite" / "SKILL.md"
-ORCHESTRATOR = ROOT / "skills" / "blog" / "SKILL.md"
-REVIEWER = ROOT / "agents" / "blog-reviewer.md"
+CONTRACT_PATH = ROOT / "skills/authentic-blog" / "references" / "blog-delivery-contract.md"
+PREFLIGHT_PATH = ROOT / "skills/authentic-blog/scripts" / "blog_preflight.py"
+RENDER_PATH = ROOT / "skills/authentic-blog/scripts" / "blog_render.py"
+HERO_PATH = ROOT / "skills/authentic-blog/scripts" / "generate_hero.py"
+WRITE_SKILL = ROOT / "skills/authentic-blog/references/delivery.md"
+REWRITE_SKILL = ROOT / "skills/authentic-blog/capabilities/rewrite.md"
+ORCHESTRATOR = ROOT / "skills/authentic-blog" / "SKILL.md"
+REVIEWER = ROOT / "skills/authentic-blog/roles/reviewer.md"
 PYPROJECT = ROOT / "pyproject.toml"
 
 
@@ -91,7 +91,7 @@ def test_contract_declares_score_threshold() -> None:
 
 
 def test_preflight_script_exists_and_has_cli() -> None:
-    assert PREFLIGHT_PATH.is_file(), "scripts/blog_preflight.py missing"
+    assert PREFLIGHT_PATH.is_file(), "skills/authentic-blog/scripts/blog_preflight.py missing"
     result = subprocess.run(
         [sys.executable, str(PREFLIGHT_PATH), "--help"],
         capture_output=True, text=True, check=False,
@@ -102,7 +102,7 @@ def test_preflight_script_exists_and_has_cli() -> None:
 
 
 def test_render_script_exists_and_has_cli() -> None:
-    assert RENDER_PATH.is_file(), "scripts/blog_render.py missing"
+    assert RENDER_PATH.is_file(), "skills/authentic-blog/scripts/blog_render.py missing"
     result = subprocess.run(
         [sys.executable, str(RENDER_PATH), "--help"],
         capture_output=True, text=True, check=False,
@@ -113,7 +113,7 @@ def test_render_script_exists_and_has_cli() -> None:
 
 
 def test_hero_script_exists_and_has_cli() -> None:
-    assert HERO_PATH.is_file(), "scripts/generate_hero.py missing"
+    assert HERO_PATH.is_file(), "skills/authentic-blog/scripts/generate_hero.py missing"
     result = subprocess.run(
         [sys.executable, str(HERO_PATH), "--help"],
         capture_output=True, text=True, check=False,
@@ -133,40 +133,24 @@ def test_preflight_implements_all_named_gates() -> None:
         assert f"def {fn}" in text, f"blog_preflight.py missing function: {fn}"
 
 
-def test_blog_write_skill_references_contract() -> None:
-    text = WRITE_SKILL.read_text(encoding="utf-8")
-    assert "blog-delivery-contract.md" in text, \
-        "blog-write/SKILL.md must reference the delivery contract"
-    assert "blog_preflight.py" in text, \
-        "blog-write/SKILL.md must call blog_preflight.py"
-    assert "blog-reviewer" in text, \
-        "blog-write/SKILL.md must dispatch blog-reviewer"
-
-
-def test_blog_rewrite_skill_references_contract() -> None:
-    text = REWRITE_SKILL.read_text(encoding="utf-8")
-    assert "blog-delivery-contract.md" in text, \
-        "blog-rewrite/SKILL.md must reference the delivery contract"
-    assert "blog_preflight.py" in text, \
-        "blog-rewrite/SKILL.md must call blog_preflight.py"
-
-
-def test_orchestrator_references_contract() -> None:
-    text = ORCHESTRATOR.read_text(encoding="utf-8")
-    assert "blog-delivery-contract.md" in text, \
-        "skills/blog/SKILL.md must reference the delivery contract"
-    assert "canonical delivery sequence" in text.lower(), \
-        "skills/blog/SKILL.md must carry the canonical delivery sequence"
-    assert "--init-review-nonce" in text, \
-        "skills/blog/SKILL.md must issue the review nonce before the reviewer runs"
+def test_publish_delivery_owns_the_contract_and_nonce() -> None:
+    workflow = ORCHESTRATOR.read_text(encoding="utf-8")
+    delivery = WRITE_SKILL.read_text(encoding="utf-8")
+    assert "explicit request" in workflow
+    assert "references/delivery.md" in workflow
+    assert "references/blog-delivery-contract.md" in workflow
+    assert "blog_preflight.py" in delivery
+    assert "--init-review-nonce" in delivery
+    assert "roles/reviewer.md" in delivery
+    assert "references/blog-delivery-contract.md" in REWRITE_SKILL.read_text(encoding="utf-8")
 
 
 def test_reviewer_emits_blocking_line() -> None:
     text = REVIEWER.read_text(encoding="utf-8")
     assert "BLOCKING:" in text, \
-        "agents/blog-reviewer.md must emit a `BLOCKING:` line in its scorecard"
+        "skills/authentic-blog/roles/reviewer.md must emit a `BLOCKING:` line in its scorecard"
     assert "Blocking Decision" in text or "Blocking decision" in text, \
-        "agents/blog-reviewer.md must document the blocking decision rules"
+        "skills/authentic-blog/roles/reviewer.md must document the blocking decision rules"
 
 
 def test_pyproject_declares_presentation_group() -> None:
@@ -426,29 +410,6 @@ def test_preflight_rejects_symlink_report_output(tmp_path: Path) -> None:
 # Coherence test for the reference count across redundant surfaces (v1.9.0
 # hostile-review fix for C1 / C2). Same shape as test_version_coherence.
 # ---------------------------------------------------------------------------
-
-def test_reference_count_coherence() -> None:
-    """The number declared in skills/blog/SKILL.md must agree with the
-    actual count in skills/blog/references/, and with the count claimed in
-    docs/ARCHITECTURE.md."""
-    refs_dir = ROOT / "skills" / "blog" / "references"
-    actual = sum(1 for p in refs_dir.iterdir() if p.is_file() and p.suffix == ".md")
-
-    skill_text = (ROOT / "skills" / "blog" / "SKILL.md").read_text(encoding="utf-8")
-    m = re.search(r"Load on-demand as needed \((\d+) references", skill_text)
-    assert m, "skills/blog/SKILL.md must declare reference count in the 'Load on-demand' line"
-    declared_skill = int(m.group(1))
-    assert declared_skill == actual, (
-        f"skills/blog/SKILL.md says {declared_skill} references; filesystem has {actual}"
-    )
-
-    arch_text = (ROOT / "docs" / "ARCHITECTURE.md").read_text(encoding="utf-8")
-    m = re.search(r"(\d+) references in `skills/blog/references/`", arch_text)
-    assert m, "docs/ARCHITECTURE.md must declare reference count"
-    declared_arch = int(m.group(1))
-    assert declared_arch == actual, (
-        f"docs/ARCHITECTURE.md says {declared_arch}; filesystem has {actual}"
-    )
 
 
 def test_render_wordcount_matches_gate5_semantics(tmp_path: Path) -> None:

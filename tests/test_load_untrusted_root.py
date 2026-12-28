@@ -1,13 +1,4 @@
-"""Behavioral tests for scripts/load_untrusted_root.py.
-
-Unlike `test_orchestrator_contract_resists_neutering` (which checks SKILL.md
-contains the words "nonce" and "secrets.token_hex"), these tests EXERCISE
-the helper directly and assert behavior. They prove the v1.8.3 nonce
-defense is code-enforced for the helper-invocation path, not
-documentation-only.
-
-Stdlib + pytest only. No network. All file ops use tmp_path.
-"""
+"""Behavioral coverage for the shared context loader used by the blog skill."""
 
 from __future__ import annotations
 
@@ -21,7 +12,7 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parent.parent
-HELPER = ROOT / "scripts" / "load_untrusted_root.py"
+HELPER = ROOT / "skills/authentic/scripts/load_context.py"
 
 
 def _run(args: list[str]) -> subprocess.CompletedProcess[str]:
@@ -37,7 +28,7 @@ def _import_helper():
     """Import the helper module by path (avoids sys.path mutation)."""
     import importlib.util
     spec = importlib.util.spec_from_file_location(
-        "load_untrusted_root", HELPER
+        "load_context_for_blog", HELPER
     )
     mod = importlib.util.module_from_spec(spec)
     assert spec.loader is not None

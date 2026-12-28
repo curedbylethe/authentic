@@ -216,7 +216,7 @@ def test_changed_engine_is_stale(draft, monkeypatch):
     assert studio.inspect_status(draft)['status'] == 'stale'
 
 
-@pytest.mark.parametrize('missing', ['blog_preflight.py', 'blog_studio_status.py', 'blog-delivery-contract.md', 'blog-reviewer.md'])
+@pytest.mark.parametrize('missing', ['blog_preflight.py', 'blog_studio_status.py', 'blog-delivery-contract.md', 'reviewer.md'])
 def test_missing_identity_file_cannot_establish_freshness(draft, monkeypatch, missing):
     original = studio._file_hash
     def missing_hash(path, *args):

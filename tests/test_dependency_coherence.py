@@ -20,7 +20,7 @@ from packaging.version import Version
 ROOT = Path(__file__).resolve().parents[1]
 SKILLS = ("blog-audio", "blog-google", "blog-notebooklm")
 REQUIREMENT_FILES = [ROOT / "requirements.txt"] + [
-    ROOT / "skills" / skill / "scripts" / "requirements.txt" for skill in SKILLS
+    ROOT / "skills/authentic-blog/scripts" / skill.removeprefix("blog-") / "requirements.txt" for skill in SKILLS
 ]
 LOCK_FILES = [path.with_suffix(".lock") for path in REQUIREMENT_FILES]
 

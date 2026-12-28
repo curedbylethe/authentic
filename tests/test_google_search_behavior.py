@@ -11,8 +11,8 @@ import pytest
 
 
 ROOT = Path(__file__).resolve().parents[1]
-PREFLIGHT_PATH = ROOT / "scripts" / "blog_preflight.py"
-GSC_SCRIPT_DIR = ROOT / "skills" / "blog-google" / "scripts"
+PREFLIGHT_PATH = ROOT / "skills/authentic-blog/scripts" / "blog_preflight.py"
+GSC_SCRIPT_DIR = ROOT / "skills/authentic-blog/scripts/google"
 GSC_INSPECT_PATH = GSC_SCRIPT_DIR / "gsc_inspect.py"
 GSC_RUNNER_PATH = GSC_SCRIPT_DIR / "run.py"
 

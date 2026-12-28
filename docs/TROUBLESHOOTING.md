@@ -1,28 +1,21 @@
 # Troubleshooting
 
-Common issues, their causes, and fixes for `claude-blog`. Issues are grouped
+Common issues, their causes, and fixes for Authentic Blog. Issues are grouped
 by category and ordered from most to least common.
 
 ---
 
 ## Installation Issues
 
-### "Command not found" after installation
+### Skill missing after installation
 
-**Symptom**: Running `/blog write` produces no response or a "skill not found"
-error.
-
-**Cause**: Claude Code caches skill definitions at startup. New skills are not
-detected until the CLI is restarted.
-
-**Fix**:
-1. Close Claude Code completely (exit the CLI or close the terminal)
-2. Reopen Claude Code
-3. Try `/blog write <topic>` again
+From the checkout, run `./install.sh --dry-run` to check the discovery paths.
+Restart the host after installing, then open its skill picker and look for
+`authentic-blog`. Keep the source checkout at the path used when installing.
 
 ### Python script errors
 
-**Symptom**: `/blog analyze` fails when running `analyze_blog.py`, or the
+**Symptom**: `authentic-blog analyze` fails when running `analyze_blog.py`, or the
 script exits with an import error.
 
 **Cause**: Python dependencies are not installed.
@@ -93,7 +86,7 @@ pip install spacy sentence-transformers scikit-learn language-tool-python
 
 ### Low quality scores (below 60)
 
-**Symptom**: `/blog analyze` returns a score below 60 ("Poor" rating).
+**Symptom**: `authentic-blog analyze` returns a score below 60 ("Poor" rating).
 
 **Common Causes and Fixes**:
 
@@ -110,9 +103,9 @@ pip install spacy sentence-transformers scikit-learn language-tool-python
 
 **Quick fix workflow**:
 ```
-1. /blog analyze <file>           # Get the score and issues
-2. /blog rewrite <file>           # Auto-fix most issues
-3. /blog analyze <file>           # Verify improvement
+1. authentic-blog analyze <file>           # Get the score and issues
+2. authentic-blog rewrite <file>           # Auto-fix most issues
+3. authentic-blog analyze <file>           # Verify improvement
 ```
 
 ### Important section point not detected
@@ -173,96 +166,56 @@ CTR declined 61%. Source: Seer Interactive [1]       # Footnote style
 
 ### Template not loading
 
-**Symptom**: `/blog write` does not follow the expected template structure
+**Symptom**: `authentic-blog write` does not follow the expected template structure
 for the content type.
 
 **Causes and fixes**:
 
 1. **Templates not installed**: Verify the templates directory exists:
    ```bash
-   ls ~/.claude/skills/blog/templates/
+   ls ~/.claude/skills/authentic-blog/templates/
    ```
    If empty or missing, check that the skill folder is linked properly.
 
 2. **Wrong install path**: Templates must be in
-   `~/.claude/skills/blog/templates/`, not in the repository's
-   `skills/blog/templates/` directory.
+   `~/.claude/skills/authentic-blog/templates/`, not in the repository's
+   `skills/authentic-blog/templates/` directory.
 
 3. **Template file corrupted**: Re-copy from the repository:
    ```bash
-   cp skills/blog/templates/*.md ~/.claude/skills/blog/templates/
+   cp skills/authentic-blog/templates/*.md ~/.claude/skills/authentic-blog/templates/
    ```
 
 ### Wrong template selected
 
-**Symptom**: `/blog write` picks a how-to template when you wanted a listicle.
+**Symptom**: `authentic-blog write` picks a how-to template when you wanted a listicle.
 
 **Fix**: Specify the content type explicitly:
 ```
-/blog write listicle: "10 Best Monitoring Tools for 2026"
-/blog write --type comparison "Datadog vs Grafana"
+authentic-blog write listicle: "10 Best Monitoring Tools for 2026"
+authentic-blog write --type comparison "Datadog vs Grafana"
 ```
 
 Or state the type in natural language:
 ```
-/blog write a comparison post about Datadog vs Grafana
+authentic-blog write a comparison post about Datadog vs Grafana
 ```
 
 ---
 
-## Agent Issues
+## Editorial review
 
-### Agent not spawning
-
-**Symptom**: The sub-skill does not delegate to a subagent (blog-researcher,
-blog-writer, etc.), and instead tries to do everything inline.
-
-**Causes**:
-
-1. **Agent file not installed**: Check that agent files exist:
-   ```bash
-   ls ~/.claude/agents/blog-*.md
-   ```
-   Expected: `blog-researcher.md`, `blog-writer.md`, `blog-seo.md`,
-   `blog-reviewer.md`, `blog-translator.md`
-
-2. **Skill metadata or tool restrictions**: validate frontmatter with
-   `python3 scripts/validate_skills.py --root .` in the source checkout.
-   The correct visibility field is `user-invocable`; `allowed-tools` is
-   supported by Claude Code and grants permission preapprovals. It does not
-   spawn agents or restrict the available tool pool. This project keeps skill
-   preapprovals empty by policy. Agent `tools` fields define their tool
-   allowlists; ensure the orchestrator can delegate and passes resolved
-   reference paths to the child.
-
-3. **Claude Code version**: Agent spawning via `Task` requires a recent
-   version of Claude Code. Update to the latest version.
-
-### Agent produces low-quality output
-
-**Symptom**: The blog-writer agent produces content that does not follow
-answer-first formatting or other rules.
-
-**Fix**: This typically means the agent did not load the relevant reference
-files. Run the command again: the orchestrator should load references
-before spawning the agent. If the issue persists:
-
-1. Verify reference files exist:
-   ```bash
-   ls ~/.claude/skills/blog/references/
-   ```
-2. Re-install references:
-   ```bash
-   cp skills/blog/references/*.md ~/.claude/skills/blog/references/
-   ```
-
----
+For researched work, the host needs fresh-context delegation to complete an
+independent review. If unavailable, the workflow reports that review as
+pending. The role instructions are bundled under
+[roles](../skills/authentic-blog/roles), alongside the skill rather than in a
+host-specific agent directory.
 
 ## Schema and SEO Issues
 
 ### Schema detection failing
 
-**Symptom**: `/blog seo-check` or `/blog analyze` reports "No schema detected"
+**Symptom**: `authentic-blog seo-check` or `authentic-blog analyze` reports "No schema detected"
 even though the post has JSON-LD markup.
 
 **Causes**:
@@ -291,7 +244,7 @@ even though the post has JSON-LD markup.
 
 ### JSON-LD validation errors
 
-**Symptom**: `/blog schema` generates markup that fails validation.
+**Symptom**: `authentic-blog schema` generates markup that fails validation.
 
 **Fix**: Test the generated JSON-LD at:
 - https://validator.schema.org/
@@ -307,8 +260,10 @@ Common issues:
 
 ## Delivery Gate Issues
 
+Delivery gates run only for explicit publish packaging.
+
 The gates are specified once, in
-[`skills/blog/references/blog-delivery-contract.md`](../skills/blog/references/blog-delivery-contract.md).
+[`skills/authentic-blog/references/blog-delivery-contract.md`](../skills/authentic-blog/references/blog-delivery-contract.md).
 These are the messages people hit most.
 
 ### Gate 4: "review verifier state missing"
@@ -368,7 +323,7 @@ automatically use JSX-compatible syntax. If errors persist, specify the
 platform explicitly:
 
 ```
-/blog write "topic" --format mdx
+authentic-blog write "topic" --format mdx
 ```
 
 ### Hugo front matter format mismatch
@@ -389,7 +344,7 @@ Hugo site uses YAML (`---` delimiters), add to `hugo.toml`:
 
 ### Commands running slowly
 
-**Symptom**: `/blog write` or `/blog brief` takes a long time to complete.
+**Symptom**: `authentic-blog write` or `authentic-blog brief` takes a long time to complete.
 
 **Causes**:
 - **Research phase**: WebSearch calls for statistics and images can take
@@ -398,8 +353,8 @@ Hugo site uses YAML (`---` delimiters), add to `hugo.toml`:
 - **Large context**: Loading many reference files increases processing time
 
 **Mitigation**:
-- Provide a brief first (`/blog brief`) to pre-do research, then use
-  `/blog write` with the brief (skips research phase)
+- Provide a brief first (`authentic-blog brief`) to pre-do research, then use
+  `authentic-blog write` with the brief (skips research phase)
 - For analysis, use `analyze_blog.py` directly for faster automated metrics
 
 ### Delivery gate document audit hangs on a large draft
@@ -466,6 +421,6 @@ If your issue is not listed here:
 1. **Check the version**: Ensure you are on a reviewed commit (per [SECURITY.md](../SECURITY.md)).
 2. **Verify file integrity**: Compare installed files with the repository:
    ```bash
-   diff ~/.claude/skills/blog/SKILL.md skills/blog/SKILL.md
+   diff ~/.claude/skills/authentic-blog/SKILL.md skills/authentic-blog/SKILL.md
    ```
 3. **Open an issue**: https://github.com/curedbylethe/authentic/issues

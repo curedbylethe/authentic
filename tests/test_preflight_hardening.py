@@ -23,7 +23,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def _load(name, filename):
-    spec = importlib.util.spec_from_file_location(name, ROOT / "scripts" / filename)
+    spec = importlib.util.spec_from_file_location(name, ROOT / "skills/authentic-blog/scripts" / filename)
     module = importlib.util.module_from_spec(spec)
     sys.modules[name] = module
     spec.loader.exec_module(module)
@@ -236,7 +236,7 @@ def test_gate_3_never_opens_a_websocket_to_loopback(preflight, renderer, tmp_pat
 
 
 def test_every_gate_3_context_blocks_service_workers():
-    source = (ROOT / "scripts" / "blog_preflight.py").read_text()
+    source = (ROOT / "skills/authentic-blog/scripts" / "blog_preflight.py").read_text()
     gate = source[source.index("def gate_3_visual_verification"):source.index("def _rendered_jsonld_handoff")]
     assert gate.count("new_context(") == 2
     assert gate.count('service_workers="block"') == 2
@@ -564,7 +564,7 @@ def test_rendered_gate_accepts_a_second_json_ld_block(preflight, renderer, tmp_p
 def test_reset_iterations_help_matches_the_behaviour(preflight, tmp_path, monkeypatch):
     import subprocess
     help_text = subprocess.run(
-        [sys.executable, str(ROOT / "scripts" / "blog_preflight.py"), "--help"],
+        [sys.executable, str(ROOT / "skills/authentic-blog/scripts" / "blog_preflight.py"), "--help"],
         capture_output=True, text=True, check=True,
     ).stdout
     flat = " ".join(help_text.split())

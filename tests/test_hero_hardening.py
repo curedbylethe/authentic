@@ -13,7 +13,7 @@ PIL = pytest.importorskip("PIL")
 from PIL import Image  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
-HERO = ROOT / "scripts" / "generate_hero.py"
+HERO = ROOT / "skills/authentic-blog/scripts" / "generate_hero.py"
 PNG_MAGIC = b"\x89PNG\r\n\x1a\n"
 
 

@@ -1,4 +1,4 @@
-"""Tests for scripts/blog_hygiene.py (optional deterministic hygiene helper)."""
+"""Tests for skills/authentic-blog/scripts/blog_hygiene.py (optional deterministic hygiene helper)."""
 import json
 import subprocess
 import sys
@@ -7,7 +7,7 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT / "scripts"))
+sys.path.insert(0, str(ROOT / "skills/authentic-blog/scripts"))
 import blog_hygiene as bh  # noqa: E402
 
 
@@ -66,7 +66,7 @@ def test_cli_dry_run_does_not_write(tmp_path: Path) -> None:
     p = tmp_path / "post.html"
     p.write_text('<img src="hero.png"><img src="a.png">', encoding="utf-8")
     r = subprocess.run(
-        [sys.executable, str(ROOT / "scripts" / "blog_hygiene.py"), "--html", str(p)],
+        [sys.executable, str(ROOT / "skills/authentic-blog/scripts" / "blog_hygiene.py"), "--html", str(p)],
         capture_output=True, text=True,
     )
     assert r.returncode == 0
@@ -79,7 +79,7 @@ def test_cli_apply_writes(tmp_path: Path) -> None:
     p = tmp_path / "post.html"
     p.write_text('<img src="hero.png"><img src="a.png">', encoding="utf-8")
     r = subprocess.run(
-        [sys.executable, str(ROOT / "scripts" / "blog_hygiene.py"), "--html", str(p), "--apply"],
+        [sys.executable, str(ROOT / "skills/authentic-blog/scripts" / "blog_hygiene.py"), "--html", str(p), "--apply"],
         capture_output=True, text=True,
     )
     assert r.returncode == 0
@@ -95,7 +95,7 @@ def test_cli_refuses_symlink(tmp_path: Path) -> None:
     except (OSError, NotImplementedError):
         pytest.skip("symlinks unsupported on this platform")
     r = subprocess.run(
-        [sys.executable, str(ROOT / "scripts" / "blog_hygiene.py"), "--html", str(link), "--apply"],
+        [sys.executable, str(ROOT / "skills/authentic-blog/scripts" / "blog_hygiene.py"), "--html", str(link), "--apply"],
         capture_output=True, text=True,
     )
     assert r.returncode == 2

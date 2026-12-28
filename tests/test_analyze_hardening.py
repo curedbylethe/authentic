@@ -1,4 +1,4 @@
-"""Hostile JSON-LD and batch isolation for scripts/analyze_blog.py.
+"""Hostile JSON-LD and batch isolation for skills/authentic-blog/scripts/analyze_blog.py.
 
 Fixture content is untrusted: a single malformed page must neither crash its
 own analysis nor abort a whole --batch run, and disclosing a method must not
@@ -12,7 +12,7 @@ from pathlib import Path
 
 import pytest
 
-sys.path.insert(0, str(Path(__file__).parent.parent / "scripts"))
+sys.path.insert(0, str(Path(__file__).parent.parent / "skills/authentic-blog/scripts"))
 
 import analyze_blog
 

@@ -16,16 +16,17 @@ import sys
 from pathlib import Path
 from urllib.parse import unquote
 
-SCANNED_ROOTS = ("docs", "skills", "agents", ".github")
-RESOURCE_ROOTS = ("docs", "skills", "agents", "scripts")
+SCANNED_ROOTS = ("docs", "skills", ".github")
+RESOURCE_ROOTS = ("docs", "skills", "scripts")
 EXPLICIT_PATH_RE = re.compile(
     r"`((?:skills|agents|scripts|docs)/[A-Za-z0-9_./-]+)`"
 )
 RELATIVE_RESOURCE_RE = re.compile(
-    r"`((?:references|scripts|templates|assets)/[A-Za-z0-9_./-]+)`"
+    r"`((?:capabilities|references|roles|scripts|templates|assets|data)/[A-Za-z0-9_./-]+)`"
 )
 MARKDOWN_LINK_RE = re.compile(r"!?\[[^\]]*]\(([^)]+)\)")
-FLOW_LOCK = Path("skills/blog-flow/references/flow-prompts.lock")
+BLOG_SKILL = Path("skills/authentic-blog")
+FLOW_LOCK = BLOG_SKILL / "references/flow/flow-prompts.lock"
 NON_LOAD_BEARING_EXPLICIT_SOURCES = {
     "docs/CONTRIBUTORS.md",
     "docs/MCP-INTEGRATION.md",
@@ -181,12 +182,6 @@ def _reference_errors(root: Path) -> tuple[list[dict], set[str]]:
                 if target.exists():
                     _mark_target(root, target, referenced)
 
-        # Agent names are normally documented as Task targets rather than file
-        # paths. Resolve those names to the tracked agent definition.
-        for agent in (root / "agents").glob("*.md"):
-            if re.search(rf"\b{re.escape(agent.stem)}\b", raw_text):
-                _mark_target(root, agent.resolve(), referenced)
-
     # Wrapper dispatch tables and imports often name per-skill resources by
     # basename. Scope this discovery to each skill so generic names do not
     # suppress warnings across unrelated packages.
@@ -202,7 +197,7 @@ def _reference_errors(root: Path) -> tuple[list[dict], set[str]]:
             path: path.read_text(encoding="utf-8", errors="replace")
             for path in sources
         }
-        for resource_dir in ("references", "scripts", "templates", "assets"):
+        for resource_dir in ("capabilities", "references", "roles", "scripts", "templates", "assets", "data"):
             base = skill / resource_dir
             if not base.is_dir():
                 continue
@@ -262,7 +257,7 @@ def _flow_lock_errors(root: Path) -> tuple[list[dict], set[str]]:
             )
             continue
         expected, raw_path = match.groups()
-        target = (root / raw_path).resolve()
+        target = (root / BLOG_SKILL / raw_path).resolve()
         rel = _repo_relative(root, target)
         referenced.add(rel)
         if not target.is_file():

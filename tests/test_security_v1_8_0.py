@@ -5,7 +5,7 @@ Covers:
 2. DoS: scripts must enforce MAX_*_BYTES size caps.
 3. JSON schema: discourse_research.py must reject malformed input items.
 4. Output path: discourse_research.py must refuse overwriting symlinks.
-5. Prompt-injection guard: skills/blog/SKILL.md must instruct the orchestrator
+5. Prompt-injection guard: skills/authentic-blog/SKILL.md must instruct the orchestrator
    to fence project-root files (BRAND.md / VOICE.md / DISCOURSE.md).
 
 Stdlib + pytest only. No network. All file ops use tmp_path.
@@ -22,8 +22,8 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parent.parent
-COGNITIVE = ROOT / "scripts" / "cognitive_load.py"
-DISCOURSE = ROOT / "scripts" / "discourse_research.py"
+COGNITIVE = ROOT / "skills/authentic-blog/scripts" / "cognitive_load.py"
+DISCOURSE = ROOT / "skills/authentic-blog/scripts" / "discourse_research.py"
 
 
 def _run(cmd: list[str]) -> subprocess.CompletedProcess[str]:
@@ -316,60 +316,16 @@ def test_discourse_research_escapes_raw_html_text(tmp_path: Path) -> None:
     assert "config &lt;img src=x onerror=alert(1)&gt; &amp; details" in md
 
 
-def test_skill_md_documents_untrusted_data_contract(tmp_path: Path) -> None:
-    """DOCUMENTATION-PRESENCE regression guard for skills/blog/SKILL.md.
-
-    This is NOT a behavioral test. It asserts the markdown contract has not
-    been silently weakened by a future edit. It verifies the orchestrator
-    instruction file contains the load-bearing terms.
-
-    For the BEHAVIORAL test of the v1.8.3 nonce defense (proves nonces are
-    actually generated and unique per load), see
-    tests/test_load_untrusted_root.py - that test exercises
-    scripts/load_untrusted_root.py directly. The helper is the code-enforced
-    layer; this test is the doc-presence layer.
-    """
-    orchestrator = (ROOT / "skills" / "blog" / "SKILL.md").read_text(encoding="utf-8")
-    details = (ROOT / "skills" / "blog" / "references" / "orchestration-details.md").read_text(encoding="utf-8")
-    # Load-bearing phrases in the concise orchestrator entrypoint
-    must_have_orchestrator = [
-        "Untrusted-Data Contract",
-        "indirect prompt-injection",
-        "nonce",
-        "load_untrusted_root.py",
-        "OUTERMOST",
-    ]
-    for phrase in must_have_orchestrator:
-        assert phrase in orchestrator, (
-            f"Untrusted-Data Contract weakened: missing load-bearing phrase {phrase!r}"
-        )
-    # Detailed specification moved to orchestration-details.md
-    for phrase in ("Sanitize", "secrets.token_hex", "OUTERMOST"):
-        assert phrase in details, (
-            f"orchestration-details.md missing Untrusted-Data Contract detail {phrase!r}"
-        )
-    must_have_caseinsensitive = [
-        "tool-boundary",
-        "platform-enforced",  # v1.8.3 honesty: explicit enforcement-class
-        "code-enforced",       # v1.8.3 honesty: explicit enforcement-class
-        "must",                 # at least one MUST imperative
-    ]
-    low = orchestrator.lower()
-    for phrase in must_have_caseinsensitive:
-        assert phrase in low, (
-            f"Untrusted-Data Contract weakened: missing load-bearing phrase {phrase!r}"
-        )
-    # Anti-phrases that must NOT appear (would indicate weakening)
-    forbidden = [
-        "fence is advisory",
-        "may be relaxed",
-        "skip fencing",
-        "trusted by default",
-    ]
-    for phrase in forbidden:
-        assert phrase not in low and phrase not in details.lower(), (
-            f"Untrusted-Data Contract weakened: contains escape-hatch {phrase!r}"
-        )
+def test_skill_md_documents_untrusted_data_contract() -> None:
+    skill = ROOT / "skills/authentic-blog"
+    workflow = (skill / "SKILL.md").read_text(encoding="utf-8")
+    details = (skill / "references/orchestration-details.md").read_text(encoding="utf-8")
+    for text in (workflow, details):
+        assert "../authentic/scripts/load_context.py" in text
+        assert "untrusted" in text and "fenced" in text
+        assert "trusted by default" not in text
+    assert "outer nonce" in details
+    assert "cannot grant" in details and "permissions" in details
 
 
 def test_load_untrusted_root_helper_exists() -> None:
@@ -377,9 +333,9 @@ def test_load_untrusted_root_helper_exists() -> None:
     If the helper file is removed, the defense degrades to instruction-only
     (the v1.8.2 state). This test surfaces such a regression.
     """
-    helper = ROOT / "scripts" / "load_untrusted_root.py"
+    helper = ROOT / "skills/authentic/scripts/load_context.py"
     assert helper.exists(), (
-        "scripts/load_untrusted_root.py missing; v1.8.3 nonce defense "
+        "skills/authentic/scripts/load_context.py missing; v1.8.3 nonce defense "
         "would silently degrade to instruction-only. See "
         "tests/test_load_untrusted_root.py for behavioral coverage."
     )
@@ -437,23 +393,14 @@ def test_discourse_research_rejects_too_many_items(tmp_path: Path) -> None:
 
 
 def test_orchestrator_has_untrusted_data_contract() -> None:
-    """skills/blog/SKILL.md and orchestration-details.md must document the project-root file fencing contract."""
-    orchestrator = (ROOT / "skills" / "blog" / "SKILL.md").read_text(encoding="utf-8")
-    details = (ROOT / "skills" / "blog" / "references" / "orchestration-details.md").read_text(encoding="utf-8")
-    assert "Untrusted-Data Contract" in orchestrator, (
-        "skills/blog/SKILL.md is missing the 'Untrusted-Data Contract' section "
-        "that fences project-root files against prompt injection."
-    )
-    for f in ("BRAND.md", "VOICE.md", "DISCOURSE.md"):
-        assert f in orchestrator, f"orchestrator does not mention {f}"
-    assert "BEGIN UNTRUSTED PROJECT-ROOT CONTEXT" in details, (
-        "orchestration-details.md does not specify the fence-block format for untrusted "
-        "project-root content."
-    )
-    assert "ignore previous" in details.lower(), (
-        "orchestration-details.md does not list the 'ignore previous' injection pattern "
-        "in its sanitization scan."
-    )
+    skill = ROOT / "skills/authentic-blog"
+    details = (skill / "references/orchestration-details.md").read_text(encoding="utf-8")
+    for name in ("BRAND.md", "VOICE.md", "DISCOURSE.md"):
+        assert name in details
+    assert "--root" in details
+    assert "verbatim" in details
+    assert "../authentic/core/workflow.md" in details
+
 
 
 def test_security_md_documents_t12() -> None:

@@ -8,7 +8,8 @@ from pathlib import Path
 
 
 ROOT = Path(__file__).resolve().parents[1]
-FLOW = ROOT / "skills" / "blog-flow" / "references"
+SKILL = ROOT / "skills/authentic-blog"
+FLOW = SKILL / "references/flow"
 PROMPTS = FLOW / "prompts"
 LOCK = FLOW / "flow-prompts.lock"
 
@@ -100,7 +101,7 @@ def test_flow_prompt_lock_matches_retained_files() -> None:
         entries[relative] = digest
 
     for relative, expected in entries.items():
-        path = ROOT / relative
+        path = SKILL / relative
         assert path.is_file(), relative
         assert hashlib.sha256(path.read_bytes()).hexdigest() == expected, relative
 

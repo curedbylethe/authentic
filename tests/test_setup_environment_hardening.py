@@ -13,7 +13,7 @@ SKILLS = ("blog-google", "blog-audio", "blog-notebooklm")
 
 
 def _env(skill: str, tmp_path: Path, monkeypatch):
-    scripts = ROOT / "skills" / skill / "scripts"
+    scripts = ROOT / "skills/authentic-blog/scripts" / skill.removeprefix("blog-")
     monkeypatch.syspath_prepend(str(scripts))
     spec = importlib.util.spec_from_file_location(f"setup_env_{skill}", scripts / "setup_environment.py")
     module = importlib.util.module_from_spec(spec)
@@ -62,17 +62,17 @@ def test_pip_runs_with_a_timeout_and_a_timeout_is_a_clean_failure(skill, tmp_pat
 
 def test_output_tail_handles_none_bytes_and_long_text():
     spec = importlib.util.spec_from_file_location(
-        "setup_env_tail", ROOT / "skills" / "blog-google" / "scripts" / "setup_environment.py"
+        "setup_env_tail", ROOT / "skills/authentic-blog/scripts/google" / "setup_environment.py"
     )
     # runtime_paths sits beside the script and is imported by it
     import sys
 
-    sys.path.insert(0, str(ROOT / "skills" / "blog-google" / "scripts"))
+    sys.path.insert(0, str(ROOT / "skills/authentic-blog/scripts/google"))
     try:
         module = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(module)
     finally:
-        sys.path.remove(str(ROOT / "skills" / "blog-google" / "scripts"))
+        sys.path.remove(str(ROOT / "skills/authentic-blog/scripts/google"))
     assert module._output_tail(None) == ""
     assert module._output_tail(b"a\nb") == "a\nb"
     assert module._output_tail("\n".join(str(i) for i in range(100)), lines=3) == "97\n98\n99"

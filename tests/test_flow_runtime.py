@@ -15,8 +15,8 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 ENTRYPOINTS = {
-    "core": Path("scripts/sync_flow.py"),
-    "bundled": Path("skills/blog-flow/scripts/sync_flow.py"),
+    "core": Path("skills/authentic-blog/scripts/sync_flow.py"),
+    "bundled": Path("skills/authentic-blog/scripts/flow/sync_flow.py"),
 }
 
 
@@ -31,7 +31,7 @@ class Runtime:
     def __init__(self, kind, package, monkeypatch):
         self.kind = kind
         self.package = package
-        self.refs = package / "skills/blog-flow/references"
+        self.refs = package / "references/flow"
         self.calls = []
         self.revision = "reviewed"
         spec = importlib.util.spec_from_file_location(
@@ -124,7 +124,7 @@ def test_new_persistent_root_inherits_reviewed_gate(runtime, tmp_path):
     assert "touch SENTINEL" in (persistent / "flow-framework.md").read_text()
     assert not (tmp_path / "SENTINEL").exists()
     lock = (persistent / "flow-prompts.lock").read_text()
-    assert "skills/blog-flow/references/flow-framework.md" in lock
+    assert "references/flow/flow-framework.md" in lock
     assert str(tmp_path) not in lock
     runtime.revision = "another change"
     before = inventory(persistent)
@@ -307,10 +307,8 @@ def test_cli_reader_selector_survives_version_copies_without_network(kind, tmp_p
         script.parent.mkdir(parents=True)
         shutil.copyfile(ROOT / ENTRYPOINTS[kind], script)
         if kind == "bundled":
-            # The wrapper finds the core script two levels above its skill dir.
-            (package / "scripts").mkdir()
-            shutil.copyfile(ROOT / ENTRYPOINTS["core"], package / "scripts/sync_flow.py")
-        bundled = package / "skills/blog-flow/references"
+            shutil.copyfile(ROOT / ENTRYPOINTS["core"], package / ENTRYPOINTS["core"])
+        bundled = package / "skills/authentic-blog/references/flow"
         bundled.mkdir(parents=True, exist_ok=True)
         (bundled / "flow-framework.md").write_text(version)
         result = subprocess.run([sys.executable, str(script), "--resolve-references"],

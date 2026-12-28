@@ -1,4 +1,4 @@
-"""Smoke tests for scripts/cognitive_load.py.
+"""Smoke tests for skills/authentic-blog/scripts/cognitive_load.py.
 
 Covers:
 1. Happy path: a markdown post with H2 sections produces a valid JSON report
@@ -19,7 +19,7 @@ from pathlib import Path
 
 import pytest
 
-SCRIPT = Path(__file__).resolve().parent.parent / "scripts" / "cognitive_load.py"
+SCRIPT = Path(__file__).resolve().parent.parent / "skills/authentic-blog/scripts" / "cognitive_load.py"
 
 
 def _run(post_path: Path) -> dict:

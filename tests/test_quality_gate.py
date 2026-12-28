@@ -7,14 +7,14 @@ from pathlib import Path
 
 import pytest
 
-sys.path.insert(0, str(Path(__file__).parent.parent / "scripts"))
+sys.path.insert(0, str(Path(__file__).parent.parent / "skills/authentic-blog/scripts"))
 
 import analyze_blog
 import quality_gate
 
 ROOT = Path(__file__).resolve().parent.parent
 FIXTURES = Path(__file__).parent / "fixtures"
-SCRIPT = ROOT / "scripts" / "quality_gate.py"
+SCRIPT = ROOT / "skills/authentic-blog/scripts" / "quality_gate.py"
 
 
 def _copy_fixture(name: str, tmp_path: Path) -> Path:
@@ -59,7 +59,7 @@ def test_failing_post_exits_one(tmp_path, capsys):
 
 def test_selection_skips_non_blog_paths(tmp_path):
     _make_claude_blog_root(tmp_path)
-    skill_file = tmp_path / "skills" / "blog" / "SKILL.md"
+    skill_file = tmp_path / "skills/authentic-blog" / "SKILL.md"
     skill_file.parent.mkdir(parents=True)
     skill_file.write_text(
         "---\n"

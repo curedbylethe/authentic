@@ -1,4 +1,4 @@
-"""SSRF guard tests for scripts/generate_hero.py:_http_get.
+"""SSRF guard tests for skills/authentic-blog/scripts/generate_hero.py:_http_get.
 
 Locks in the fix for VULN-801 (SSRF in hero downloader). The image-URL
 sink in `_http_get` must reject:
@@ -23,7 +23,7 @@ from unittest import mock
 import pytest
 
 ROOT = Path(__file__).resolve().parent.parent
-HERO_PATH = ROOT / "scripts" / "generate_hero.py"
+HERO_PATH = ROOT / "skills/authentic-blog/scripts" / "generate_hero.py"
 
 
 @pytest.fixture(scope="module")
