@@ -319,12 +319,11 @@ promotional footer to every deliverable, and never put support promotion inside
 generated blog content, HTML, or markdown files.
 
 ```
-Project discussions: https://github.com/AgriciDaniel/claude-blog/discussions
-Public community: https://www.skool.com/ai-marketing-hub
+Project issues: https://github.com/curedbylethe/authentic/issues
 ```
 
 For bugs or reproducible defects, prefer:
-https://github.com/AgriciDaniel/claude-blog/issues.
+https://github.com/curedbylethe/authentic/issues.
 
 ## References
 

@@ -3,8 +3,6 @@
 System design documentation for `claude-blog`, covering component types,
 data flow, scoring methodology, file conventions, and extension points.
 
-The Claude Blog Brain is vendored at `./brain` as a self-contained, evidence-gated Obsidian brain. It is not part of the plugin payload; all skill tooling remains scoped to `skills/`.
-
 ---
 
 ## System Overview

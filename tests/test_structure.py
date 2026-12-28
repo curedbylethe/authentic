@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import fnmatch
 import re
 import shutil
 import subprocess
@@ -271,20 +272,19 @@ def _parse_ownership_table(agents_md: str) -> dict[str, list[str]]:
 
 
 def _owners_for_path(path: str, table: dict[str, list[str]]) -> list[str]:
-    matched: set[str] = set()
+    exact: set[str] = set()
+    scoped: set[str] = set()
     for pkg, patterns in table.items():
         for pat in patterns:
-            if pat == "remaining original `tests/test_*.py`" or pat.startswith("remaining "):
+            if pat.startswith("remaining "):
                 continue
-            if pat.endswith("/") and path.startswith(pat):
-                matched.add(pkg)
-            elif pat.endswith("*") and path.startswith(pat[:-1]):
-                matched.add(pkg)
-            elif path == pat:
-                matched.add(pkg)
-    if not matched and re.match(r"^tests/test_[^/]+\.py$", path):
-        matched.add("#3")
-    return sorted(matched)
+            if path == pat:
+                exact.add(pkg)
+            elif pat.endswith("/") and path.startswith(pat):
+                scoped.add(pkg)
+            elif "*" in pat and fnmatch.fnmatchcase(path, pat):
+                scoped.add(pkg)
+    return sorted(exact or scoped)
 
 
 def test_authentic_skeleton_passes_structure_validation() -> None:
