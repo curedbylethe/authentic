@@ -64,3 +64,9 @@ for destination do
         fi
     done
 done
+
+if ! "$dry_run" && ! "$uninstall"; then
+    printf '%s\n' 'Claude Code may need access to linked guides outside your project.' >&2
+    printf 'Guides directory: %s/skills\n' "$root" >&2
+    printf '%s\n' 'For a trusted checkout, set guides to that path and start in your project with claude --add-dir "$guides".' >&2
+fi
