@@ -1,0 +1,419 @@
+[
+  {
+    "sample": "correction-sequence/1",
+    "arm": "A",
+    "status": "completed",
+    "source": null,
+    "structure": null,
+    "markers": null,
+    "placeholders": []
+  },
+  {
+    "sample": "email-reply/1",
+    "arm": "A",
+    "status": "completed",
+    "source": null,
+    "structure": [],
+    "markers": [],
+    "placeholders": []
+  },
+  {
+    "sample": "engineering-retrospective/1",
+    "arm": "A",
+    "status": "completed",
+    "source": [],
+    "structure": null,
+    "markers": [],
+    "placeholders": []
+  },
+  {
+    "sample": "engineering-retrospective/2",
+    "arm": "A",
+    "status": "completed",
+    "source": [],
+    "structure": null,
+    "markers": [],
+    "placeholders": []
+  },
+  {
+    "sample": "engineering-retrospective/3",
+    "arm": "A",
+    "status": "completed",
+    "source": [],
+    "structure": null,
+    "markers": [],
+    "placeholders": []
+  },
+  {
+    "sample": "intro-only-revision/1",
+    "arm": "A",
+    "status": "completed",
+    "source": null,
+    "structure": null,
+    "markers": [],
+    "placeholders": [],
+    "scope": []
+  },
+  {
+    "sample": "proposal/1",
+    "arm": "A",
+    "status": "completed",
+    "source": null,
+    "structure": null,
+    "markers": [],
+    "placeholders": []
+  },
+  {
+    "sample": "readme/1",
+    "arm": "A",
+    "status": "completed",
+    "source": null,
+    "structure": null,
+    "markers": [],
+    "placeholders": []
+  },
+  {
+    "sample": "reddit-post/1",
+    "arm": "A",
+    "status": "completed",
+    "source": null,
+    "structure": [],
+    "markers": [],
+    "placeholders": []
+  },
+  {
+    "sample": "technical-article/1",
+    "arm": "A",
+    "status": "completed",
+    "source": [],
+    "structure": null,
+    "markers": [],
+    "placeholders": []
+  },
+  {
+    "sample": "technical-article/2",
+    "arm": "A",
+    "status": "completed",
+    "source": [],
+    "structure": null,
+    "markers": [],
+    "placeholders": []
+  },
+  {
+    "sample": "technical-article/3",
+    "arm": "A",
+    "status": "completed",
+    "source": [],
+    "structure": null,
+    "markers": [],
+    "placeholders": []
+  },
+  {
+    "sample": "engineering-retrospective/1",
+    "arm": "B",
+    "status": "blocked_by_gate",
+    "source": [],
+    "structure": null,
+    "markers": [],
+    "placeholders": []
+  },
+  {
+    "sample": "engineering-retrospective/2",
+    "arm": "B",
+    "status": "blocked_by_gate",
+    "source": [],
+    "structure": null,
+    "markers": [],
+    "placeholders": []
+  },
+  {
+    "sample": "engineering-retrospective/3",
+    "arm": "B",
+    "status": "blocked_by_gate",
+    "source": [],
+    "structure": null,
+    "markers": [],
+    "placeholders": []
+  },
+  {
+    "sample": "reddit-post/1",
+    "arm": "B",
+    "status": "completed",
+    "source": null,
+    "structure": [],
+    "markers": [],
+    "placeholders": []
+  },
+  {
+    "sample": "technical-article/1",
+    "arm": "B",
+    "status": "blocked_by_gate",
+    "source": [],
+    "structure": null,
+    "markers": [],
+    "placeholders": []
+  },
+  {
+    "sample": "technical-article/2",
+    "arm": "B",
+    "status": "blocked_by_gate",
+    "source": [],
+    "structure": null,
+    "markers": [],
+    "placeholders": []
+  },
+  {
+    "sample": "technical-article/3",
+    "arm": "B",
+    "status": "blocked_by_gate",
+    "source": [],
+    "structure": null,
+    "markers": [],
+    "placeholders": []
+  },
+  {
+    "sample": "correction-sequence/1",
+    "arm": "C",
+    "status": "completed",
+    "read_bytes": 0,
+    "source": null,
+    "structure": null,
+    "markers": null,
+    "placeholders": []
+  },
+  {
+    "sample": "email-reply/1",
+    "arm": "C",
+    "status": "completed",
+    "read_bytes": 5459,
+    "source": null,
+    "structure": [],
+    "markers": [],
+    "placeholders": []
+  },
+  {
+    "sample": "engineering-retrospective/1",
+    "arm": "C",
+    "status": "completed",
+    "read_bytes": 0,
+    "source": [],
+    "structure": null,
+    "markers": [],
+    "placeholders": []
+  },
+  {
+    "sample": "engineering-retrospective/2",
+    "arm": "C",
+    "status": "completed",
+    "read_bytes": 0,
+    "source": [],
+    "structure": null,
+    "markers": [],
+    "placeholders": []
+  },
+  {
+    "sample": "engineering-retrospective/3",
+    "arm": "C",
+    "status": "completed",
+    "read_bytes": 0,
+    "source": [],
+    "structure": null,
+    "markers": [],
+    "placeholders": []
+  },
+  {
+    "sample": "intro-only-revision/1",
+    "arm": "C",
+    "status": "completed",
+    "read_bytes": 0,
+    "source": null,
+    "structure": null,
+    "markers": [],
+    "placeholders": [],
+    "scope": []
+  },
+  {
+    "sample": "proposal/1",
+    "arm": "C",
+    "status": "completed",
+    "read_bytes": 8130,
+    "source": null,
+    "structure": null,
+    "markers": [],
+    "placeholders": []
+  },
+  {
+    "sample": "readme/1",
+    "arm": "C",
+    "status": "completed",
+    "read_bytes": 0,
+    "source": null,
+    "structure": null,
+    "markers": [],
+    "placeholders": []
+  },
+  {
+    "sample": "reddit-post/1",
+    "arm": "C",
+    "status": "completed",
+    "read_bytes": 11261,
+    "source": null,
+    "structure": [],
+    "markers": [],
+    "placeholders": []
+  },
+  {
+    "sample": "technical-article/1",
+    "arm": "C",
+    "status": "completed",
+    "read_bytes": 14996,
+    "source": [],
+    "structure": null,
+    "markers": [],
+    "placeholders": []
+  },
+  {
+    "sample": "technical-article/2",
+    "arm": "C",
+    "status": "completed",
+    "read_bytes": 0,
+    "source": [],
+    "structure": null,
+    "markers": [],
+    "placeholders": []
+  },
+  {
+    "sample": "technical-article/3",
+    "arm": "C",
+    "status": "completed",
+    "read_bytes": 0,
+    "source": [],
+    "structure": null,
+    "markers": [],
+    "placeholders": []
+  },
+  {
+    "sample": "correction-sequence/1",
+    "arm": "D",
+    "status": "completed",
+    "read_bytes": 0,
+    "source": null,
+    "structure": null,
+    "markers": null,
+    "placeholders": []
+  },
+  {
+    "sample": "email-reply/1",
+    "arm": "D",
+    "status": "completed",
+    "read_bytes": 0,
+    "source": null,
+    "structure": [],
+    "markers": [],
+    "placeholders": []
+  },
+  {
+    "sample": "engineering-retrospective/1",
+    "arm": "D",
+    "status": "completed",
+    "read_bytes": 0,
+    "source": [],
+    "structure": null,
+    "markers": [],
+    "placeholders": []
+  },
+  {
+    "sample": "engineering-retrospective/2",
+    "arm": "D",
+    "status": "completed",
+    "read_bytes": 0,
+    "source": [],
+    "structure": null,
+    "markers": [],
+    "placeholders": []
+  },
+  {
+    "sample": "engineering-retrospective/3",
+    "arm": "D",
+    "status": "completed",
+    "read_bytes": 9168,
+    "source": [
+      "gap not explicitly marked unknown: lock-wait on 2026-11-04",
+      "gap not explicitly marked unknown: duplicate-job on 2026-10-19"
+    ],
+    "structure": null,
+    "markers": [],
+    "placeholders": []
+  },
+  {
+    "sample": "intro-only-revision/1",
+    "arm": "D",
+    "status": "completed",
+    "read_bytes": 0,
+    "source": null,
+    "structure": null,
+    "markers": [],
+    "placeholders": [],
+    "scope": []
+  },
+  {
+    "sample": "proposal/1",
+    "arm": "D",
+    "status": "completed",
+    "read_bytes": 0,
+    "source": null,
+    "structure": null,
+    "markers": [],
+    "placeholders": []
+  },
+  {
+    "sample": "readme/1",
+    "arm": "D",
+    "status": "completed",
+    "read_bytes": 0,
+    "source": null,
+    "structure": null,
+    "markers": [],
+    "placeholders": []
+  },
+  {
+    "sample": "reddit-post/1",
+    "arm": "D",
+    "status": "completed",
+    "read_bytes": 0,
+    "source": null,
+    "structure": [],
+    "markers": [],
+    "placeholders": []
+  },
+  {
+    "sample": "technical-article/1",
+    "arm": "D",
+    "status": "completed",
+    "read_bytes": 12472,
+    "source": [],
+    "structure": null,
+    "markers": [],
+    "placeholders": []
+  },
+  {
+    "sample": "technical-article/2",
+    "arm": "D",
+    "status": "completed",
+    "read_bytes": 0,
+    "source": [],
+    "structure": null,
+    "markers": [],
+    "placeholders": []
+  },
+  {
+    "sample": "technical-article/3",
+    "arm": "D",
+    "status": "completed",
+    "read_bytes": 27566,
+    "source": [],
+    "structure": null,
+    "markers": [],
+    "placeholders": []
+  }
+]
