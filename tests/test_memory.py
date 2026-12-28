@@ -291,3 +291,40 @@ def test_shared_profile_needs_local_ignore_before_snapshot(memory):
         ["git", "ls-files", "--others", "--exclude-standard", "--", ".authentic"], cwd=project
     )
     assert not visible
+
+
+@pytest.mark.parametrize("filename", ["brief.md", "delivered-1.md"])
+def test_snapshot_refuses_tracked_missing_target(memory, filename):
+    _, project = memory
+    subprocess.run(["git", "init", "-q", str(project)], check=True)
+    piece = project / ".authentic/pieces/piece"
+    piece.mkdir(parents=True)
+    target = piece / filename
+    target.touch()
+    subprocess.run(["git", "add", "--", str(target)], cwd=project, check=True)
+    target.unlink()
+    piece.rmdir()
+    run(project, "init")
+
+    brief = write_brief(project / "brief.md")
+    draft = project / "draft.md"
+    draft.write_text("Synthetic draft")
+    result = run(project, "snapshot", "piece", draft, "--brief", brief, ok=False)
+    assert "Git tracks private memory files" in result.stderr
+    assert not piece.exists()
+
+
+@pytest.mark.skipif(sys.platform == "win32", reason="Windows disallows colons in directory names")
+def test_check_refuses_tracked_memory_in_colon_directory(memory):
+    _, project = memory
+    subprocess.run(["git", "init", "-q", str(project)], check=True)
+    nested = project / ":art"
+    piece = nested / ".authentic/pieces/piece"
+    piece.mkdir(parents=True)
+    write_brief(piece / "brief.md")
+    delivery = piece / "delivered-1.md"
+    delivery.touch()
+    subprocess.run(["git", "--literal-pathspecs", "add", "--", str(delivery)], cwd=project, check=True)
+    run(nested, "init")
+    result = run(nested, "check", "--shared-profile", ok=False)
+    assert "Git tracks private memory files" in result.stderr
