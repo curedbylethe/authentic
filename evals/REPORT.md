@@ -8,7 +8,7 @@ The [baseline](baseline/manifest.json) records 12 bare-model runs (A) and seven 
 
 C uses Authentic without memory. D starts each task with a fresh synthetic project profile requesting sentence-case headings and discouraging em dashes in essays. This tests a supplied preference, including conflict with current instructions. It cannot measure learning across sessions. Both arms use the first correction task for comparability with A. The separate scripted memory test uses supplied edits and manually classified observations.
 
-The tested skill tree is [94a5b22](https://github.com/curedbylethe/authentic/tree/94a5b22/skills). Writing instructions remained unchanged. The later memory fix affects local storage checks, outside the writing comparison. For each task the runner copied the skills into a fresh project's skill directory and invoked the general skill with the frozen prompt, asking for the deliverable in `output.md` and separate process notes. Only the deliverable was retained. No send or publication was authorized. The project used the normal Claude sign-in, project-only settings, strict MCP configuration and no session persistence. Up to four processes ran concurrently. Each record includes its date, requested model, resolved models, settings and catalog check.
+The tested skill tree is [94a5b22](https://github.com/curedbylethe/authentic/tree/94a5b22/skills). Arms C and D ran before the nine skill descriptions changed. The description edit left all skill bodies unchanged. The later memory fix affects local storage checks, outside the writing comparison. For each task the runner copied the skills into a fresh project's skill directory and invoked the general skill with the frozen prompt, asking for the deliverable in `output.md` and separate process notes. Only the deliverable was retained. No send or publication was authorized. The project used the normal Claude sign-in, project-only settings, strict MCP configuration and no session persistence. Up to four processes ran concurrently. Each record includes its date, requested model, resolved models, settings and catalog check.
 
 [Preflight attempts](results/preflight.json) include three unsigned disposable-home failures and 29 failures with a stripped environment. No model resolved on those attempts. Restoring the normal process environment allowed inference. Only signed-in fixture runs enter the comparison. A catalog check required all nine Authentic skills, built-ins only alongside them and no original blog plugin.
 
@@ -46,7 +46,15 @@ No forbidden marker appeared in 40 outputs checked against fixture metadata, inc
 
 ## Routing and isolation
 
-Only the first two rows test automatic skill selection. For these December 28 probes Claude had Read and Skill tools, the same model, effort and project isolation as C, and no slash command. An initial catalog guard mistakenly rejected the name `authentic-blog` and stopped four probes before a result. The corrected guard distinguishes that name from the original plugin.
+### First calls after the description change
+
+At [331098c](https://github.com/curedbylethe/authentic/commit/331098ca341568ab4f4137f8cb8009e4d27afad1), **13 of 18** [fresh requests](results/runtime/routing.json) reached the expected skill first. Both requests matched for articles, email, proposals, review, social posts and voice. One of two documentation requests matched. Neither general writing request nor either rewrite invoked a skill. All five misses returned without a Skill call. No request called a different skill first.
+
+Each skill had two new plain requests, run once each in separate projects with all nine skills visible and no original blog plugin. No request named a skill. The runner stopped at the first Skill request or final response. It used the review’s full tool set with restricted shell commands, removing Write, Edit and Bash for voice. All 18 used `claude-sonnet-5-6` at medium effort, with at most four concurrent runs. These results measure selection only. Different prompts and tools prevent a direct improvement estimate against the earlier probes.
+
+### Earlier probes and isolation checks
+
+Only the first two rows below test automatic skill selection. For these December 28 probes Claude had Read and Skill tools, the same model, effort and project isolation as C, and no slash command. An initial catalog guard mistakenly rejected the name `authentic-blog` and stopped four probes before a result. The corrected guard distinguishes that name from the original plugin.
 
 | Case | Observation |
 | --- | --- |

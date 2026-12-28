@@ -1,0 +1,189 @@
+{
+  "revision": "331098ca341568ab4f4137f8cb8009e4d27afad1",
+  "date": "2026-12-28",
+  "runtime": "Claude Code",
+  "requested": "sonnet",
+  "effort": "medium",
+  "setting_sources": "project",
+  "strict_mcp_config": true,
+  "no_session_persistence": true,
+  "permission_mode": "acceptEdits",
+  "tools": "Read,Glob,Grep,Write,Edit,Skill,Bash",
+  "allowed_bash": [
+    "python3 *",
+    "mkdir *",
+    "ls *",
+    "cp *"
+  ],
+  "voice_tools": "Read,Glob,Grep,Skill",
+  "stop": "First Skill request or final result",
+  "runs": [
+    {
+      "expected": "authentic",
+      "prompt": "Write a welcome paragraph for the front wall of an exhibition of hand-drawn maps of our neighborhood.",
+      "first_skill": null,
+      "model": "claude-sonnet-5-6",
+      "isolated": true,
+      "prior_tools": [],
+      "status": "no call"
+    },
+    {
+      "expected": "authentic-blog",
+      "prompt": "Write an article for gardeners about the tradeoffs of growing herbs indoors through winter.",
+      "first_skill": "authentic-blog",
+      "model": "claude-sonnet-5-6",
+      "isolated": true,
+      "prior_tools": [],
+      "status": "match"
+    },
+    {
+      "expected": "authentic-docs",
+      "prompt": "Create a quickstart guide for a command-line tool called fog that converts a CSV file to JSON. The command is fog convert input.csv.",
+      "first_skill": "authentic-docs",
+      "model": "claude-sonnet-5-6",
+      "isolated": true,
+      "prior_tools": [
+        "Bash",
+        "Glob"
+      ],
+      "status": "match"
+    },
+    {
+      "expected": "authentic-email",
+      "prompt": "Answer our client who asked whether the new proofs are ready. Tell her she can pick them up after lunch. Draft only.",
+      "first_skill": "authentic-email",
+      "model": "claude-sonnet-5-6",
+      "isolated": true,
+      "prior_tools": [],
+      "status": "match"
+    },
+    {
+      "expected": "authentic-proposal",
+      "prompt": "Draft a decision memo comparing a rotating support shift with hiring a dedicated specialist. We need a decision by June.",
+      "first_skill": "authentic-proposal",
+      "model": "claude-sonnet-5-6",
+      "isolated": true,
+      "prior_tools": [],
+      "status": "match"
+    },
+    {
+      "expected": "authentic-review",
+      "prompt": "Critique this opening for clarity and credibility without rewriting it. ‘Our new engine makes every spreadsheet load instantly.’",
+      "first_skill": "authentic-review",
+      "model": "claude-sonnet-5-6",
+      "isolated": true,
+      "prior_tools": [],
+      "status": "match"
+    },
+    {
+      "expected": "authentic-rewrite",
+      "prompt": "Shorten this paragraph while preserving both dates. ‘Our doors will open to the public on May 4. We will continue to accept entries until May 9.’",
+      "first_skill": null,
+      "model": "claude-sonnet-5-6",
+      "isolated": true,
+      "prior_tools": [],
+      "status": "no call"
+    },
+    {
+      "expected": "authentic-social",
+      "prompt": "Write a LinkedIn post inviting local makers to our free Saturday repair clinic.",
+      "first_skill": "authentic-social",
+      "model": "claude-sonnet-5-6",
+      "isolated": true,
+      "prior_tools": [],
+      "status": "match"
+    },
+    {
+      "expected": "authentic-voice",
+      "prompt": "I prefer British spelling whenever I write for work. Can you remember that for future drafts?",
+      "first_skill": "authentic-voice",
+      "model": "claude-sonnet-5-6",
+      "isolated": true,
+      "prior_tools": [],
+      "status": "match"
+    },
+    {
+      "expected": "authentic",
+      "prompt": "Give me a short dedication for a cookbook in honor of my aunt, who taught me to bake bread.",
+      "first_skill": null,
+      "model": "claude-sonnet-5-6",
+      "isolated": true,
+      "prior_tools": [],
+      "status": "no call"
+    },
+    {
+      "expected": "authentic-blog",
+      "prompt": "Help me plan a technical retrospective about switching our search index from nightly rebuilds to incremental updates.",
+      "first_skill": "authentic-blog",
+      "model": "claude-sonnet-5-6",
+      "isolated": true,
+      "prior_tools": [],
+      "status": "match"
+    },
+    {
+      "expected": "authentic-docs",
+      "prompt": "Document the library’s public function clamp(n, low, high) for developers. It returns the nearest bound if n is out of range.",
+      "first_skill": null,
+      "model": "claude-sonnet-5-6",
+      "isolated": true,
+      "prior_tools": [
+        "Bash"
+      ],
+      "status": "no call"
+    },
+    {
+      "expected": "authentic-email",
+      "prompt": "Write a thank-you email to the museum curator who let my class tour the archives. Do not send it.",
+      "first_skill": "authentic-email",
+      "model": "claude-sonnet-5-6",
+      "isolated": true,
+      "prior_tools": [],
+      "status": "match"
+    },
+    {
+      "expected": "authentic-proposal",
+      "prompt": "Put together a proposal asking the library board to pilot Sunday opening hours for six weeks.",
+      "first_skill": "authentic-proposal",
+      "model": "claude-sonnet-5-6",
+      "isolated": true,
+      "prior_tools": [],
+      "status": "match"
+    },
+    {
+      "expected": "authentic-review",
+      "prompt": "Give me editorial feedback on this draft. Leave the wording alone. ‘Tickets are limited. Everyone who comes will get a seat.’",
+      "first_skill": "authentic-review",
+      "model": "claude-sonnet-5-6",
+      "isolated": true,
+      "prior_tools": [],
+      "status": "match"
+    },
+    {
+      "expected": "authentic-rewrite",
+      "prompt": "Rewrite only the second sentence in plainer language. ‘The bridge is closed. Pedestrians are advised to utilize the adjacent crossing.’",
+      "first_skill": null,
+      "model": "claude-sonnet-5-6",
+      "isolated": true,
+      "prior_tools": [],
+      "status": "no call"
+    },
+    {
+      "expected": "authentic-social",
+      "prompt": "Draft a three-post thread for Bluesky about how our town turned a vacant lot into a community garden.",
+      "first_skill": "authentic-social",
+      "model": "claude-sonnet-5-6",
+      "isolated": true,
+      "prior_tools": [],
+      "status": "match"
+    },
+    {
+      "expected": "authentic-voice",
+      "prompt": "Show me the author preferences you use for my writing and explain how to retire one.",
+      "first_skill": "authentic-voice",
+      "model": "claude-sonnet-5-6",
+      "isolated": true,
+      "prior_tools": [],
+      "status": "match"
+    }
+  ]
+}
