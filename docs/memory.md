@@ -27,6 +27,8 @@ python3 skills/authentic/scripts/memory.py diff queue-retro revised.md --version
 python3 skills/authentic/scripts/memory.py check
 ```
 
+A fresh clone of a shared profile lacks the local ignore file. After author approval, run project initialization in that checkout before saving private work. It preserves the shared profile. Initialization, snapshot and check reject an existing memory `.gitignore` unless its only rule is a single line containing `*`. Inspect any conflicting file yourself. Initialization will leave it untouched.
+
 The snapshot command prints the version it creates. When the version is omitted, comparison uses the latest snapshot. Use `check --shared-profile` when Git intentionally tracks the project profile. Outside a worktree the Git tracking check reports a skip.
 
 Fact corrections belong in the brief. Repeated style and structure changes can support a proposal after three examples across two pieces in the same scope, with no counter-evidence. After a rejection, a different pattern of the same kind and scope may need new delivery evidence if all its deliveries were cited in the rejection. The author can approve a stated preference immediately. Approval applies to the specific wording, scope and location. Agent-written text and unchanged draft text do not teach voice. Use the style profiler on author-selected, author-written samples.

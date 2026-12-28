@@ -54,11 +54,22 @@ def write_new(path: Path, content: bytes) -> None:
         raise
 
 
+def require_ignore(root: Path) -> None:
+    try:
+        rules = _read_safely(root / ".gitignore", PIECE_LIMIT)
+    except FileNotFoundError:
+        raise ValueError("missing memory .gitignore; run init after author approval") from None
+    if rules not in ("*", "*\n"):
+        raise ValueError("memory .gitignore must contain only *")
+
+
 def init(root: Path) -> None:
     private_directory(root)
-    for name, content in (
-        (".gitignore", "*\n"), ("profile.md", PROFILE), ("observations.md", OBSERVATIONS),
-    ):
+    try:
+        write_new(root / ".gitignore", b"*\n")
+    except FileExistsError:
+        require_ignore(root)
+    for name, content in (("profile.md", PROFILE), ("observations.md", OBSERVATIONS)):
         path = root / name
         try:
             write_new(path, content.encode())
@@ -161,6 +172,7 @@ def snapshot(root: Path, args: argparse.Namespace) -> None:
     if not root.is_dir():
         raise ValueError("memory is not initialized; run init after author approval")
 
+    require_ignore(root)
     data = read_input(args.delivered)
     version = snapshot_number(piece, args.version, next_version=True)
     private_directory(piece.parent)
@@ -309,6 +321,7 @@ def git_tracking(root: Path, shared_profile: bool) -> None:
 
 
 def check(root: Path, args: argparse.Namespace) -> None:
+    require_ignore(root)
     profile = _read_safely(root / "profile.md", PROFILE_MAX_BYTES)
     for section in PROFILE_SECTIONS:
         if not re.search(rf"(?m)^## {section}\s*$", profile):

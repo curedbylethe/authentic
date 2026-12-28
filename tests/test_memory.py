@@ -257,3 +257,37 @@ def test_propose_suppresses_reworded_subset_of_rejected_deliveries(memory):
         encoding="utf-8",
     )
     assert not run(project, "propose").stdout
+
+
+def test_shared_profile_needs_local_ignore_before_snapshot(memory):
+    _, project = memory
+    subprocess.run(["git", "init", "-q", str(project)], check=True)
+    root = project / ".authentic"
+    root.mkdir()
+    profile = root / "profile.md"
+    profile.write_text("# Profile\n\n## Rules\n\n## Terminology\n\n## Interests\n\n## Exceptions\n")
+    subprocess.run(["git", "add", "-f", ".authentic/profile.md"], cwd=project, check=True)
+    brief = write_brief(project / "brief.md")
+    draft = project / "draft.md"
+    draft.write_text("Private draft")
+    args = ("snapshot", "piece", draft, "--brief", brief)
+    assert ".gitignore" in run(project, *args, ok=False).stderr
+    run(project, "check", "--shared-profile", ok=False)
+    assert not (root / "pieces").exists()
+
+    ignore = root / ".gitignore"
+    ignore.write_text("*\n!pieces/\n!pieces/**\n")
+    run(project, "init", ok=False)
+    run(project, *args, ok=False)
+    run(project, "check", "--shared-profile", ok=False)
+    assert not (root / "observations.md").exists()
+    assert not (root / "pieces").exists()
+
+    ignore.unlink()
+    run(project, "init")
+    run(project, *args)
+    run(project, "check", "--shared-profile")
+    visible = subprocess.check_output(
+        ["git", "ls-files", "--others", "--exclude-standard", "--", ".authentic"], cwd=project
+    )
+    assert not visible
