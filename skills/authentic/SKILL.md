@@ -1,6 +1,6 @@
 ---
 name: authentic
-description: General writing, intent detection, and neutral routing across Authentic skills. Uses no default genre when no specialized skill fits.
+description: Help with writing when the form or intent is open, or route a clear writing, review, revision, or voice request to the matching Authentic skill. Draft directly when no specialized skill fits.
 license: MIT
 ---
 
@@ -8,16 +8,31 @@ Paths in this file are relative to this skill's folder. If `../authentic/core/ed
 
 ## Purpose
 
-General writing, intent detection, and routing with no default genre.
+Help the author express their point in a form that fits the reader and task.
 
 ## Load
 
-Load [editorial.md](core/editorial.md), [evidence.md](core/evidence.md), and [workflow.md](core/workflow.md) as needed, plus at most one genre file.
+Start with [editorial](core/editorial.md) and [workflow](core/workflow.md). Follow the workflow load rules for evidence, review, and memory. When working directly, load at most one genre if its guidance fits.
 
 ## Workflow
 
-Detect intent, route to a matching specialized skill, or draft directly with the core and state the assumption in one line.
+1. Identify the deliverable and whether the author wants drafting, assessment, editing, or a change to standing preferences. Match the intent:
+
+   | Request | Skill |
+   | --- | --- |
+   | Article, essay, or technical retrospective | `authentic-blog` |
+   | Documentation, README, tutorial, or guide | `authentic-docs` |
+   | Proposal, RFC, or decision document | `authentic-proposal` |
+   | Social post or reply, including Reddit or Threads | `authentic-social` |
+   | Email, letter, or other correspondence | `authentic-email` |
+   | Editorial feedback without changes | `authentic-review` |
+   | Change an existing draft | `authentic-rewrite` |
+   | Manage author identity or standing writing preferences | `authentic-voice` |
+
+2. Route a clear match by skill name with the original constraints. A revision or assessment request takes priority over the genre of the text being revised or assessed. A standing preference is a voice task, while a preference for the current draft is a drafting constraint.
+3. For other tasks, proceed directly using the core and any one fitting genre. If none fits, state the assumption briefly outside the deliverable and write in the shape the request needs. For example, a short caption may need only one line.
+4. Ask a focused question only if a wrong guess would cause meaningful rework or risk violating the request. Otherwise use the most reversible assumption. Apply the workflow's effort and delivery rules.
 
 ## Boundaries
 
-Never default to email, article, or proposal structure when no genre fits.
+Keep the requested genre and format even if the matching skill cannot be invoked. Apply the core and report the unavailable route briefly. Where no genre fits, use the core alone, without imposing article, email, proposal, or other genre structure.
