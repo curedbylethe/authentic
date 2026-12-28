@@ -11,6 +11,7 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPTS = ROOT / "skills/authentic-blog/scripts"
+STYLE_SCRIPTS = ROOT / "skills/authentic/scripts"
 FRONT = "---\ntitle: Timing\ndescription: Pathological input.\ndate: 2026-01-01\n---\n\n# Timing\n\n"
 # Measured after the fix: about 1 s for 20,000 repeats. Before it, the first two
 # payloads took over 15 s and style_learn did not finish in minutes.
@@ -66,6 +67,6 @@ def test_quality_gate_is_time_bounded(tmp_path, name):
 @pytest.mark.parametrize("name", PAYLOADS)
 def test_style_learn_is_time_bounded(tmp_path, name):
     post = _post(tmp_path, PAYLOADS[name])
-    code = f"import sys; sys.path.insert(0, {str(SCRIPTS)!r}); import style_learn; style_learn.learn_style([sys.argv[1]])"
+    code = f"import sys; sys.path.insert(0, {str(STYLE_SCRIPTS)!r}); import style_learn; style_learn.learn_style([sys.argv[1]])"
     result, _ = _run(code, post)
     assert result.returncode == 0, result.stderr[-500:]
