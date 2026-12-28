@@ -234,9 +234,9 @@ Gate 4 parses the score and P0 clearance independently, so these must appear:
 Set `BLOCKING: true` if ANY of the following hold:
 
 - Overall score below 90/100 (the delivery gate in the threshold table of `<blog_reference_root>/quality-scoring.md`)
-- Any P0 issue from `<blog_reference_root>/editorial-heuristics.md` (fabricated
-  evidence, an unsupported load-bearing claim, broken primary structure,
-  plagiarism risk; see that file for the full list)
+- Any P0 issue. Apply `../authentic/core/review.md#blocking-findings`, including
+  fabricated evidence, unsupported material claims, broken primary structure
+  and credible plagiarism risks.
 
 Set `BLOCKING: false` only when none of those conditions hold. The reason field is the single most important sentence on the line; it tells the orchestrator what to fix in the next iteration. Examples:
 
