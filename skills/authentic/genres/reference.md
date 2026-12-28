@@ -1,23 +1,21 @@
-# Reference Genre
-
-Stub defining complete, exact, scannable documentation without personal voice.
+# Reference
 
 ## Purpose
 
-Provide exact lookup facts about interfaces, commands, or rules.
+Give readers an exact answer they can find and use while working.
 
 ## What the reader needs
 
-Accurate names, defaults, limits, and scannable organization.
+The valid forms, defaults, required inputs, results, errors, and version differences that affect their next step.
 
 ## Usual shape
 
-Summary, grouped entries, constraints, and error or edge-case notes.
+Organize by what a reader looks up, such as a command, setting, or operation. Give consistent entries with the accepted values and a minimal example where it clarifies usage. Use project vocabulary and a neutral register.
 
 ## Common failures
 
-Mixing persuasive prose, personal tone, or unverified commands into lookup text.
+Selective coverage presented as complete. Mixing distinct versions in one entry. Burying a default in an example. Commentary that slows lookup.
 
 ## When to break the pattern
 
-When a short conceptual overview is needed before listing entries.
+Start with a compatibility note when the same name means different things across versions. A small decision table can help when entries are usually compared together.

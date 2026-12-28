@@ -8,16 +8,19 @@ Paths in this file are relative to this skill's folder. If `../authentic/core/ed
 
 ## Purpose
 
-Documentation, READMEs, and guides grounded in verified project files and commands.
+Help readers use or understand a project.
 
 ## Load
 
-Load [editorial.md](../authentic/core/editorial.md), [workflow.md](../authentic/core/workflow.md), and [reference.md](../authentic/genres/reference.md) or [tutorial.md](../authentic/genres/tutorial.md).
+Load [editorial.md](../authentic/core/editorial.md) and [workflow.md](../authentic/core/workflow.md). Select [tutorial.md](../authentic/genres/tutorial.md) for a guided result or [reference.md](../authentic/genres/reference.md) for lookup and most READMEs. For author-named engineering records, apply the workflow's [Private sources and correspondence](../authentic/core/workflow.md#private-sources-and-correspondence) section.
 
 ## Workflow
 
-Verify commands, flags, paths, and behavior against the project before writing, and mark anything unchecked.
+1. Identify what the reader came to do. For a README, start with the project's purpose, then the shortest verified path to use it.
+2. Check commands and flags against entry points and help text, paths against the tree, and behavior against implementation and tests. Run examples in the intended environment when feasible. Distinguish reading the code from executing an example.
+3. Leave unchecked commands, paths, or claims out of runnable instructions. List any such details needed to complete the guide as unchecked in a note outside the draft.
+4. Use the documentation precedence in the workflow core.
 
 ## Boundaries
 
-Project terminology and conventions win over personal author preferences in documentation.
+Keep setup instructions within the project's supported environments and versions.

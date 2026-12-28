@@ -1,23 +1,23 @@
-# Essay Genre
-
-Stub defining the rhetorical structure for one argument, earned conclusion, and personal evidence.
+# Essay
 
 ## Purpose
 
-Make one clear argument supported by concrete evidence.
+Develop one argument or interpretation. A retrospective shows how a decision, assumption, or practice held up in actual work.
 
 ## What the reader needs
 
-A direct stake, grounded evidence, and a conclusion earned by the body.
+A reason to care, concrete evidence for the central claim, and the limits of what the experience can show.
 
 ## Usual shape
 
-Opening claim, evidence-backed development, and closing on the last real point.
+Begin with a real situation or question. Develop the argument through observations and relevant counterexamples. Use firsthand experience where it changes the argument. End at the consequence or insight the evidence earns.
+
+For a retrospective, reconstruct the conditions at the time, the decision and its alternatives, and what the team learned afterward.
 
 ## Common failures
 
-Surveying a topic without a claim or restating the opening at the end.
+Several unrelated theses. Anecdotes that serve as decoration. A timeline that obscures cause and effect. A conclusion that merely repeats the introduction.
 
 ## When to break the pattern
 
-When exploratory notes or narrative sequencing serve the reader better.
+Open with the outcome when readers need it to interpret the earlier choices. A personal essay can withhold the argument's full implication until the evidence gives it weight.

@@ -1,23 +1,21 @@
-# Correspondence Genre
-
-Stub defining direct messages tailored to one reader or a small group.
+# Correspondence
 
 ## Purpose
 
-Handle a relationship, update, or request clearly for specific recipients.
+Move a conversation forward with one reader or a small group.
 
 ## What the reader needs
 
-Context, clear answers or requests, appropriate tone, and concise length.
+Why they are receiving the message, what the writer is asking or answering, and who needs to act by when if timing matters. Give each recipient enough context to act without searching the thread.
 
 ## Usual shape
 
-Brief greeting, direct answer or request, open points, and simple sign-off.
+Use a greeting suited to the relationship, then the reason for writing or the direct answer. Address open points in a natural order. Close with the next step and a sign-off suited to the exchange. A short reply can be one paragraph of plain prose.
 
 ## Common failures
 
-Adding article headings, filler, invented titles, or unapproved private details.
+A generic warm-up on an ongoing thread. A favor buried after background. A promise implied by a tentative phrase. Public-facing furniture such as headings, a FAQ, or a closing summary in an ordinary reply.
 
 ## When to break the pattern
 
-When complex offers need a compact option list inside the reply.
+Acknowledge bad news before asking for action. Use short bullets when separate owners or several answers would be hard to track in prose.
