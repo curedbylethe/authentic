@@ -25,7 +25,7 @@ Supersedes: none
 ```markdown
 ### O-2: Removes closing paragraphs that restate the thesis
 Kind: structure
-Applies: genre=essay, audience=engineers
+Applies: genre=essay
 Status: candidate
 Evidence:
 - queue-retro, delivered-1: removed the final paragraph
@@ -61,4 +61,4 @@ Follow the private source and correspondence rules in [workflow.md](workflow.md)
 
 ## Commands
 
-Use the installed helpers to load profiles, initialize a chosen location, save snapshots, compare, and check memory. Use the voice skill to inspect, learn, approve, reject, edit, promote, forget, reset and import. Forget and reset delete the selected content without making a backup. If Python is missing, continue ordinary writing and tell the author that snapshot and check commands are unavailable.
+Run the installed `load_context.py` helper with `--author-profile` and `--project-profile` separately to load approved profiles. Pass the working folder with `--root` for project lookup. Use the memory helper to initialize a chosen location, save snapshots, compare, and check memory. Use the voice skill to inspect, learn, approve, reject, edit, promote, forget, reset and import. Forget and reset delete the selected content without making a backup. If Python is missing, continue ordinary writing and tell the author that snapshot and check commands are unavailable.

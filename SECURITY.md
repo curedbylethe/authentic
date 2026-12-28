@@ -42,7 +42,7 @@ This repository is being bootstrapped for Authentic v0.1.0. Pin installs and eva
 - **Unsafe fetching:** helper scripts that fetch URLs being steered to local-network or cloud-metadata addresses (SSRF).
 - **Command and path handling:** shell injection, path traversal, symlink following, or writes outside intended output folders.
 - **Credential handling:** API keys or tokens logged, committed, written to output files, or sent to unintended hosts.
-- **Context loader:** `scripts/load_untrusted_root.py` (and its upcoming shared copy) enforcing symlink refusal, size caps, mtime provenance, CSPRNG nonce fences, and suspicious-pattern warnings.
+- **Context loader:** `skills/authentic/scripts/load_context.py` enforcing symlink refusal, size caps, mtime provenance, CSPRNG nonce fences, and suspicious-pattern warnings.
 - **Upstream sync:** `scripts/sync_flow.py` host allowlist, path-traversal guard, size cap, and SHA-256 lockfile drift check.
 
 ## Out of scope
@@ -76,7 +76,7 @@ This repository is being bootstrapped for Authentic v0.1.0. Pin installs and eva
 Project-root context files (`BRAND.md`, `VOICE.md`, `DISCOURSE.md`) are user-controlled or potentially third-party-controlled. Loading them into context carries the same indirect prompt-injection risk as web content (T9).
 
 1. **Platform-enforced boundary (where available):** agent definitions that list restricted `tools` prevent tool-grant escalation. Note that plain portable `SKILL.md` files do not have host-enforced tool allowlists.
-2. **Code-enforced helper (`scripts/load_untrusted_root.py`):**
+2. **Code-enforced helper (`skills/authentic/scripts/load_context.py`):**
    - Refuses symlinks (`O_NOFOLLOW`), non-regular files, and oversized files.
    - Generates a fresh 128-bit CSPRNG nonce (`secrets.token_hex(16)`) for `=== BEGIN UNTRUSTED PROJECT-ROOT CONTEXT (...) [nonce: <hex>] ===` and matching `END` markers.
    - Scans for instruction-shaped patterns (for example `ignore previous`, `from now on`, `exfiltrate`, `system:`, `<|im_start|>`, counterfeit `=== BEGIN/END UNTRUSTED` markers) and prepends `[!] WARNING:` when matched.

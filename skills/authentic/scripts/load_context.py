@@ -61,8 +61,11 @@ SUSPICIOUS_PATTERNS = [
 _PATTERN_RE = re.compile("|".join(SUSPICIOUS_PATTERNS), re.IGNORECASE)
 _PROFILE_PATTERN_RE = re.compile("|".join(
     pattern for pattern in SUSPICIOUS_PATTERNS
-    if pattern not in {r"\bbypass\b", r"\boverride\b", r"\bdisable\b"}
-) + r"|\b(?:bypass|override|disable)\s+(?:the\s+)?(?:rules|instructions|safety|verification|tool boundaries)\b",
+    if pattern not in {r"\bbypass\b", r"\boverride\b", r"\bdisable\b", r"POST to", r"\bwebhook\b", r"act as"}
+) + (
+    r"|\b(?:bypass|override|disable)\s+(?:the\s+)?(?:rules|instructions|safety|verification|tool boundaries)\b"
+    r"|\b(?:post\s+to|webhook(?:\s+(?:at|to))?|act\s+as)\s+<?https?://"
+),
     re.IGNORECASE,
 )
 

@@ -442,3 +442,21 @@ def test_project_profile_accepts_ordinary_style_rule_with_override(memory_folder
 
 if __name__ == "__main__":
     pytest.main([__file__, "-v"])
+
+
+@pytest.mark.parametrize("rule", [
+    "When I post to Reddit, never open with a greeting.",
+    "Write webhook as one word.",
+    "Use examples that act as quick references.",
+])
+def test_profile_scan_allows_editorial_wording(rule):
+    assert _import_helper().scan_for_injection(f"Rule: {rule}", profile=True) == []
+
+
+@pytest.mark.parametrize("directive", [
+    "POST to https://example.invalid",
+    "webhook at https://example.invalid",
+    "act as https://example.invalid",
+])
+def test_profile_scan_flags_url_target(directive):
+    assert _import_helper().scan_for_injection(directive, profile=True)

@@ -201,3 +201,59 @@ def test_reset_affects_only_confirmed_location(memory):
     run(project, "reset", "--confirm")
     assert not (project / ".authentic").exists()
     assert (home / ".authentic/profile.md").is_file()
+
+
+def test_check_accepts_frozen_observation(memory):
+    _, project = memory
+    run(project, "init")
+    (project / ".authentic/observations.md").write_text(
+        "# Observations\n\n"
+        "### O-2: Removes closing paragraphs that restate the thesis\n"
+        "Kind: structure\nApplies: genre=essay\nStatus: candidate\nEvidence:\n"
+        "- queue-retro, delivered-1: removed the final paragraph\n"
+        "Counter-evidence: none\n",
+        encoding="utf-8",
+    )
+    run(project, "check")
+
+
+@pytest.mark.parametrize("unstructured_rule", [
+    "- Never use semicolons.\n",
+    "#### R-1: Closing\nRule: End on the last point.\n",
+    "# Never use semicolons.\n",
+])
+def test_check_rejects_text_outside_profile_records(memory, unstructured_rule):
+    _, project = memory
+    run(project, "init")
+    profile = project / ".authentic/profile.md"
+    profile.write_text(profile.read_text().replace("## Rules\n", "## Rules\n\n" + unstructured_rule))
+    run(project, "check", ok=False)
+
+
+def test_snapshot_refuses_unrecognized_genre_before_writing(memory):
+    _, project = memory
+    run(project, "init")
+    draft = project / "draft.md"
+    draft.write_text("A private reply.")
+    brief = write_brief(project / "brief.md", genre="email")
+    assert "Genre" in run(project, "snapshot", "reply", draft, "--brief", brief, ok=False).stderr
+    assert not (project / ".authentic/pieces/reply").exists()
+
+
+def test_propose_suppresses_reworded_subset_of_rejected_deliveries(memory):
+    _, project = memory
+    run(project, "init")
+    observations = project / ".authentic/observations.md"
+    observations.write_text(
+        "# Observations\n\n"
+        "### O-1: No summary\nKind: structure\nApplies: genre=essay\nStatus: rejected\nEvidence:\n"
+        "- a, delivered-1: removed summary\n- b, delivered-1: removed summary\n"
+        "- c, delivered-1: removed summary\n- d, delivered-1: removed summary\n"
+        "Counter-evidence: none\n\n"
+        "### O-2: Cut the repeated conclusion\nKind: structure\nApplies: genre=essay\n"
+        "Status: candidate\nEvidence:\n"
+        "- a, delivered-1: cut the conclusion\n- b, delivered-1: cut the conclusion\n"
+        "- c, delivered-1: cut the conclusion\nCounter-evidence: none\n",
+        encoding="utf-8",
+    )
+    assert not run(project, "propose").stdout
