@@ -88,6 +88,30 @@ def test_pagespeed_response_populates_audit_details(monkeypatch) -> None:
     assert result["audit_details"]["image-delivery-insight"]["total_items"] == 1
 
 
+def test_docs_have_no_active_powershell_pipe_to_execution() -> None:
+    pattern = re.compile(
+        r"(?:\birm\b|\bInvoke-RestMethod\b)[^\n]*\|\s*(?:iex|Invoke-Expression)\b",
+        re.IGNORECASE,
+    )
+    violations = []
+    for path in sorted((ROOT / "docs").rglob("*.md")):
+        if pattern.search(path.read_text(encoding="utf-8")):
+            violations.append(path.relative_to(ROOT).as_posix())
+    assert not violations, f"active PowerShell pipe-to-execution instructions: {violations}"
+
+
+def test_docs_have_no_active_shell_download_to_execution() -> None:
+    pattern = re.compile(
+        r"(?:\bcurl\b|\bwget\b)[^\n]*\|\s*(?:bash|sh)\b",
+        re.IGNORECASE,
+    )
+    violations = []
+    for path in sorted((ROOT / "docs").rglob("*.md")):
+        if pattern.search(path.read_text(encoding="utf-8")):
+            violations.append(path.relative_to(ROOT).as_posix())
+    assert not violations, f"active shell download-to-execution instructions: {violations}"
+
+
 def test_workflows_pin_reviewed_action_releases_by_sha() -> None:
     workflows = tuple(sorted((ROOT / ".github" / "workflows").glob("*.yml")))
     combined = "\n".join(path.read_text(encoding="utf-8") for path in workflows)
