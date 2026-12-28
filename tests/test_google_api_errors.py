@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import importlib.util
 import json
+import subprocess
 import sys
 from pathlib import Path
 from types import SimpleNamespace
@@ -11,6 +12,23 @@ from types import SimpleNamespace
 import pytest
 
 SCRIPTS = Path(__file__).resolve().parents[1] / "skills/authentic-blog/scripts/google"
+
+
+def test_google_client_import_with_blog_scripts_first():
+    if importlib.util.find_spec("googleapiclient") is None:
+        pytest.skip("could not import 'googleapiclient'")
+    result = subprocess.run(
+        [
+            sys.executable,
+            "-c",
+            "import sys; sys.path.insert(0, sys.argv[1]); import googleapiclient.discovery",
+            str(SCRIPTS.parent),
+        ],
+        capture_output=True,
+        text=True,
+        timeout=15,
+    )
+    assert result.returncode == 0, result.stderr
 
 
 # Scripts that exit at import time when their optional Google client library is
