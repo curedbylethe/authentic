@@ -44,7 +44,9 @@ Set one scope before editing. Use the narrowest scope that fulfills the request.
 
 Start with the entry skill, [editorial](editorial.md), and this file. For a simple request load at most one matching genre. With no fit, work from the core. Follow the selected skill's load instructions when routing, reuse files already read, and load only destination guidance relevant to the request.
 
-Load [evidence](evidence.md) when verification, provenance, or a consequential evidence gap is part of the task. Load [review](review.md) for requested review or when the effort calls for reviewing a draft. Load [memory](memory.md) only when applying or managing author preferences or using approved stored context. A direct task with no such need uses the minimal set.
+Before drafting or revising, check both locations defined in [memory](memory.md#locations) for an approved profile. Load any approved profile you find as described there and apply the matching rules in precedence order. Observations never inform a draft. Use the memory instructions when managing preferences or applying other approved stored context.
+
+Load [evidence](evidence.md) when verification, provenance, or a consequential evidence gap is part of the task. Load [review](review.md) for requested review or when the effort calls for reviewing a draft. A direct task with no additional guidance to load uses the minimal set.
 
 For `draft`, self-check the deliverable against the request and apply the review criteria before returning it for author feedback. For `researched`, verify sources, obtain outline approval, then request independent editorial review before delivering. If fresh-context review is unavailable, report the actual review mode and leave independence unverified. For `publish`, use the additional instructions of the eligible skill.
 
