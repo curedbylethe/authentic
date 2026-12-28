@@ -27,7 +27,13 @@ cd /path/to/writing-project
 claude --add-dir "$guides"
 ```
 
-This [extends the workspace for this session](https://code.claude.com/docs/en/permissions), including normal editing permissions. The installer changes no permissions. In unattended runs include the same option before the prompt. Ask the skill to confirm it read both editorial and workflow guides. If you cannot extend the workspace, copy all nine skills into the project's empty `.claude/skills` directory instead.
+This [extends the workspace for this session](https://code.claude.com/docs/en/permissions), including normal editing permissions. The installer changes no permissions. For unattended runs, put `--` before the prompt. Otherwise `--add-dir` can consume the prompt as another directory.
+
+```sh
+claude -p --add-dir "$guides" -- "Use authentic to read its editorial and workflow guides. Confirm whether both guides loaded."
+```
+
+If you cannot extend the workspace, copy all nine skills into the project's empty `.claude/skills` directory instead.
 
 ### Discovery and removal
 
