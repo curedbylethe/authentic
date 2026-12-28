@@ -1,6 +1,6 @@
 ---
 name: authentic-proposal
-description: Draft proposals, RFCs, and decision documents stating the decision needed, options, known costs, risks, and unresolved unknowns.
+description: Use when the user asks for a proposal, RFC, or decision document. States the decision needed, options, known costs, risks, and unknowns.
 license: MIT
 ---
 

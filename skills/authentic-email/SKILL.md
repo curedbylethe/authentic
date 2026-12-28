@@ -1,6 +1,6 @@
 ---
 name: authentic-email
-description: Draft professional and personal email replies and messages handling recipients, reply chains, tone, open questions, and privacy.
+description: Use when the user asks to write, answer, or reply to an email, client, colleague, or message, however short. Handles recipients, reply chains, tone, open questions, and privacy.
 license: MIT
 ---
 

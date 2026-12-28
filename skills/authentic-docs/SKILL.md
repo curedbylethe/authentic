@@ -1,6 +1,6 @@
 ---
 name: authentic-docs
-description: Write and update documentation, READMEs, and technical guides verified against actual project code, paths, and commands.
+description: Use when the user asks to write or update documentation, a README, or a technical guide. Verifies the text against the actual project code, paths, and commands.
 license: MIT
 ---
 

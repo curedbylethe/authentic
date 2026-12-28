@@ -1,6 +1,6 @@
 ---
 name: authentic-rewrite
-description: Revise an existing draft within one declared scope. Edit a section, make a light pass, insert material, restructure, or diagnose without changes.
+description: Use when the user asks to edit, tighten, shorten, or restructure an existing draft or one section of it. Works within one declared scope and leaves the rest unchanged.
 license: MIT
 ---
 

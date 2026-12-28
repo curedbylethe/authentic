@@ -1,6 +1,6 @@
 ---
 name: authentic
-description: Help with writing when the form or intent is open, or route a clear writing, review, revision, or voice request to the matching Authentic skill. Draft directly when no specialized skill fits.
+description: Use for any request to write or improve prose when no other Authentic skill fits, including short pieces such as captions, bios, and announcements. Routes writing, review, revision, and voice requests to the matching Authentic skill.
 license: MIT
 ---
 

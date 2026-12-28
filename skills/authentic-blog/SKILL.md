@@ -1,6 +1,6 @@
 ---
 name: authentic-blog
-description: Write and revise articles, essays, and technical retrospectives. Deliver reviewed Markdown, verify sources for factual work, and package for publication on explicit request. Also handles blog analysis, planning, and localization.
+description: Use when the user asks to write, revise, plan, analyze, or localize a blog post, article, essay, or technical retrospective. Delivers reviewed Markdown, verifies sources for factual work, and packages for publication only on explicit request.
 license: MIT
 ---
 
