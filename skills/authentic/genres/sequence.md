@@ -1,23 +1,21 @@
-# Sequence Genre
-
-Stub defining short connected posts that each stand alone.
+# Sequence
 
 ## Purpose
 
-Present a multi-part idea across ordered short posts without losing clarity per post.
+Develop an idea across connected short posts.
 
 ## What the reader needs
 
-One distinct idea per post, clear continuity, and self-contained meaning.
+A point in each post and enough context to understand it when encountered separately.
 
 ## Usual shape
 
-Opening post stating the thread point, numbered standalone points, and concise close.
+Establish the subject in the first post. Give each subsequent post one observation, step, or example. Add transitions where the relationship would otherwise be unclear. End when the idea reaches its useful conclusion.
 
 ## Common failures
 
-Leaving fragments meaningless alone or padding to hit an arbitrary post count.
+Breaking a sentence or argument where the reader needs it most. Repeating the opening in every post. Adding posts solely to fit a predetermined count.
 
 ## When to break the pattern
 
-When a single short post communicates the whole point cleanly.
+Use compact numbering when sequence matters, such as ordered instructions. If the material fits in one post, use one.

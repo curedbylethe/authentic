@@ -1,23 +1,21 @@
-# Tutorial Genre
-
-Stub defining the rhetorical structure for reproducible step-by-step instruction with verification.
+# Tutorial
 
 ## Purpose
 
-Guide a reader to a concrete result they can reproduce.
+Lead the reader to a result they can reproduce.
 
 ## What the reader needs
 
-Prerequisites, ordered steps, expected results, and recovery hints.
+The outcome, prerequisites, a starting state, and a way to confirm progress without guessing.
 
 ## Usual shape
 
-Outcome statement, setup, numbered steps with checks, and next step.
+Show what success looks like. Order steps by dependency and identify where commands run. After an important step, show an observable check. End with the resulting state and enough cleanup or recovery information to repeat the example.
 
 ## Common failures
 
-Skipping prerequisites, hiding assumptions, or omitting verification steps.
+Hidden setup, steps that depend on the author's machine, and outputs a reader cannot distinguish from errors. Long reference sections interrupting the procedure.
 
 ## When to break the pattern
 
-When experienced readers only need a quick reference path.
+Offer a branch when a supported environment requires a different step. Put a warning before a consequential action, where the reader can still act on it.

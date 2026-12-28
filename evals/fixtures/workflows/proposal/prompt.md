@@ -1,0 +1,1 @@
+Use authentic-proposal to prepare a decision memo for the infrastructure lead. We can keep the in-house runner, which currently costs $800 a month, or pilot a hosted runner for the Linux builds. The hosted runner's price and onboarding date are unknown. The pilot could reduce maintenance, but we have yet to test cache compatibility.

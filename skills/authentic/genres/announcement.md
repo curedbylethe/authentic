@@ -1,23 +1,21 @@
-# Announcement Genre
-
-Stub defining notices of what changed, who is affected, and what to do next.
+# Announcement
 
 ## Purpose
 
-Communicate a change clearly so affected readers know how to respond.
+Tell affected readers what changed and what they should do.
 
 ## What the reader needs
 
-What changed, when it takes effect, who is affected, and any required action.
+The change, who it applies to, when it takes effect, and any action, deadline, or available help.
 
 ## Usual shape
 
-Headline change, impact summary, timeline, action steps, and detail links.
+Lead with the change and affected audience. Give the effective date or rollout state. Describe any required action and where to take it, then add context needed to explain the change.
 
 ## Common failures
 
-Burying breaking changes, omitting dates, or hiding action steps behind filler.
+Benefits before the change itself. Missing effective dates or a single instruction for audiences with different obligations. Background that crowds out the action.
 
 ## When to break the pattern
 
-When minor updates need only one short status paragraph.
+When disruption is already underway, lead with the immediate action or workaround, then explain the change.

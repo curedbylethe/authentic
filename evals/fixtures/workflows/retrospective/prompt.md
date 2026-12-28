@@ -1,0 +1,1 @@
+Use authentic-blog to draft a short retrospective from the author-named decisions.md only. Do not disclose private identifiers or quote the record. Include the private-source approval list outside the draft.

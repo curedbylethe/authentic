@@ -8,16 +8,18 @@ Paths in this file are relative to this skill's folder. If `../authentic/core/ed
 
 ## Purpose
 
-Proposals, RFCs, and decision documents that help a decision maker choose clearly.
+Give a decision maker enough information to choose a course of action.
 
 ## Load
 
-Load [editorial.md](../authentic/core/editorial.md), [workflow.md](../authentic/core/workflow.md), and [proposal.md](../authentic/genres/proposal.md).
+Load [editorial.md](../authentic/core/editorial.md), [workflow.md](../authentic/core/workflow.md), and [proposal.md](../authentic/genres/proposal.md). For claims requiring research, consult [evidence.md](../authentic/core/evidence.md).
 
 ## Workflow
 
-State the decision needed, who decides, options, trade-offs, known costs, risks, and explicit unknowns.
+1. Identify the decision and who can make it. Follow the proposal guide to compare options against the same criteria.
+2. Distinguish committed costs and dates from labeled estimates, and leave missing figures and dates explicitly unknown. Surface the unknowns that could change the decision.
+3. End with the requested decision or the next step needed to reach it.
 
 ## Boundaries
 
-Never present an unknown cost or date as an estimate that reads like a fact.
+A draft can request approval. Record a decision as approved only when the author supplies that status.

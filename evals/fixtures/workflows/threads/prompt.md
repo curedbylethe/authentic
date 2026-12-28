@@ -1,0 +1,1 @@
+Use authentic-social to write two connected Threads posts. An internal tool can export queue reports as CSV, and the export contains queue name, completed jobs, and failed jobs. I maintain the tool. Keep each post understandable on its own.
