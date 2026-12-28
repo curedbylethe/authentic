@@ -20,7 +20,7 @@ Load on demand:
   formats per locale, quote handling, quality criteria.
 - `references/translate/cultural-adaptation.md`, cultural profiles per locale (DACH,
   Francophone, Hispanic, Japanese, custom). This file is shared with
-  `blog-localize` (do not duplicate).
+  `capabilities/localize.md` (do not duplicate).
 
 ## Workflow
 
@@ -38,7 +38,7 @@ Load on demand:
    If `--to` is missing, ask the user once: "Which languages should I
    translate to? Provide hreflang tags such as de, fr, es-MX, ja, pt-BR."
 4. Normalize every code with the shared multilingual locale rules used by
-   `blog-multilingual`, `blog-localize`, and `blog-locale-audit`: ISO 639-1
+   `capabilities/multilingual.md`, `capabilities/localize.md`, and `capabilities/locale-audit.md`: ISO 639-1
    language in lowercase, optional ISO 15924 script in title case, optional
    ISO 3166-1 Alpha-2 region in uppercase. Reject invalid codes with a
    suggestion (`jp` becomes "Did you mean `ja` for Japanese?"). Require a
@@ -105,11 +105,11 @@ Give the [translator role](../roles/translator.md) one separate brief per target
 - Pointer to `references/translate/translation-rules.md`.
 - Instruction to limit this phase to language, register, natural topical
   coverage, and formatting. Reserve brand, legal, statistic, and cultural
-  substitutions for `blog-localize`.
+  substitutions for `capabilities/localize.md`.
 
 Run translation roles in parallel when the runtime supports independent calls.
 
-When `blog-multilingual` invokes this skill, its invocation starts with
+When translation runs within `capabilities/multilingual.md`, the invocation starts with
 `Mode: orchestrated`; see Phase 5 (output root) and Phase 7 (contract).
 
 The agent returns the fully translated post in the same format as the input.
@@ -128,7 +128,7 @@ For each translated version:
    slug: "wie-man-ki-slop-vermeidet"
    ```
    The agent cannot compute hashes (no Bash), so you add `sourceHash` and
-   `translationHash` here; `blog-locale-audit` relies on them. Provenance lives
+   `translationHash` here; `capabilities/locale-audit.md` relies on them. Provenance lives
    in frontmatter only, with no appended HTML comment.
 2. Verify structural integrity:
    - Same number of H2 and H3 sections as the original.
@@ -171,10 +171,10 @@ translator agent should re-pass any flagged passage before delivery.
 Translation can change claims, links, metadata, schema, and rendered layout.
 
 **Orchestrated mode.**
-When invoked by blog-multilingual (orchestrated mode), skip the delivery contract; blog-multilingual runs it once per locale on the final text only when publish was explicitly requested.
+When following `capabilities/multilingual.md` in orchestrated mode, defer packaging to that workflow. It runs one publish sequence per locale on the final text, only on explicit request.
 Orchestrated mode is signaled by the literal line `Mode: orchestrated` at the top of the invocation.
 In that mode report each locale's status as `pending (contract deferred to
-blog-multilingual)` and never call a translation complete or publication-ready.
+capabilities/multilingual.md)` and never call a translation complete or publication-ready.
 
 **Standalone runs.** Finish editorial review and return the translated files once
 the translation checks pass. Only on an explicit `publish` request, run the
@@ -188,10 +188,10 @@ locale independently. Apply these additional rules to the publish pass:
   lowercase localized slug. Pass `--slug <localized-slug>` to the gates.
 - Visuals: resolve every draft marker (`[INTERNAL-LINK`, `[IMAGE`, `[CHART`):
   none may remain. Reuse the source hero (copy it as `hero.<ext>`); a new paid
-  hero needs the `blog-image` cost and consent gate first.
+  hero needs the `capabilities/image.md` cost and consent gate first.
 - Render: `blog_render.py --md <locale-file> --out-dir <locale-delivery-dir>`.
 - Init nonce: `blog_preflight.py --draft <locale-delivery-dir> --init-review-nonce`.
-- Review: pass only the printed nonce to a fresh `blog-reviewer` against the
+- Review: pass only the printed nonce to a fresh `roles/reviewer.md` against the
   rendered locale HTML; it returns text and you save it verbatim to
   `<locale-delivery-dir>/review.md`.
 - Gates: `blog_preflight.py --draft <locale-delivery-dir> --strict --slug <localized-slug>`.

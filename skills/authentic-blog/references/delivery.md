@@ -18,13 +18,13 @@ failing repair loop.
 
 1. Stage the reviewed Markdown at `D/S.md`. Add the required publish frontmatter and resolve draft markers in step 2.
 2. Prepare visuals:
-   - Hero: keep a valid local hero (a real image of at least 1200x630, the size Gate 2 enforces, named lowercase `hero.<ext>`); otherwise run `python3 "$BLOG_SCRIPT_DIR/generate_hero.py" --topic '<title>' --tags '<tags>' --out "$D"` or use `blog-image`. Run it without `--allow-paid` by default: a Gemini key is then ignored and the script uses its free rungs. Add `--allow-paid` only after the `blog-image` cost and consent gate approved the paid call. `blog-write` produces one hero, in this step. Record provider, model ID, prompt, license and attribution.
+   - Hero: keep a valid local hero (a real image of at least 1200x630, the size Gate 2 enforces, named lowercase `hero.<ext>`); otherwise run `python3 "$BLOG_SCRIPT_DIR/generate_hero.py" --topic '<title>' --tags '<tags>' --out "$D"` or use `capabilities/image.md`. Run it without `--allow-paid` by default: a Gemini key is then ignored and the script uses its free rungs. Add `--allow-paid` only after the `capabilities/image.md` cost and consent gate approved the paid call. `SKILL.md` produces one hero, in this step. Record provider, model ID, prompt, license and attribution.
    - Pass title and tags as separate argument values. Do not interpolate them into a shell command.
-   - Charts: run `blog-chart` for each `[CHART]` marker and embed the SVG in a `<figure>`.
+   - Charts: follow `capabilities/chart.md` for each `[CHART]` marker and embed the SVG in a `<figure>`.
    - Internal links: replace each `[INTERNAL-LINK]` with a real link to a page that exists, or remove the marker and keep the plain text.
    - Images: replace each `[IMAGE]` with a local file in `D`, or remove it.
    - Attribution: if `hero-credit.txt` names a license that needs visible credit (CC BY, BY-SA, or a stock license that asks for it), add the credit line to the article's Sources section or the hero caption. The renderer does not publish it.
-   - Optional: `blog-seo` on the resolved `S.md`, then `blog_hygiene.py --md "$D/S.md" --apply` on the markdown only, never on rendered files.
+   - Optional: `roles/seo.md` on the resolved `S.md`, then `blog_hygiene.py --md "$D/S.md" --apply` on the markdown only, never on rendered files.
    - Confirm no marker remains: search `S.md` for `[INTERNAL-LINK`, `[IMAGE` and `[CHART`.
 3. Render: `python3 "$BLOG_SCRIPT_DIR/blog_render.py" --md "$D/S.md" --out-dir "$D"`.
 4. Init nonce: `NONCE=$(python3 "$BLOG_SCRIPT_DIR/blog_preflight.py" --init-review-nonce --draft "$D")`.

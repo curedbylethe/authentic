@@ -19,7 +19,7 @@ directory.
 | 1. Capability Discovery | Required publish tools and the reviewer role are available | Pass if a free hero path exists (valid local hero, stock key, or reachable Openverse); pass with a warning if only paid paths exist (Banana MCP tool, Gemini key; both need cost consent); block only if there is no hero path, or if the reviewer role is missing | `scripts/blog_preflight.py --gate 1` |
 | 2. Format Completeness | `.md` + `.html` + `.pdf` + `hero.(png\|jpg\|jpeg\|webp)` present and valid; no draft placeholders; HTML source hash matches the `.md` | Block on any missing or invalid artifact | `scripts/blog_render.py` renders `.html` and `.pdf`; `scripts/generate_hero.py` emits `hero.<ext>` |
 | 3. Visual Verification | Rendered HTML has no SVG overflow, no console errors, valid JSON-LD | Block on any defect; preserve screenshots | `scripts/blog_preflight.py --gate 3` via `patchright` |
-| 4. Content Review | `blog-reviewer` scores ≥ 90/100 AND zero P0 issues, with a matching nonce and no edits to the draft after the nonce was issued | Block + iterate | `roles/reviewer.md` (now blocking) |
+| 4. Content Review | `roles/reviewer.md` scores ≥ 90/100 AND zero P0 issues, with a matching nonce and no edits to the draft after the nonce was issued | Block + iterate | `roles/reviewer.md` (now blocking) |
 | 5. Asset + Link Integrity | Every image resolves, external links return 2xx or safety-validated 3xx (or an exact documented 403/405 exception), schema validates | Block on invalid assets, failed links or inconsistent schema wordCount | `scripts/blog_preflight.py --gate 5` |
 
 All gates run sequentially inside step 6 of the canonical delivery sequence below. First failure halts the chain and triggers the iteration loop. Successful drafts ship with `preflight-report.json` + `review.md` + `preview/*.png` in the draft folder.
@@ -49,15 +49,15 @@ That command only clears the counter; it runs no gates.
    Gemini key is then ignored and the script uses the free rungs (a valid hero
    already in `D`, then stock keys, then Openverse). A hero is valid only if it
    is a real image of at least 1200×630, the size Gate 2 enforces, named lowercase `hero.<ext>`. Add `--allow-paid` only
-   after the `blog-image` cost and consent gate approved the paid Gemini call;
+   after the `capabilities/image.md` cost and consent gate approved the paid Gemini call;
    that route also needs `GOOGLE_AI_API_KEY` or `GEMINI_API_KEY`. The script
    keeps the first valid `hero.*`, removes invalid siblings, and replaces a
    too-small or broken one; a symlinked `hero.*` stops the script, and
    `--replace` swaps the hero and `hero-credit.txt` together.
-   Charts: the `blog-chart` skill, embedded as inline SVG.
+   Charts: follow `capabilities/chart.md` and embed the result as inline SVG.
    Internal links: replaced with real links, or the marker removed. Images:
    replaced with local files in `D`, or removed. No marker may remain after this
-   step. An optional `blog-seo` pass runs here, on the resolved `S.md`, and its
+   step. An optional `roles/seo.md` pass runs here, on the resolved `S.md`, and its
    fixes go into `S.md` before step 3. The optional hygiene helper also belongs
    here: run `blog_hygiene.py --md "$D/S.md" --apply` on the markdown only, never
    on rendered files.
@@ -131,12 +131,12 @@ Runs once after the packaging folder exists on explicit `publish` requests, befo
 - **Env vars present**: `GOOGLE_AI_API_KEY` or `GEMINI_API_KEY`, `UNSPLASH_ACCESS_KEY`, `PEXELS_API_KEY`, `PIXABAY_API_KEY`. Key names only; values never read or logged.
 - **Optional Python deps**: `patchright`, `weasyprint`, `google-genai`, `requests`. Probed via `importlib.util.find_spec()`.
 - **Project-root context files**: `BRAND.md`, `VOICE.md`, `DISCOURSE.md`, looked up in the user's project root. Loaded only via the trusted installed `../authentic/scripts/load_context.py` helper.
-- **Roles available**: `blog-reviewer` is mandatory; `blog-researcher`, `blog-writer`, `blog-seo`, `blog-translator` are optional.
+- **Roles available**: `roles/reviewer.md` is mandatory; `roles/researcher.md`, `roles/writer.md`, `roles/seo.md`, `roles/translator.md` are optional.
 - **Helper scripts present**: `../authentic/scripts/load_context.py`, `scripts/analyze_blog.py` (presence only; Gate 1 does not run them).
 
 ### Failure modes
 
-- **Hero paths**: Gate 1 reports every path it finds in `capabilities.json` under `hero_paths`. Free paths: a valid local hero (a real image of at least 1200×630, the size Gate 2 enforces, named lowercase `hero.<ext>`; `png`, `jpg`, `jpeg` or `webp`), a stock API key, or a reachable Openverse (probed whenever no other free path exists). Paid paths: the Banana MCP tool and a Gemini key; both need consent through the `blog-image` cost gate (and `--allow-paid` for `generate_hero.py`).
+- **Hero paths**: Gate 1 reports every path it finds in `capabilities.json` under `hero_paths`. Free paths: a valid local hero (a real image of at least 1200×630, the size Gate 2 enforces, named lowercase `hero.<ext>`; `png`, `jpg`, `jpeg` or `webp`), a stock API key, or a reachable Openverse (probed whenever no other free path exists). Paid paths: the Banana MCP tool and a Gemini key; both need consent through the `capabilities/image.md` cost gate (and `--allow-paid` for `generate_hero.py`).
 - **Free path available**: PASS.
 - **Only paid paths available**: PASS with a warning; the hero step needs the user's cost consent.
 - **No hero path at all** (neither free nor paid): BLOCK with explicit setup instructions.
@@ -258,8 +258,8 @@ the numeric score and are never machine-enforced as evidence of AI authorship.
 
 Tried in order. First success wins. Skip steps for capabilities not available per Gate 1's `capabilities.json`.
 
-1. **Banana MCP** (`nanobanana-mcp` loaded as a tool, not just declared in `.mcp.json`; paid, so only after the `blog-image` cost consent): call its `gemini_generate_image` tool with an optimized six-component prompt (Subject + Action + Context + Composition + Lighting + Style) targeting 1200×630.
-2. **Direct Gemini API** (`GOOGLE_AI_API_KEY` or `GEMINI_API_KEY` present, MCP not loaded, and `generate_hero.py` run with `--allow-paid` after the `blog-image` consent gate): call the `google-genai` SDK with the default image model and fallback order that `generate_hero.py --help` and the `blog-image` skill's Gemini model reference currently document; this contract does not pin a model ID. See `https://ai.google.dev/gemini-api/docs/image-generation`.
+1. **Banana MCP** (`nanobanana-mcp` loaded as a tool, not just declared in `.mcp.json`; paid, so only after the `capabilities/image.md` cost consent): call its `gemini_generate_image` tool with an optimized six-component prompt (Subject + Action + Context + Composition + Lighting + Style) targeting 1200×630.
+2. **Direct Gemini API** (`GOOGLE_AI_API_KEY` or `GEMINI_API_KEY` present, MCP not loaded, and `generate_hero.py` run with `--allow-paid` after the `capabilities/image.md` consent gate): call the `google-genai` SDK with the default image model and fallback order that `generate_hero.py --help` and the Gemini model reference in `capabilities/image.md` currently document; this contract does not pin a model ID. See `https://ai.google.dev/gemini-api/docs/image-generation`.
 3. **Premium stock APIs** (`UNSPLASH_ACCESS_KEY`, `PEXELS_API_KEY`, or `PIXABAY_API_KEY` present): search via the official API using post title + top tags as query. Do not scrape or construct raw CDN URLs. Capture each source's license metadata and attribution requirements, download the asset locally, and write `hero-credit.txt`. Unsplash, Pexels, and Pixabay use their own licenses; do not treat them as CC sources.
 4. **Openverse public API** (no key required): `GET https://api.openverse.org/v1/images/?q=<query>&aspect_ratio=wide&license=cc0,by,by-sa` (the licenses `generate_hero.py` sends, with `size=large` and `page_size=10`). Pick the top relevance match with complete attribution. Always download to `hero.<ext>` plus `hero-credit.txt` for CC attribution. CC BY and BY-SA images require visible attribution, and the renderer does not publish it: the orchestrator must add the credit line from `hero-credit.txt` to the article's Sources section or the hero caption in `S.md` (step 2) before the render. The same applies to any stock image whose license asks for credit.
 5. **Block with clear error**: "Hero image required but no generation path available. Configure Banana MCP, set GOOGLE_AI_API_KEY or GEMINI_API_KEY and pass --allow-paid once the user approves the cost, set an UNSPLASH/PEXELS/PIXABAY key, or place a 1200×630 hero.png in the draft folder manually." A symlinked `hero.*` in the draft folder also stops `generate_hero.py` before it writes, deletes or spends anything.
@@ -283,7 +283,7 @@ themselves; that would risk infinite loops if two sub-skills disagree.
 2. **Fix, keyed to the failing gate:**
    - Gate 2 missing, invalid or placeholder artifact: fix the source `.md` (or resolve the marker), then re-enter at step 2 or 3.
    - Gate 3 visual fail: adjust the content or layout (for example shrink the SVG inner area, wrap long labels), then re-enter at step 3.
-   - Gate 4 score below 90: re-dispatch `blog-writer` with the reviewer report as input and an instruction to fix the lowest-scoring category first.
+   - Gate 4 score below 90: re-dispatch `roles/writer.md` with the reviewer report as input and an instruction to fix the lowest-scoring category first.
    - Gate 4 P0 issue: re-dispatch with a targeted instruction for that specific P0.
    - Gate 4 "draft changed after the review nonce was issued": no content fix is needed; re-render, re-init the nonce and re-review.
    - Gate 5 404: re-dispatch with instruction to remove or replace the broken URL.

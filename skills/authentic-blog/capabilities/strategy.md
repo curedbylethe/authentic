@@ -188,7 +188,7 @@ Set quality standards that all blog content must meet:
 ### Content Quality Standards
 | Metric | Target | Measured By |
 |--------|--------|-------------|
-| Blog quality score | 90+ to deliver a new post (`blog-write` gate); 80+ as a planning goal for existing posts | `authentic-blog analyze` |
+| Blog quality score | 90+ to deliver a new post (`SKILL.md` gate); 80+ as a planning goal for existing posts | `authentic-blog analyze` |
 | Editorial trust | Named author and sufficient claim-level support | Manual review |
 | AI citation readiness | Evidence-backed claims + purpose fit + entity clarity | `authentic-blog analyze` |
 | Visual support | Charts and images where they add information gain | Asset count and editorial review |
@@ -197,7 +197,7 @@ Set quality standards that all blog content must meet:
 | Completeness | Intent-dependent depth without padding | Editorial review |
 ```
 
-Every post should be scored before publishing. New posts from `blog-write`
+Every post should be scored before publishing. New posts from `SKILL.md`
 must reach 90 to be delivered. For existing posts, 80 or higher is a planning
 goal for the back catalog, not a delivery rule or audit floor: use it to rank
 which posts to revise first. The audit buckets stay as defined (70-89 is Good;

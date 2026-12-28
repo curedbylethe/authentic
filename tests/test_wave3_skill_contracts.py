@@ -97,8 +97,8 @@ def test_discourse_does_not_overwrite_silently() -> None:
 
 def test_locale_skills_integrate_with_one_contract_run_per_locale() -> None:
     sentence = (
-        "When invoked by blog-multilingual (orchestrated mode), skip the delivery "
-        "contract; blog-multilingual runs it once per locale on the final text only when publish was explicitly requested."
+        "When following `capabilities/multilingual.md` in orchestrated mode, defer packaging "
+        "to that workflow. It runs one publish sequence per locale on the final text, only on explicit request."
     )
     assert sentence in _skill("blog-localize")
     audit = _flat("blog-locale-audit")

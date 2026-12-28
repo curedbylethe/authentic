@@ -252,7 +252,7 @@ For top landing pages: `python3 "$BLOG_SKILLS_DIR/scripts/google/run.py" ga4_rep
 
 YouTube research can add useful, relevant media and distribution context. Any
 third-party visibility correlation is observational, not a Google ranking or
-citation requirement. Free, API key only. Used by blog-write and blog-rewrite
+citation requirement. Free, API key only. Used by SKILL.md and capabilities/rewrite.md
 for video embedding.
 
 ### `authentic-blog google youtube <query>`
@@ -325,7 +325,7 @@ HTML; tell the user and let them decide whether to install the libraries.
 
 ## Rate Limits, Integration & Templates
 
-Read `references/google/rate-limits-quotas.md` for full per-minute/per-day quotas and backoff management (key GSC Search Analytics quota: `1,200 QPM per site and per user; 40,000 QPM per project | 30M QPD per project`; URL Inspection: 2,000 QPD/site; YouTube `search.list`: 100 calls/day). Internally callable by `blog-seo-check` (PSI/CrUX), `blog-rewrite` (NLP entities), `blog-geo` (GSC), `blog-audit` (batch CWV/indexation), and `blog-write`/`blog-rewrite` (YouTube); falls back gracefully when credentials are absent.
+Read `references/google/rate-limits-quotas.md` for full per-minute/per-day quotas and backoff management (key GSC Search Analytics quota: `1,200 QPM per site and per user; 40,000 QPM per project | 30M QPD per project`; URL Inspection: 2,000 QPD/site; YouTube `search.list`: 100 calls/day). Internally callable by `capabilities/seo-check.md` (PSI/CrUX), `capabilities/rewrite.md` (NLP entities), `capabilities/geo.md` (GSC), `capabilities/audit.md` (batch CWV/indexation), and `SKILL.md`/`capabilities/rewrite.md` (YouTube); falls back gracefully when credentials are absent.
 
 Bundled report templates (keep unavailable account data marked `SKIPPED`; never fabricate estimates): `assets/templates/cwv-audit-report.md`, `assets/templates/gsc-performance-report.md`, `assets/templates/indexation-status-report.md`.
 

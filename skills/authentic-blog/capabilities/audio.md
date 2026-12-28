@@ -46,7 +46,7 @@ This skill spends the user's Google AI credit and writes audio files.
 ## Prerequisites
 
 - Python 3.11+; the explicit setup action owns the managed venv
-- `GOOGLE_AI_API_KEY` or `GEMINI_API_KEY` environment variable (`GOOGLE_AI_API_KEY` is the one blog-image uses; the audio script accepts either)
+- `GOOGLE_AI_API_KEY` or `GEMINI_API_KEY` environment variable (`GOOGLE_AI_API_KEY` is the one capabilities/image.md uses; the audio script accepts either)
 - FFmpeg (for WAV-to-MP3 conversion; falls back to WAV if missing). Never install it implicitly; tell the user and let them install it
 
 ## Persistent runtime directory
@@ -118,7 +118,7 @@ if [ -n "${GOOGLE_AI_API_KEY:-}" ] || [ -n "${GEMINI_API_KEY:-}" ]; then echo "A
 For `authentic-blog audio setup`:
 
 1. Check that `GOOGLE_AI_API_KEY` or `GEMINI_API_KEY` is set in the environment
-2. If blog-image uses project `.mcp.json`, confirm the referenced env var is exported
+2. If capabilities/image.md uses project `.mcp.json`, confirm the referenced env var is exported
 3. If not, guide user to https://aistudio.google.com/apikey
 4. With the user's yes, create or refresh the managed environment. This is the
    only step that installs dependencies:
@@ -276,9 +276,9 @@ Present the result to the user:
 Insert the audio player after the introduction (below the first H2) or at the
 very top of the article with a label: "Listen to this article" or "Audio version".
 
-## Use from blog-write
+## Use from SKILL.md
 
-`blog-write` does not call this skill. The orchestrator may offer audio after
+`SKILL.md` does not call this skill. The orchestrator may offer audio after
 delivery, and never runs it without the consent gate above. If the key is
 missing or the user declines, return one skip line for "Fallbacks and skips"
 and carry on without audio.

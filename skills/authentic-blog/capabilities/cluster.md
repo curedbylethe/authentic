@@ -21,8 +21,8 @@ keyword. Three layers: Semantic Clustering (the brain), Cluster Architecture
 |---------|--------------|
 | `authentic-blog cluster` | Interactive. Asks whether to plan or execute. |
 | `authentic-blog cluster plan <seed-keyword>` | SERP-based semantic analysis. Outputs cluster plan + map. |
-| `authentic-blog cluster plan --from strategy [path]` | Imports existing `blog-strategy` cluster build plan and validates against SERP data. |
-| `authentic-blog cluster execute [path-to-plan]` | Sequential `blog-write` calls with cluster context and auto-interlinks. |
+| `authentic-blog cluster plan --from strategy [path]` | Imports existing `capabilities/strategy.md` cluster build plan and validates against SERP data. |
+| `authentic-blog cluster execute [path-to-plan]` | Sequential `SKILL.md` calls with cluster context and auto-interlinks. |
 
 ## Key references (load on demand)
 
@@ -87,7 +87,7 @@ Show a summary table of clusters and posts, total interlinks, estimated words, a
 
 ## Strategy Import: `authentic-blog cluster plan --from strategy [path]`
 
-Bridges `blog-strategy` output into a cluster plan.
+Bridges `capabilities/strategy.md` output into a cluster plan.
 
 1. Locate strategy output. Scan the current directory (or the user-specified path) for a file containing a `Cluster Build Plan` table with the columns `# | Spoke Topic | Template | Target Keyword | Word Count | Internal Links` (the format produced by `authentic-blog strategy`).
 2. Parse the table. Extract the pillar row (marked `P`), the spoke rows, template assignments, target keywords, word counts, and link relationships.
@@ -129,7 +129,7 @@ The yes covers exactly N heroes; never regenerate in a loop. Report each
 fallback or skip (a stock hero, a skipped post) as one line under
 "Fallbacks and skips" in the final report.
 
-Construct the cluster context block (full schema in `references/cluster/execution-workflow.md`) and prepend it to the topic prompt when you invoke the `blog-write` skill directly (not through a Task). The context tells `blog-write` the cluster name, the post's role (pillar or spoke), the primary and secondary keywords, the chosen template, the optional length estimate, the list of already-written posts (link to these), the list of upcoming posts (use `[INTERNAL-LINK]` placeholders), and the linking requirements for this post.
+Construct the cluster context block (full schema in `references/cluster/execution-workflow.md`) and prepend it to the topic prompt when following the writing workflow in `SKILL.md`. The context tells `SKILL.md` the cluster name, the post's role (pillar or spoke), the primary and secondary keywords, the chosen template, the optional length estimate, the list of already-written posts (link to these), the list of upcoming posts (use `[INTERNAL-LINK]` placeholders), and the linking requirements for this post.
 
 **Evidence provenance propagation.** The cluster context includes this directive
 for every spoke and the pillar: "Keep material claims traceable to sources that
@@ -196,7 +196,7 @@ case explicitly:
 
 If an editorial blocker cannot be resolved, or a requested publish gate fails, stop the batch immediately. Save progress, mark the failed post and all remaining posts as skipped, and tell the user to inspect or retry the failed post manually before continuing. Do not keep generating 5 to 15 posts after a quality failure, because that can create scaled-content-abuse risk.
 
-If `blog-write` fails before content is generated because of a timeout or runtime error, log the failure in the scorecard and stop unless the user explicitly resumes after checking the cause.
+If `SKILL.md` fails before content is generated because of a timeout or runtime error, log the failure in the scorecard and stop unless the user explicitly resumes after checking the cause.
 
 If the user cancels mid-execution, save progress and note completed posts. On the next `authentic-blog cluster execute`, detect already-written files and resume from the next unwritten post.
 
@@ -205,7 +205,7 @@ If the user cancels mid-execution, save progress and note completed posts. On th
 After all attempted posts complete, produce a markdown scorecard covering:
 
 - Per-post status (written, failed, skipped) with file path and word count.
-- Explicit publish only: per-post quality score (invoke `blog-analyze` on each post, one at a time) and the cluster average.
+- Explicit publish only: per-post quality score (invoke `capabilities/analyze.md` on each post, one at a time) and the cluster average.
 - Explicit publish only: cluster cohesion score: a 0 to 100 composite of link reciprocity, intent diversity, template diversity, and keyword coverage (formula in `references/cluster/execution-workflow.md`).
 - Internal-link audit: outgoing and incoming counts per post, orphan flags, unresolved `[INTERNAL-LINK]` markers.
 - Cannibalization check: any two posts sharing primary keyword, or any pair with greater than 70% keyword overlap. Recommend running `authentic-blog cannibalization` for a deeper pass.
@@ -221,4 +221,4 @@ Return a concise summary with totals, scorecard path (`cluster-scorecard.md`), a
 
 - **Plan gates:** block execution if any two posts share a primary keyword; warn on fewer than 2 clusters of 2+ posts, fewer than 2 distinct intents, or fewer than 2 incoming links per post; treat word-count estimates and template diversity as advisory only.
 - **Error handling:** narrow seeds >50 variants or offer small-cluster mode (<5 variants); without web search, emit draft plan only and require confirmation/imported data; validate `cluster-plan.json` syntax with line numbers; stop on unresolved editorial blockers or failures in explicitly requested packaging (Step 6) and preserve completed posts for resume on cancel.
-- **Scope:** unlike `blog-strategy` (high-level pillars), `blog-calendar` (scheduling), `blog-cannibalization` (post-hoc overlap check), or single-post `blog-write`/`blog-outline`, `blog-cluster` owns SERP-validated cluster planning and coordinated multi-post execution.
+- **Scope:** unlike `capabilities/strategy.md` (high-level pillars), `capabilities/calendar.md` (scheduling), `capabilities/cannibalization.md` (post-hoc overlap check), or single-post `SKILL.md`/`capabilities/outline.md`, `capabilities/cluster.md` owns SERP-validated cluster planning and coordinated multi-post execution.

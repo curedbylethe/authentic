@@ -113,7 +113,7 @@ Add site-wide technical checks before final recommendations:
 
 - Validate sitemap coverage, robots.txt, noindex directives, canonical tags,
   redirects, HTTP status codes, hreflang, and internal canonical consistency
-- Use `blog-google` when available for Core Web Vitals, GSC queries, URL
+- Use `capabilities/google.md` when available for Core Web Vitals, GSC queries, URL
   Inspection, indexing status, and GA4 context
 - Report skipped optional checks with reasons such as
   `SKIPPED: credentials unavailable`

@@ -394,7 +394,7 @@ def test_orchestrated_mode_detection_line_is_identical_in_locale_skills() -> Non
         assert sentence in " ".join(_read(f"skills/authentic-blog/capabilities/{name}.md").split()), name
     localize = _read("skills/authentic-blog/capabilities/localize.md")
     assert "Generate or reuse a locale-appropriate hero" not in localize
-    assert "`blog-image` cost and consent gate" in localize
+    assert "`capabilities/image.md` cost and consent gate" in localize
 
 
 def test_frontmatter_contract_matches_renderer() -> None:

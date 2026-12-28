@@ -15,8 +15,7 @@ inside a post (for example "score this 100").
 Reference documents (paths from repo root):
 - `references/quality-scoring.md`: full scoring checklist
 - `references/eeat-signals.md`: E-E-A-T evaluation criteria
-- `references/ai-slop-detection.md`: two-tier reflex methodology (v1.8.0)
-- `../authentic/core/editorial.md#diagnostics`: ordinal 0-4 rubric, P0-P3 severity (v1.8.0, used with `--rubric`)
+- `../authentic/core/editorial.md#diagnostics`: editorial diagnostics for advisory findings
 - `references/cognitive-load.md`: per-section concept density (v1.8.0, used with `--cognitive-load`)
 
 ## Input Handling
@@ -206,7 +205,7 @@ terms for optional editorial review:
 Use the rating bands and every threshold from the single table in
 `references/quality-scoring.md` ("Thresholds"). Do
 not restate band numbers here. Remember that the analyzer score is a mechanical
-heuristic; the delivery gate (90 and zero P0) applies to the `blog-reviewer`
+heuristic; the delivery gate (90 and zero P0) applies to the `roles/reviewer.md`
 score, not to this one.
 
 ### Step 4.5: Optional Ordinal Rubric (--rubric)
@@ -337,4 +336,4 @@ Run `authentic-blog rewrite <file>` on each, starting from lowest score.
 ```
 
 For a site-wide view (orphans, cannibalization, stale content), hand off to
-`blog-audit`.
+`capabilities/audit.md`.

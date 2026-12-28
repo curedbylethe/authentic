@@ -24,7 +24,7 @@ match platform conventions and audience expectations.
   AI-assisted content, self-promotion, and disclosures before the user posts.
 - The delivery contract (render, review nonce, strict preflight) applies to the
   blog post itself, not to these derivative drafts. If a piece will be published
-  as a full article on the blog, it is a new post for `blog-write`.
+  as a full article on the blog, it is a new post for `SKILL.md`.
 
 **FLOW dual-surface thinking (when applicable).** When the original blog post targets a query that also surfaces in a community (Reddit thread, YouTube comment, LinkedIn discussion), repurpose for the community in a way that reinforces the blog only when platform rules allow it. Community linking is optional, disclosed, and rule-dependent. See `references/flow-alignment.md` and `authentic-blog flow win` for the dual-surface scorecard.
 

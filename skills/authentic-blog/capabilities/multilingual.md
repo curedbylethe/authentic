@@ -22,9 +22,9 @@ Invoked internally by this orchestrator:
 
 | Component | Source | Required |
 |-----------|--------|----------|
-| `blog-write` | claude-blog (this plugin) | Yes |
-| `blog-translate` | claude-blog (this plugin) | Yes |
-| `blog-localize` | claude-blog (this plugin) | Yes (when `--localize` is on, default) |
+| `SKILL.md` | claude-blog (this plugin) | Yes |
+| `capabilities/translate.md` | claude-blog (this plugin) | Yes |
+| `capabilities/localize.md` | claude-blog (this plugin) | Yes (when `--localize` is on, default) |
 | `seo-hreflang` | claude-seo (sibling plugin) | No, falls back to a self-contained generator |
 
 If `seo-hreflang` is not installed, the orchestrator emits hreflang tags using
@@ -57,7 +57,7 @@ in `<source>` first, then translated."
 
 1. Parse arguments. Extract topic, target languages, source, format.
 2. Validate each language code with the shared multilingual locale rules used
-   by `blog-translate`, `blog-localize`, and `blog-locale-audit`: ISO 639-1
+   by `capabilities/translate.md`, `capabilities/localize.md`, and `capabilities/locale-audit.md`: ISO 639-1
    language in lowercase, optional ISO 15924 script in title case, optional
    ISO 3166-1 Alpha-2 region in uppercase. Google's localized-versions
    documentation (https://developers.google.com/search/docs/specialty/international/localized-versions,
@@ -98,15 +98,15 @@ Progress: `Phase 2: Original written, multilingual/{source-lang}/{slug}.{ext}`
 
 ### Phase 3: Translate to All Target Languages
 
-For each target language, invoke `blog-translate`:
+For each target language, read and follow `capabilities/translate.md`:
 
 - Input: the original blog post produced in Phase 2.
 - Target: the specific language code.
 - Mode: orchestrated. Put the literal line `Mode: orchestrated` at the top of
-  the invocation. In orchestrated mode `blog-translate` skips its own delivery
+  the invocation. In orchestrated mode `capabilities/translate.md` skips its own delivery
   contract (see its Phase 7); this orchestrator runs it once in Phase 6 only on an explicit `publish` request.
 - Invoke the skill from this orchestrator, one language at a time, never inside
-  an agent: `blog-translate` starts its own `blog-translator` agents, and an
+  an agent: the translation workflow may delegate using `roles/translator.md`, and an
   agent cannot start another agent.
 
 Save translations to `multilingual/{lang}/{localized-slug}.{ext}`.
@@ -116,13 +116,13 @@ Progress: `Phase 3: Translating to [lang] ([X]/[N])` per language, then
 
 ### Phase 4: Cultural Adaptation
 
-If `--no-localize` is NOT set, invoke `blog-localize` for every translated
+If `--no-localize` is NOT set, follow `capabilities/localize.md` for every translated
 post:
 
 - Input: the translated blog post.
 - Locale: the target language or region code.
 - Mode: orchestrated. Put the literal line `Mode: orchestrated` at the top of
-  the invocation. In orchestrated mode `blog-localize` skips its own delivery
+  the invocation. In orchestrated mode `capabilities/localize.md` skips its own delivery
   contract; this orchestrator runs it once in Phase 6 only on an explicit `publish` request.
 - Invoke one language at a time from this orchestrator (matching Phase 3) so
   file backups and path checks never race across locales.
@@ -301,11 +301,11 @@ independently. Multilingual-specific rules:
   its lowercase localized slug. Pass `--slug <localized-slug>` to the gates.
 - Visuals: resolve every draft marker (`[INTERNAL-LINK`, `[IMAGE`, `[CHART`):
   none may remain. Reuse the source hero by copying it as `hero.<ext>`; a new
-  locale-specific hero is a paid call and needs the `blog-image` cost and
+  locale-specific hero is a paid call and needs the `capabilities/image.md` cost and
   consent gate first.
 - Render: `blog_render.py --md <locale-file> --out-dir <locale-delivery-dir>`.
 - Init nonce: `blog_preflight.py --draft <locale-delivery-dir> --init-review-nonce`.
-- Review: pass only the printed nonce to a fresh `blog-reviewer` invocation
+- Review: pass only the printed nonce to a fresh `roles/reviewer.md` invocation
   against the rendered locale HTML; it returns text and you save it verbatim to
   `<locale-delivery-dir>/review.md`.
 - Gates: `blog_preflight.py --draft <locale-delivery-dir> --strict --slug <localized-slug>`.
@@ -372,7 +372,7 @@ diagnostic without calling the whole set complete.
 
 | Scenario | Action |
 |----------|--------|
-| `blog-write` missing | Error: "This skill requires `blog-write`. Reinstall claude-blog." |
+| Bundled workflow missing | Reinstall the complete Authentic skill set. |
 | One translation fails | Complete the rest, report partial results, suggest a retry command |
 | Source language equals a target | Skip that target, log a notice |
 | Bare `es`, `pt`, or `zh` target | Ask which market (`es-ES`, `es-MX`, `pt-BR`, `pt-PT`, `zh-Hans`, `zh-Hant`) or require an explicit neutral mode |

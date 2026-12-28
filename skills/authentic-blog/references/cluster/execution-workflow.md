@@ -2,7 +2,7 @@
 
 Use reviewed Markdown by default. Steps for visual generation, rendering, scoring, and delivery gates apply only to an explicit publish packaging request.
 
-> Reference document for `blog-cluster`. Loaded on demand during Execute Phase.
+> Reference document for `capabilities/cluster.md`. Loaded on demand during Execute Phase.
 
 ## Execution order
 
@@ -37,10 +37,10 @@ Seed: "AI marketing for small business" (3 clusters, 1 pillar + 7 spokes)
 8. [A3]  ChatGPT for Small Business Marketing: 12 Practical Use Cases
 ```
 
-## Context injection per `blog-write` call
+## Context injection per `SKILL.md` call
 
 The key innovation of this skill is the **cluster context block** prepended
-to every `blog-write` invocation. It tells the writer exactly how this post
+to every `SKILL.md` invocation. It tells the writer exactly how this post
 fits into the larger structure and forces autonomous (headless) operation.
 
 ### Context block format
@@ -55,7 +55,7 @@ POSITION: Post <N> of <total> in execution queue
 
 PRIMARY KEYWORD: <keyword>
 SECONDARY KEYWORDS: <keyword1>, <keyword2>, <keyword3>
-TEMPLATE: <template-type from blog-write template list>
+TEMPLATE: <template-type from SKILL.md template list>
 WORD COUNT TARGET: <N> words
 
 --- ALREADY WRITTEN (LINK TO THESE) ---
@@ -93,9 +93,9 @@ filename before Markdown delivery or packaging. Markers never reach a delivered 
 (Topic prompt continues below.)
 ```
 
-### How `blog-write` consumes the context
+### How `SKILL.md` consumes the context
 
-The cluster context is prepended to the topic prompt. `blog-write` treats
+The cluster context is prepended to the topic prompt. `SKILL.md` treats
 topic, linking, and metadata requirements as constraints and follows the requested effort from `SKILL.md`. Length remains an optional planning estimate:
 
 1. PRIMARY KEYWORD becomes the main SEO target.
@@ -111,7 +111,7 @@ topic, linking, and metadata requirements as constraints and follows the request
 ### Cluster metadata frontmatter
 
 Every post in the cluster receives this frontmatter block in addition to the
-standard `blog-write` frontmatter:
+standard `SKILL.md` frontmatter:
 
 ```yaml
 cluster: "<seed-keyword>"
@@ -123,7 +123,7 @@ cluster_position: "<N>/<total>"
 ## Backward link injection (after each post)
 
 A post that passed the delivery contract is frozen: editing its markdown
-invalidates the HTML, PDF, review nonce, and gates. After `blog-write`
+invalidates the HTML, PDF, review nonce, and gates. After `SKILL.md`
 completes for a post:
 
 1. Compare the plan's `links_from` for the just-written post against the
@@ -169,8 +169,8 @@ separate `authentic-blog image` call.
 
 | Scenario | Behavior |
 |----------|----------|
-| `blog-write` returns an error or times out | Log the failure with reason. Mark this post as `failed` in the scorecard. Stop the batch unless the user explicitly resumes. |
-| `blog-write` has an unresolved editorial blocker or fails an explicit publish gate | Log the gate that failed, keep the file as `<slug>.draft.md`, mark remaining posts as skipped, and stop the batch. |
+| `SKILL.md` returns an error or times out | Log the failure with reason. Mark this post as `failed` in the scorecard. Stop the batch unless the user explicitly resumes. |
+| `SKILL.md` has an unresolved editorial blocker or fails an explicit publish gate | Log the gate that failed, keep the file as `<slug>.draft.md`, mark remaining posts as skipped, and stop the batch. |
 | Required hero for an explicit publish request cannot be produced | The contract requires a hero: mark the post `failed`, stop the batch, and offer `HERO: stock-only`. |
 | User cancels mid-execution | Save progress. On next `authentic-blog cluster execute`, scan the directory for already-written files and resume from the next unwritten post. Note the resume in the scorecard. |
 | Filesystem write fails | Abort execution, log the OS error, mark remaining posts as skipped, and do not retry automatically. |
@@ -261,4 +261,4 @@ If a previous execution was interrupted:
 ```
 
 Slug rules: lowercase, hyphens only, no special characters. Match
-`blog-write`'s default slug convention so the two skills agree on filenames.
+`SKILL.md`'s default slug convention so the two skills agree on filenames.

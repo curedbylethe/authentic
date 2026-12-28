@@ -46,7 +46,7 @@ python3 "$BLOG_SCRIPT_DIR/content_decay.py" current.json previous.json --format 
 ```
 
 The script accepts JSON lists of page rows with `page` or `url`, `clicks`, and
-`impressions`. It also accepts the object shape returned by `blog-google` when
+`impressions`. It also accepts the object shape returned by `capabilities/google.md` when
 the rows are under a top-level `rows` key.
 
 ## Optional Live GSC Export
@@ -59,7 +59,7 @@ standalone use with no override, omit the variable and keep its existing
 default; never execute an unresolved placeholder or derive a root from CWD.
 
 For live data, confirm the Search Console property with the user, then use
-`authentic-blog google gsc` or the underlying `blog-google` command to create each
+the Search Console workflow in `capabilities/google.md` to create each
 period export (read-only queries), and run the offline analyzer:
 
 ```bash
@@ -117,6 +117,6 @@ dates, URLs, redirects, or deleting pages.
 
 ## Cross-references
 
-Use `blog-google` to collect Search Console exports when live credentials are
-available. Use `blog-rewrite` after decay detection when the recommended action
+Use `capabilities/google.md` to collect Search Console exports when live credentials are
+available. Use `capabilities/rewrite.md` after decay detection when the recommended action
 is refresh/update content and the page is worth improving.

@@ -121,7 +121,7 @@ python3 "$NOTEBOOKLM_RUN" auth_manager.py status
 - If authenticated: proceed with the query
 - If not authenticated: inform user and guide to setup:
   "Gemini Notebook (NotebookLM) requires Google login. Run `authentic-blog notebooklm setup` to authenticate."
-- **When called internally** (from blog-write or blog-researcher): return a one-line
+- **When called internally** (from SKILL.md or roles/researcher.md): return a one-line
   fallback note (what, why) and no error if not authenticated, for the caller's final summary. Never block the writing workflow.
 
 ## Setup Workflow
@@ -238,7 +238,7 @@ python3 "$NOTEBOOKLM_RUN" notebook_manager.py remove --id notebook-id
 python3 "$NOTEBOOKLM_RUN" notebook_manager.py stats
 ```
 
-## Internal integration boundary (for blog-write / blog-researcher)
+## Internal integration boundary (for SKILL.md / roles/researcher.md)
 
 This skill's `ask_question.py` interface is a local browser-automation
 adapter, not an official Gemini Notebook developer API. As of the 2026-10-07 review,
@@ -247,7 +247,7 @@ this review did not establish an official public developer API for this
 integration. Keep the feature optional, preserve the visible-login boundary,
 and never cite a private notebook URL as public evidence.
 
-When the orchestrator invokes this skill for blog-write or blog-researcher research (the orchestrator runs it itself; `blog-researcher` has no Skill or Bash tool):
+When the orchestrator invokes this skill for SKILL.md or roles/researcher.md research (the orchestrator runs it itself; `roles/researcher.md` has no Skill or Bash tool):
 
 **Input** (provided by calling skill):
 - `question`: Research question relevant to the blog topic
@@ -272,7 +272,7 @@ When the orchestrator invokes this skill for blog-write or blog-researcher resea
 
 **Graceful fallback:** If auth is missing or query fails, return immediately
 with no error and a one-line fallback note for the caller's final summary. The calling workflow continues with web search-based research.
-Never block blog-write or blog-rewrite because NotebookLM is unavailable.
+Never block SKILL.md or capabilities/rewrite.md because NotebookLM is unavailable.
 
 ## Data Storage
 

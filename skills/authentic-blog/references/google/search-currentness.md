@@ -138,7 +138,7 @@ worldwide. Check the account for its actual available data:
 - Individual queries are not shown. Query groups with an impression share
   appear in the Insights report, rolling out to a subset of properties first.
 - No supported Search Console API endpoint is documented for this dedicated
-  view. The blog-google command must report `SKIPPED` or unavailable and direct
+  view. Report `SKIPPED` or unavailable and direct
   the user to the Search Console UI rather than synthesize data.
 
 Standard Search Analytics totals continue to include AI-feature activity under

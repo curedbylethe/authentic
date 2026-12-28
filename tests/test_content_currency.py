@@ -63,15 +63,9 @@ def test_helpful_content_authorship_guidance_is_present() -> None:
     assert "2026-10-05" in _read(REFS / "quality-scoring.md")
 
 
-def test_subject_led_patterns_are_described_and_referenced() -> None:
-    slop = _read(REFS / "ai-slop-detection.md")
-    assert "Subject-led sentence patterns" in slop
-    assert "unproven" in slop
-    for path in (
-        ROOT / "skills/authentic-blog/roles/writer.md",
-        ROOT / "skills/authentic-blog/roles/reviewer.md",
-    ):
-        assert "ubject-led sentence patterns" in _read(path), path
+def test_editorial_roles_reference_shared_diagnostics() -> None:
+    for name in ("writer", "reviewer"):
+        assert "../authentic/core/editorial.md#diagnostics" in _read(BLOG / "roles" / f"{name}.md")
 
 
 def test_sub_skill_fallbacks_are_reported_not_silent() -> None:

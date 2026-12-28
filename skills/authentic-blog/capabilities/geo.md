@@ -290,7 +290,7 @@ This is an internal editorial heuristic, not a calibrated probability.
 Run `authentic-blog analyze <file>` for full content quality scoring.
 ```
 
-### Optional: Search Performance Context (blog-google)
+### Optional: Search Performance Context (capabilities/google.md)
 
 Before these Google calls, load `capabilities/google.md`
 for runtime guidance. Propagate the same absolute `CLAUDE_BLOG_RUNTIME_DIR`
@@ -299,7 +299,7 @@ resolved `${CLAUDE_PLUGIN_DATA}/claude-blog-runtime` path explicitly. For
 standalone use with no override, omit the variable and keep its existing
 default; never execute an unresolved placeholder or derive a root from CWD.
 
-If blog-google credentials include Tier 1 (GSC) and the post has a published URL:
+If capabilities/google.md credentials include Tier 1 (GSC) and the post has a published URL:
 
 Resolve `BLOG_SKILLS_DIR="<absolute-skill-dir>"`
 and reject it unless it is absolute.

@@ -12,7 +12,7 @@ the `blog` skill section "Auto-loaded Project-Root Context" (and its
 
 Takes a translated blog post and performs cultural adaptation so the result
 feels like it was written for the target market, not translated into it.
-This is the layer above `blog-translate`: it replaces examples, adjusts
+This is the layer above `capabilities/translate.md`: it replaces examples, adjusts
 tone, swaps references, and localizes the entire reading experience.
 
 > Adapted from `claude-blog-multilingual` by Chris Mueller (Pro Hub Challenge,
@@ -26,7 +26,7 @@ tone, swaps references, and localizes the entire reading experience.
 
 ## When to Use
 
-- Right after `blog-translate` produces a base translation.
+- Right after `capabilities/translate.md` produces a base translation.
 - When existing translated content reads like "translated from English".
 - When targeting a specific market, not just a language.
 - When content needs local statistics, examples, and brand references.
@@ -36,7 +36,7 @@ tone, swaps references, and localizes the entire reading experience.
 ### Phase 1: Locale Understanding
 
 1. Parse the locale code with the shared multilingual locale rules used by
-   `blog-translate`, `blog-multilingual`, and `blog-locale-audit`: ISO 639-1
+   `capabilities/translate.md`, `capabilities/multilingual.md`, and `capabilities/locale-audit.md`: ISO 639-1
    language in lowercase, optional ISO 15924 script in title case, optional
    ISO 3166-1 Alpha-2 region in uppercase. Accept full codes (`de-DE`,
    `fr-CA`, `es-MX`, `pt-BR`, `zh-Hant`) and unambiguous plain language codes
@@ -175,7 +175,7 @@ This skill does not give legal advice.
    author did not explicitly request `publish`, return the reviewed locale
    draft and adaptations summary. Give editorial observations without scores.
    For explicit standalone publish requests, continue below.
-   When invoked by blog-multilingual (orchestrated mode), skip the delivery contract; blog-multilingual runs it once per locale on the final text only when publish was explicitly requested.
+   When following `capabilities/multilingual.md` in orchestrated mode, defer packaging to that workflow. It runs one publish sequence per locale on the final text, only on explicit request.
    Orchestrated mode is signaled by the literal line `Mode: orchestrated` at the top of the invocation.
    When this skill runs standalone, it is the last text change for the locale,
    so run the canonical sequence in
@@ -191,10 +191,10 @@ This skill does not give legal advice.
    - Resolve every draft marker (`[INTERNAL-LINK`, `[IMAGE`, `[CHART`): none may
      remain. Reuse the source hero by copying it as `hero.<ext>` into the staging
      directory; a new locale-specific hero is a paid call and needs the
-     `blog-image` cost and consent gate first.
+     `capabilities/image.md` cost and consent gate first.
    - Render with `blog_render.py --md <localized-file> --out-dir <locale-delivery-dir>`,
      run `blog_preflight.py --draft <locale-delivery-dir> --init-review-nonce`
-     and pass the printed nonce to a fresh `blog-reviewer` invocation against
+     and pass the printed nonce to a fresh `roles/reviewer.md` invocation against
      the rendered locale HTML (it returns text; save it verbatim to
      `<locale-delivery-dir>/review.md`), then run
      `blog_preflight.py --draft <locale-delivery-dir> --strict --slug <localized-slug>`.
@@ -236,7 +236,7 @@ This skill does not give legal advice.
    - [Optional adaptations not applied]
 
    ### Delivery contract (publish only)
-   - Score: [N]/100 (or "deferred to blog-multilingual" in orchestrated mode)
+   - Score: [N]/100 (or "deferred to the multilingual workflow" in orchestrated mode)
    - P0: zero
    - Nonce: verified
    - Preflight: [report path]

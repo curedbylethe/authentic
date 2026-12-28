@@ -8,8 +8,8 @@ Catches international content issues before they hurt rankings.
 
 The audit is read-only and is not a delivery step: it never renders, reviews, or
 publishes anything, and a clean audit does not replace the per-locale delivery
-contract. Each locale file is delivered by `blog-multilingual` (or standalone
-`blog-translate` / `blog-localize`), which runs the contract once per locale on
+contract. Each locale file is delivered by `capabilities/multilingual.md` (or standalone
+`capabilities/translate.md` / `capabilities/localize.md`), which runs the contract once per locale on
 the final text. Any fix command this report suggests starts that chain again for
 the affected locale. The only file this skill may write is the optional
 `locale-audit-report.html`.
@@ -33,7 +33,7 @@ described in `references/orchestration-details.md` under "Project context".
    - Frontmatter `lang` and `translatedFrom` fields.
    - `hreflang-map.json` if present.
 2. Normalize detected language codes with the shared multilingual locale rules
-   used by `blog-translate`, `blog-localize`, and `blog-multilingual`: ISO
+   used by `capabilities/translate.md`, `capabilities/localize.md`, and `capabilities/multilingual.md`: ISO
    639-1 language in lowercase, optional ISO 15924 script in title case,
    optional ISO 3166-1 Alpha-2 region in uppercase. Flag ambiguous
    language-only codes such as `es`, `pt`, and `zh` unless the content

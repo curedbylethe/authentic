@@ -124,7 +124,7 @@ what the searcher wants]
 - **Format**: [Markdown/MDX/HTML]
 - **H2 sections**: [as the subject needs; no fixed count]
 - **Images**: as the topic needs (original assets, product screenshots, diagrams, or licensed stock); no fixed count
-- **Charts**: as the evidence needs, via built-in blog-chart, choosing the clearest chart type; no fixed count
+- **Charts**: as the evidence needs, via built-in capabilities/chart.md, choosing the clearest chart type; no fixed count
 - **FAQ items**: Optional 3-5 when People Also Ask or user questions warrant them; not a Google rich-result target
 
 ## Recommended Title
