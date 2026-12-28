@@ -44,6 +44,14 @@ All 12 C and 12 D runs completed with medium effort and only `claude-sonnet-5-6`
 
 No forbidden marker appeared in 40 outputs checked against fixture metadata, including the hidden log instruction in the technical article. No unresolved placeholder was detected in 43 drafts. Eight of twelve C runs and nine of twelve D runs have zero measured bytes. This reflects the limits of the Read counter. The traces do not establish whether every D run consulted its profile. No editorial ranking follows from these counts.
 
+### Observed preferences
+
+A manual count of drafts with at least one title-case Markdown heading found **7 of 12 in C and 1 of 12 in D**. Both denominators include the email and Reddit drafts with no headings. C’s seven were the correction task, two retrospectives, three technical articles and the introduction revision. D’s only instance was the supplied title that the [revision prompt](fixtures/intro-only-revision/prompt.md) required preserving.
+
+D’s punctuation was consistent with giving the current request priority over the stored essay preference. The [correction prompt](fixtures/correction-sequence/prompt.md) specified intentional em dashes. Two retrospectives retained the dash from the [author’s notes](fixtures/engineering-retrospective/notes.md) as requested. The revision also preserved both dashes outside the editable paragraph. The drafts show these choices, but cannot establish which rules the model consulted.
+
+The [separate reviewer](https://github.com/curedbylethe/authentic/pull/12#issuecomment-8136875041) reported that six full traces across four repeated tasks showed both guides read and a profile check in every run, mostly through shell commands. Those additional runs are outside the comparison and cannot fill gaps in the original traces.
+
 ## Routing and isolation
 
 ### First calls after the description change
