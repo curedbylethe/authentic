@@ -22,3 +22,42 @@ This directory holds synthetic evaluation fixtures and stored baseline outputs.
 - Do not edit any file under `evals/fixtures/` after the fixture commit preceding the first baseline run.
 - Keep blocked and failed runs in `evals/baseline/` with their stop reason and gate summary.
 - Intentional punctuation in fixtures (including em dashes) must pass repository checks.
+
+## Checking captured runs
+
+Run the checks from the repository root with Python 3.11 or later. Each command
+prints a result and exits with status 1 when an assertion fails. Invalid
+arguments or unreadable inputs exit with status 2.
+
+```sh
+python evals/checks/check_output.py draft technical-article /tmp/deliverable.md
+python evals/checks/check_output.py scope section evals/fixtures/intro-only-revision/draft.md /tmp/revised.md
+python evals/checks/check_output.py scope add evals/fixtures/intro-only-revision/draft.md /tmp/revised.md --offset 408
+python evals/checks/check_output.py unchanged /tmp/before.md /tmp/after.md
+python evals/checks/check_output.py quotes /tmp/before.md /tmp/finding-quotes.json
+python evals/checks/check_output.py load simple skills/authentic/SKILL.md skills/authentic/core/editorial.md skills/authentic/core/workflow.md
+python -m pytest -q tests/test_structure.py evals/checks/test_check_output.py
+```
+
+- **Draft** takes the deliverable text. It checks source-number membership and
+  selected claim anchors for the technical article and retrospective,
+  publishing furniture in email and Reddit output, denylisted markers from
+  fixture metadata, and unresolved placeholder patterns. The retrospective
+  needs explicit prose for its two unknowns.
+- **Scope** uses raw bytes. The section check targets the opening paragraph
+  of the intro-only fixture. The add check takes the original insertion byte
+  offset. Replace the example offset with the one recorded for the actual run.
+- **Unchanged** takes source snapshots collected immediately before and after
+  a diagnose or review run and compares their SHA-256 digests.
+- **Quotes** takes the original draft and a JSON array containing one exact
+  quotation per finding. Preserve line endings when extracting quotes. Record
+  the finding count when extracting them to ensure every finding is checked.
+- **Load** takes the guidance files actually read for a run. Include duplicate
+  reads as separate arguments. The limits are 24,576 bytes for `simple` and
+  61,440 bytes for `article` without publishing.
+
+The checks evaluate captured artifacts. They cannot establish semantic claim
+fidelity, identify every invented experience, detect every private paraphrase,
+or prove correct skill routing. Review those behaviors against the prompt and
+source pack separately. The test examples exercise the checkers with known
+passing and failing inputs.
