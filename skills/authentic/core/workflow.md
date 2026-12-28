@@ -30,11 +30,23 @@ For documentation, items 4 and 5 swap. Unapproved observations never apply.
 
 ## Revision scopes
 
-Definitions of `section`, `light`, `add`, `full`, and `diagnose` editing boundaries.
+Set one scope before editing. Use the narrowest scope that fulfills the request. If the intended boundary is unclear and a wrong guess risks rework, ask before making changes.
+
+| Scope | Allowed change |
+| --- | --- |
+| `section` | Replace only the named section or passage. Preserve every byte outside it. |
+| `light` | Fix errors and clarity problems with the smallest wording changes. Keep intentional punctuation, first-person claims, voice, and meaning. |
+| `add` | Insert the requested material at the agreed location. Preserve all original bytes before and after the insertion. |
+| `full` | Restructure within the author's meaning and explicit constraints. Preserve supported claims and the author's perspective. |
+| `diagnose` | Hand off to editorial review. Make no changes. |
 
 ## Load rules
 
-Minimal file-loading order for each workflow and effort level.
+Start with the entry skill, [editorial](editorial.md), and this file. For a simple request load at most one matching genre. With no fit, work from the core. Follow the selected skill's load instructions when routing, reuse files already read, and load only destination guidance relevant to the request.
+
+Load [evidence](evidence.md) when verification, provenance, or a consequential evidence gap is part of the task. Load [review](review.md) for requested review or when the effort calls for reviewing a draft. Load [memory](memory.md) only when applying or managing author preferences or using approved stored context. A direct task with no such need uses the minimal set.
+
+For `draft`, self-check the deliverable against the request and apply the review criteria before returning it for author feedback. For `researched`, verify sources, obtain outline approval, then request independent editorial review before delivering. If fresh-context review is unavailable, report the actual review mode and leave independence unverified. For `publish`, use the additional instructions of the eligible skill.
 
 ## Private sources and correspondence
 

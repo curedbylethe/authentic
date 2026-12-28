@@ -113,7 +113,15 @@ def _check_direction(source_rel: str, target_rel: str, owner_skill_dir: str | No
 def _check_forbidden(rel: str, text: str) -> list[str]:
     errors: list[str] = []
     for label, pattern in FORBIDDEN_TERMS:
-        if pattern.search(text):
+        candidate = text
+        if label == "Claude":
+            # The exact project credit identifies the source project, not the runtime.
+            candidate = re.sub(
+                r"(?m)^(## Attribution\n\nAdapted from )\*\*claude-blog\*\*(?= by AgriciDaniel \(MIT License\))",
+                r"\1",
+                text,
+            )
+        if pattern.search(candidate):
             errors.append(f"{rel}: forbidden term {label!r}")
     return errors
 
@@ -364,6 +372,14 @@ def test_fails_on_forbidden_term(tmp_path: Path, term: str) -> None:
     essay.write_text(essay.read_text(encoding="utf-8") + f"\nAvoid {term} leakage.\n", encoding="utf-8")
     errors = validate_structure(repo)
     assert any(f"forbidden term {term!r}" in e for e in errors)
+
+
+def test_project_credit_does_not_allow_runtime_names() -> None:
+    core_path = "skills/authentic/core/editorial.md"
+    credit = "## Attribution\n\nAdapted from **claude-blog** by AgriciDaniel (MIT License)."
+    assert _check_forbidden(core_path, credit) == []
+    assert _check_forbidden(core_path, credit + " Use Claude.")
+    assert _check_forbidden(core_path, "Use **claude-blog** as the runtime.")
 
 
 def test_fails_on_oversized_file_and_descriptions(tmp_path: Path) -> None:

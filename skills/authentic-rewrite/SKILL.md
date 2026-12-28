@@ -1,6 +1,6 @@
 ---
 name: authentic-rewrite
-description: Revise existing drafts within a declared scope (section, light, add, full, or diagnose) while preserving text and voice outside scope.
+description: Revise an existing draft within one declared scope. Edit a section, make a light pass, insert material, restructure, or diagnose without changes.
 license: MIT
 ---
 
@@ -8,16 +8,21 @@ Paths in this file are relative to this skill's folder. If `../authentic/core/ed
 
 ## Purpose
 
-Targeted revision governed by one declared editing scope.
+Improve an existing draft while preserving the author's intent and everything outside the requested scope.
 
 ## Load
 
-Load [editorial.md](../authentic/core/editorial.md) and [workflow.md](../authentic/core/workflow.md).
+Read [editorial](../authentic/core/editorial.md) and [workflow](../authentic/core/workflow.md). Follow their load rules for any additional material.
 
 ## Workflow
 
-Declare one scope (`section`, `light`, `add`, `full`, or `diagnose`) before editing; route `diagnose` to read-only review.
+1. Resolve the requested target and declare one scope from the workflow: `section`, `light`, `add`, `full`, or `diagnose`. For `diagnose`, route by name to `authentic-review` before editing. If it is unavailable, apply the [review core](../authentic/core/review.md) in place.
+2. Identify what works before revising. Preserve the author's useful insights, verified first-hand claims, perspective, and any effective references or visuals. Change wording and rhythm only to serve the request. Keep intentional em dashes, other punctuation, and contractions during a light pass.
+3. For a file, read the original bytes before determining the replacement span or insertion offset. For `section`, splice the revised span between the original prefix and suffix. For `add`, splice the insertion between the original prefix and suffix at the same offset. Include separators inside the new bytes. Preserve the source encoding, line endings, and final newline outside the edit. Avoid a whole-file formatter or text-mode round trip.
+4. Compare the output prefix and suffix against the original before writing or returning the result. For pasted text, return the requested replacement or insertion when that satisfies the request. Otherwise preserve all text outside the change as supplied and disclose any byte-level check you could not perform. Check that the edit accomplishes the requested change without adding unsupported claims.
 
 ## Boundaries
 
-Keep text outside `section` and `add` scopes byte-identical and preserve intentional author punctuation in `light` rewrites.
+`section` and `add` require byte identity outside the target. Under `light`, keep the author's wording wherever possible. `full` still preserves meaning and evidence. `diagnose` changes no file.
+
+Adapted from **claude-blog** by AgriciDaniel (MIT License).
