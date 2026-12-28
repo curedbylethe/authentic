@@ -44,7 +44,8 @@ def private_directory(path: Path) -> None:
 
 def write_new(path: Path, content: bytes) -> None:
     """Create one private file, refusing to replace an existing entry."""
-    fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+    flags = os.O_WRONLY | os.O_CREAT | os.O_EXCL | getattr(os, "O_BINARY", 0)
+    fd = os.open(path, flags, 0o600)
     try:
         with os.fdopen(fd, "wb") as stream:
             stream.write(content)

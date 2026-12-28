@@ -74,7 +74,8 @@ def read_sample(path: Path) -> str:
     """Read bounded UTF-8 data from a regular file and enforce sample origin."""
     if path.is_symlink():
         raise ValueError("refusing symlinked sample")
-    flags = os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_NONBLOCK", 0)
+    flags = os.O_RDONLY | getattr(os, "O_BINARY", 0)
+    flags |= getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_NONBLOCK", 0)
     with os.fdopen(os.open(path, flags), "rb") as stream:
         info = os.fstat(stream.fileno())
         if not stat.S_ISREG(info.st_mode):
