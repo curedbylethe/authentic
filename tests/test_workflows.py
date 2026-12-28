@@ -48,6 +48,13 @@ def test_skill_load_references(name):
     assert not re.search(r"authentic-blog|/blog\b|blog-[\w-]+", instructions, re.I)
 
 
+def test_docs_requires_author_named_private_records():
+    instructions = skill("authentic-docs")
+    assert "Use only the engineering records the author names." in instructions
+    assert "ask which files to use" in instructions
+    assert "../authentic/core/workflow.md#private-sources-and-correspondence" in instructions
+
+
 @pytest.mark.parametrize(
     ("platform", "genre", "limit"),
     [("reddit", "discussion", 300), ("threads", "sequence", 500)],

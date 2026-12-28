@@ -12,7 +12,9 @@ Help readers use or understand a project.
 
 ## Load
 
-Load [editorial.md](../authentic/core/editorial.md) and [workflow.md](../authentic/core/workflow.md). Select [tutorial.md](../authentic/genres/tutorial.md) for a guided result or [reference.md](../authentic/genres/reference.md) for lookup and most READMEs. For author-named engineering records, apply the workflow's [Private sources and correspondence](../authentic/core/workflow.md#private-sources-and-correspondence) section.
+Load [editorial.md](../authentic/core/editorial.md) and [workflow.md](../authentic/core/workflow.md). Select [tutorial.md](../authentic/genres/tutorial.md) for a guided result or [reference.md](../authentic/genres/reference.md) for lookup and most READMEs.
+
+Use only the engineering records the author names. If the author asks to use engineering records without naming them, ask which files to use. Apply the workflow's [Private sources and correspondence](../authentic/core/workflow.md#private-sources-and-correspondence) section to the named records.
 
 ## Workflow
 
