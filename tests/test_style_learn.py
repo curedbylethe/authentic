@@ -1,8 +1,13 @@
-"""Tests for the copied shared style learning script."""
+"""Tests for the standalone author sample profiler."""
 
 import importlib.util
 import json
+import shutil
+import subprocess
+import sys
 from pathlib import Path
+
+import pytest
 
 ROOT = Path(__file__).resolve().parent.parent
 SCRIPT = ROOT / "skills" / "authentic" / "scripts" / "style_learn.py"
@@ -82,13 +87,9 @@ def test_learn_style_from_directory_includes_required_fields(tmp_path):
     assert profile["sentence_length"]["median_words"] > 0
     assert "burstiness_variance" in profile["sentence_length"]
     assert profile["vocabulary"]["ttr"] > 0
-    assert "transition_sentence_pct" in profile["rates"]
-    assert "passive_sentence_pct" in profile["rates"]
-    assert "ai_trigger_words_per_1k" in profile["rates"]
     assert "first_person_per_1k_words" in profile["rates"]
-    assert profile["paragraph_lengths"]["distribution"]["under_40"]["count"] >= 0
-    assert "question_ratio" in profile["headings"]
-    assert profile["tone_descriptors"]
+    assert profile["paragraph_lengths"]["paragraph_count"] > 0
+    assert "tone_descriptors" not in profile
 
 
 def test_warns_but_does_not_crash_below_minimum(tmp_path):
@@ -98,7 +99,7 @@ def test_warns_but_does_not_crash_below_minimum(tmp_path):
 
     assert profile["sample"]["post_count"] == 2
     assert profile["sample"]["warnings"] == [
-        "Only 2 sample post(s) supplied. Recommended minimum is 5."
+        "Only 2 sample(s) supplied. Recommended minimum is 5."
     ]
 
 
@@ -126,14 +127,15 @@ def test_unicode_corpus_produces_vocabulary_metrics(tmp_path):
     path = tmp_path / "unicode.md"
     path.write_text(_post("Кириллический пример", body), encoding="utf-8")
 
-    profile = style_learn.learn_style([tmp_path], min_posts=1)
+    (tmp_path / "another.md").write_text("Стратегия контента помогает авторам.", encoding="utf-8")
+    profile = style_learn.learn_style([tmp_path], min_posts=2)
 
     assert profile["vocabulary"]["total_words"] > 0
     assert profile["vocabulary"]["unique_words"] > 0
     assert any("стратегия" in item["phrase"] for item in profile["signature_phrases"])
 
 
-def test_empty_corpus_warns_and_skips_tone_descriptors(tmp_path):
+def test_empty_corpus_warns_without_proposing_a_rule(tmp_path):
     for index in range(2):
         path = tmp_path / f"empty-{index}.md"
         path.write_text("---\ntitle: Empty\n---\n\n", encoding="utf-8")
@@ -141,23 +143,22 @@ def test_empty_corpus_warns_and_skips_tone_descriptors(tmp_path):
     profile = style_learn.learn_style([tmp_path], min_posts=2)
 
     assert profile["vocabulary"]["total_words"] == 0
-    assert profile["tone_descriptors"] == []
+    assert profile["proposals"] == []
     assert profile["sample"]["warnings"] == [
-        "No analyzable words found in the sample corpus. Tone descriptors were skipped."
+        "No analyzable words found in the sample corpus."
     ]
 
 
-def test_markdown_render_is_voice_profile_block(tmp_path):
+def test_markdown_render_is_a_review_report(tmp_path):
     _write_posts(tmp_path, count=5)
     profile = style_learn.learn_style([tmp_path], min_posts=5)
 
     markdown = style_learn.render_markdown(profile)
 
-    assert "<!-- VOICE_PROFILE_START -->" in markdown
-    assert "## Learned Voice Profile" in markdown
+    assert "## Sample Style Observations" in markdown
     assert "Sentence length" in markdown
     assert "Signature Phrases" in markdown
-    assert "<!-- VOICE_PROFILE_END -->" in markdown
+    assert "Author approval is required" in markdown
 
 
 def test_cli_writes_json_profile(tmp_path):
@@ -169,7 +170,8 @@ def test_cli_writes_json_profile(tmp_path):
     assert exit_code == 0
     data = json.loads(output.read_text(encoding="utf-8"))
     assert data["sample"]["post_count"] == 5
-    assert "tone_descriptors" in data
+    assert "punctuation" in data
+    assert "tone_descriptors" not in data
 
 
 def test_cli_writes_markdown_profile_and_warns(tmp_path, capsys):
@@ -190,5 +192,86 @@ def test_cli_writes_markdown_profile_and_warns(tmp_path, capsys):
     captured = capsys.readouterr()
 
     assert exit_code == 0
-    assert "Warning: Only 2 sample post(s) supplied. Recommended minimum is 5." in captured.err
-    assert "## Learned Voice Profile" in output.read_text(encoding="utf-8")
+    assert "Warning: Only 2 sample(s) supplied. Recommended minimum is 5." in captured.err
+    assert "## Sample Style Observations" in output.read_text(encoding="utf-8")
+
+
+def test_signature_phrase_requires_three_uses_in_at_least_two_samples(tmp_path):
+    first = tmp_path / "first.md"
+    second = tmp_path / "second.md"
+    first.write_text("Queue workers. Queue workers. Queue workers. Cache hits.", encoding="utf-8")
+    second.write_text("Cache hits. Ordinary sentences.", encoding="utf-8")
+
+    assert style_learn.learn_style([first, second])["signature_phrases"] == []
+
+    second.write_text("Cache hits. Queue workers.", encoding="utf-8")
+    assert style_learn.learn_style([first, second])["signature_phrases"] == [
+        {"phrase": "queue workers", "count": 4, "samples": 2, "ngram_size": 2},
+    ]
+
+
+def test_punctuation_and_proposals_in_isolated_cli(tmp_path):
+    script = tmp_path / SCRIPT.name
+    shutil.copyfile(SCRIPT, script)
+    sample = tmp_path / "sample.md"
+    sample.write_text(
+        "---\nOrigin: author\nTitle: Metadata—discarded\n---\n"
+        "A range: 1–3; short-lived (usually)—and intentional.\n"
+        "\n> Someone else's punctuation—discarded.\n",
+        encoding="utf-8",
+    )
+    result = subprocess.run(
+        [sys.executable, "-I", str(script), "--min", "1", str(sample)],
+        cwd=tmp_path, capture_output=True, text=True, check=True,
+    )
+    report = json.loads(result.stdout)
+    assert report["punctuation"] == {
+        "em_dash": 1, "en_dash": 1, "hyphen": 1, "semicolon": 1, "colon": 1, "parentheses": 2,
+    }
+    assert len(report["proposals"]) == 1
+    assert "em dashes" in report["proposals"][0]["suggestion"]
+
+
+@pytest.mark.parametrize("header", ["Origin: agent\n", "---\norigin: 'mixed' # comment\n---\n"])
+def test_non_author_samples_are_refused(tmp_path, capsys, header):
+    source = tmp_path / "sample.md"
+    source.write_text(f"{header}\nPrivate input—must be excluded.", encoding="utf-8")
+    output = tmp_path / "report.json"
+
+    assert style_learn.main([str(source), "--output", str(output)]) == 1
+    captured = capsys.readouterr()
+    assert "only Origin: author samples can be analyzed" in captured.err
+    assert "Private input" not in (captured.err + captured.out)
+    assert not output.exists()
+
+
+def test_profiler_will_not_overwrite_an_approved_profile(tmp_path):
+    source = tmp_path / "author.md"
+    source.write_text("One statement—here.", encoding="utf-8")
+    memory = tmp_path / ".authentic"
+    memory.mkdir()
+    profile = memory / "profile.md"
+    profile.write_text("Approved rules", encoding="utf-8")
+
+    assert style_learn.main([str(source), "--output", str(profile)]) == 2
+    assert profile.read_text(encoding="utf-8") == "Approved rules"
+
+
+def test_directory_collection_skips_memory_deliveries_and_correspondence(tmp_path):
+    memory = tmp_path / ".authentic"
+    samples = memory / "samples"
+    samples.mkdir(parents=True)
+    sample = samples / "author.md"
+    sample.write_text("Origin: author\n\nA genuine sample.", encoding="utf-8")
+    piece = memory / "pieces" / "test"
+    piece.mkdir(parents=True)
+    (piece / "delivered-1.md").write_text("Agent prose—never a sample.", encoding="utf-8")
+    (tmp_path / "email.md").write_text(
+        "Origin: author\nGenre: correspondence\n\nPrivate author text—exclude.",
+        encoding="utf-8",
+    )
+
+    report = style_learn.learn_style([tmp_path])
+
+    assert report["sample"]["files"] == [str(sample)]
+    assert report["proposals"] == []

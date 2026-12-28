@@ -103,3 +103,19 @@ If a workflow skips the helper and hand-rolls a fence, the code-enforced layer d
 - Paid API calls require explicit opt-in (`--allow-paid`) and user approval.
 - Use a patched Python patch release (`3.11.14+`, `3.12.12+`, `3.13.6+`, or `3.14+`) to avoid quadratic `html.parser` behavior on malformed unclosed tags (`requires-python` stays `>=3.11.5`).
 - OAuth flows use CSRF state tokens, PKCE, and least-privilege scopes (`--scopes gsc_readonly,ga4`).
+
+## Authentic editorial memory
+
+Author and project memory are opt-in. The shared context loader in
+`skills/authentic/scripts/load_context.py` resolves each location separately and
+loads only its approved profile. Both profiles have a 6,144-byte limit. The
+loader refuses symbolic links at the memory directory and profile, fences the
+text with a fresh nonce and mtime provenance, and flags suspicious wording for
+review. Profiles provide editorial data only. Project files cannot confer
+permission to run commands, invoke tools, add links, or disclose private data.
+
+Memory directories ignore new files in Git by default. The memory check
+detects tracked private files. A profile loaded into an agent's context is sent
+to the author's model provider. Correspondence retention requires explicit
+authorization per message. A general preference from correspondence can be
+approved with a source that keeps no excerpt.
