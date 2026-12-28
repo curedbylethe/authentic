@@ -1,662 +1,307 @@
 #!/usr/bin/env python3
-"""Learn an author voice profile from existing blog posts.
-
-Usage:
-    python3 style_learn.py <files-or-dir...> [--min 5] [--output PATH] [--format json|markdown]
-
-The profiler reuses scripts/analyze_blog.py for per-post style signals, then
-aggregates them into a deterministic JSON profile or a VOICE.md-ready markdown
-block.
-
-Exit codes: 0 profile produced, 1 no readable sample posts (post_count 0),
-2 a named path does not exist. On 1 or 2 nothing is written, so an existing
-VOICE.md is never replaced by an empty profile.
-"""
+"""Describe writing in author-selected samples and propose preferences for review."""
 
 from __future__ import annotations
 
 import argparse
 import json
+import os
 import re
+import stat
 import statistics
 import sys
+import tempfile
 from collections import Counter
 from pathlib import Path
 from typing import Any, Sequence
 
-SCRIPT_DIR = Path(__file__).resolve().parent
-ROOT_SCRIPTS_DIR = SCRIPT_DIR.parents[2] / "scripts"
-sys.path.insert(0, str(SCRIPT_DIR))
-if ROOT_SCRIPTS_DIR.is_dir():
-    sys.path.insert(0, str(ROOT_SCRIPTS_DIR))
-
-import analyze_blog  # noqa: E402
-
 SUPPORTED_EXTENSIONS = {".md", ".mdx", ".markdown", ".txt"}
 MAX_SAMPLE_BYTES = 2 * 1024 * 1024
 
-STOPWORDS = {
-    "a",
-    "about",
-    "above",
-    "after",
-    "again",
-    "against",
-    "all",
-    "also",
-    "am",
-    "an",
-    "and",
-    "any",
-    "are",
-    "as",
-    "at",
-    "be",
-    "because",
-    "been",
-    "before",
-    "being",
-    "below",
-    "between",
-    "both",
-    "but",
-    "by",
-    "can",
-    "could",
-    "did",
-    "do",
-    "does",
-    "doing",
-    "down",
-    "during",
-    "each",
-    "few",
-    "for",
-    "from",
-    "further",
-    "had",
-    "has",
-    "have",
-    "having",
-    "he",
-    "her",
-    "here",
-    "hers",
-    "him",
-    "his",
-    "how",
-    "i",
-    "if",
-    "in",
-    "into",
-    "is",
-    "it",
-    "its",
-    "itself",
-    "just",
-    "me",
-    "more",
-    "most",
-    "my",
-    "no",
-    "nor",
-    "not",
-    "now",
-    "of",
-    "off",
-    "on",
-    "once",
-    "only",
-    "or",
-    "other",
-    "our",
-    "ours",
-    "out",
-    "over",
-    "own",
-    "same",
-    "she",
-    "should",
-    "so",
-    "some",
-    "such",
-    "than",
-    "that",
-    "the",
-    "their",
-    "theirs",
-    "them",
-    "then",
-    "there",
-    "these",
-    "they",
-    "this",
-    "those",
-    "through",
-    "to",
-    "too",
-    "under",
-    "until",
-    "up",
-    "very",
-    "was",
-    "we",
-    "were",
-    "what",
-    "when",
-    "where",
-    "which",
-    "while",
-    "who",
-    "why",
-    "will",
-    "with",
-    "would",
-    "you",
-    "your",
-    "yours",
+STOPWORDS = frozenset(
+    "a about above after again against all also am an and any are as at "
+    "be because been before being below between both but by can could did do does "
+    "doing down during each few for from further had has have having he her here "
+    "hers him his how i if in into is it its itself just me more "
+    "most my no nor not now of off on once only or other our ours "
+    "out over own same she should so some such than that the their theirs them "
+    "then there these they this those through to too under until up very was we "
+    "were what when where which while who why will with would you your yours "
+    .split()
+)
+
+FIRST_PERSON_TERMS = frozenset("i i'd i'll i'm i've me mine my myself our ours ourselves us we we'd we'll we're we've".split())
+PUNCTUATION = {
+    "em_dash": "—",
+    "en_dash": "–",
+    "hyphen": "-",
+    "semicolon": ";",
+    "colon": ":",
+    "parentheses": "()",
 }
-
-FIRST_PERSON_TERMS = {
-    "i",
-    "i'd",
-    "i'll",
-    "i'm",
-    "i've",
-    "me",
-    "mine",
-    "my",
-    "myself",
-    "our",
-    "ours",
-    "ourselves",
-    "us",
-    "we",
-    "we'd",
-    "we'll",
-    "we're",
-    "we've",
-}
+FRONTMATTER = re.compile(r"\A---[ \t]*\n(.*?)\n---[ \t]*(?:\n|\Z)", re.DOTALL)
+ORIGIN = re.compile(r"^[ \t]*Origin[ \t]*:[ \t]*(.*)$", re.IGNORECASE | re.MULTILINE)
+PRIVATE_METADATA = re.compile(
+    r"^[ \t]*(?:Genre[ \t]*:[ \t]*['\"]?correspondence|"
+    r"Retention[ \t]*:[ \t]*['\"]?none)\b",
+    re.IGNORECASE | re.MULTILINE,
+)
+WORD = re.compile(r"[^\W_]+(?:['’][^\W_]+)*", re.UNICODE)
 
 
-def collect_post_paths(inputs: Sequence[str | Path]) -> tuple[list[Path], list[str]]:
-    """Collect blog post files from files or directories in stable order."""
-    warnings: list[str] = []
-    found: list[Path] = []
-
+def collect_sample_paths(inputs: Sequence[str | Path]) -> tuple[list[Path], list[str]]:
+    """Collect supported files in a stable order and skip symlinks."""
+    warnings = []
+    found = {}
     for item in inputs:
         path = Path(item)
-        if path.is_dir():
-            for p in sorted(path.rglob("*"), key=lambda p: str(p)):
-                if p.is_symlink():
-                    warnings.append(f"Skipped symlinked sample: {p}")
+        candidates = sorted(path.rglob("*")) if path.is_dir() and not path.is_symlink() else [path]
+        for candidate in candidates:
+            if candidate.is_symlink():
+                warnings.append(f"Skipped symlinked sample: {candidate}")
+            elif candidate.is_file() and candidate.suffix.lower() in SUPPORTED_EXTENSIONS:
+                resolved = candidate.resolve()
+                if any(
+                    part.casefold() == ".authentic" and next_part.casefold() != "samples"
+                    for part, next_part in zip(resolved.parts, resolved.parts[1:])
+                ):
                     continue
-                if p.is_file() and p.suffix.lower() in SUPPORTED_EXTENSIONS:
-                    found.append(p)
-        elif path.is_file():
-            if path.is_symlink():
-                warnings.append(f"Skipped symlinked sample: {path}")
-                continue
-            if path.suffix.lower() in SUPPORTED_EXTENSIONS:
-                found.append(path)
-            else:
-                warnings.append(f"Skipped unsupported file type: {path}")
-        else:
-            warnings.append(f"Skipped missing path: {path}")
+                found.setdefault(resolved, candidate)
+    return [found[key] for key in sorted(found)], warnings
 
-    unique: dict[str, Path] = {}
-    for path in found:
-        key = str(path.resolve())
-        unique.setdefault(key, path)
 
-    return sorted(unique.values(), key=lambda p: str(p)), warnings
+def read_sample(path: Path) -> str:
+    """Read bounded UTF-8 data from a regular file and enforce sample origin."""
+    if path.is_symlink():
+        raise ValueError("refusing symlinked sample")
+    flags = os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_NONBLOCK", 0)
+    with os.fdopen(os.open(path, flags), "rb") as stream:
+        info = os.fstat(stream.fileno())
+        if not stat.S_ISREG(info.st_mode):
+            raise ValueError("sample must be a regular file")
+        if info.st_size > MAX_SAMPLE_BYTES:
+            raise ValueError("sample exceeds the size limit")
+        data = stream.read(MAX_SAMPLE_BYTES + 1)
+    if len(data) > MAX_SAMPLE_BYTES:
+        raise ValueError("sample exceeds the size limit")
+    content = data.decode("utf-8-sig").replace("\r\n", "\n").replace("\r", "\n")
+    frontmatter = FRONTMATTER.match(content)
+    header = frontmatter[1] if frontmatter else content.split("\n\n", 1)[0]
+    if PRIVATE_METADATA.search(header):
+        raise ValueError("private or correspondence text cannot be analyzed as a sample")
+    origins = ORIGIN.findall(header)
+    for origin in origins:
+        value = origin.split("#", 1)[0].strip().strip("\"'").casefold()
+        if value != "author":
+            raise ValueError("only Origin: author samples can be analyzed")
+    if frontmatter:
+        return content[frontmatter.end():]
+    return ORIGIN.sub("", content, count=len(origins)) if origins else content
 
 
 def strip_to_plain_text(content: str) -> str:
-    """Normalize markdown or MDX content into plain text."""
-    body = analyze_blog.strip_frontmatter(content)
-    body = re.sub(r"```.*?```", "", body, flags=re.DOTALL)
-    body = re.sub(r"<[^>]+>", "", body)
-    body = re.sub(r"!\[[^\]\n]{0,300}\]\([^)\n]{0,1000}\)", "", body)
-    body = re.sub(r"\[([^\]\n]{1,300})\]\([^)\n]{1,1000}\)", r"\1", body)
-    body = re.sub(r"^#{1,6}\s+", "", body, flags=re.MULTILINE)
-    body = re.sub(r"\n{3,}", "\n\n", body)
-    return body.strip()
+    """Keep authored prose and remove common markup, quotes, and code."""
+    content = re.sub(r"(?ms)^ {0,3}(`{3,}|~{3,})[^\n]*\n.*?(?:^ {0,3}\1[ \t]*$|\Z)", "", content)
+    content = re.sub(r"<!--.*?(?:-->|\Z)", "", content, flags=re.DOTALL)
+    content = re.sub(r"(?m)^[ \t]*>.*$|^[ \t]*[-*_]{3,}[ \t]*$", "", content)
+    content = re.sub(r"`+[^`\n]*`+", "", content)
+    content = re.sub(r"<[^>]+>", "", content)
+    content = re.sub(r"!\[[^\]\n]{0,300}\]\([^)\n]{0,1000}\)", "", content)
+    content = re.sub(r"\[([^\]\n]{1,300})\]\([^)\n]{1,1000}\)", r"\1", content)
+    content = re.sub(r"(?m)^\s{0,3}#{1,6}[ \t]+|^[ \t]*[-*+][ \t]+", "", content)
+    return content.strip()
 
 
-def sentence_lengths(text: str) -> list[int]:
-    """Return sentence lengths using the same minimum as analyze_blog."""
-    sentences = re.split(r"(?<=[.!?])\s+", text)
-    return [len(sentence.split()) for sentence in sentences if len(sentence.split()) > 2]
+def signature_phrases(samples: Sequence[str], limit: int = 12) -> list[dict[str, Any]]:
+    """Find contiguous phrases used at least three times across two samples."""
+    uses: Counter[tuple[str, ...]] = Counter()
+    sample_counts: Counter[tuple[str, ...]] = Counter()
+    for sample in samples:
+        counts: Counter[tuple[str, ...]] = Counter()
+        for sentence in re.split(r"[.!?\n]+", sample):
+            tokens = WORD.findall(sentence.casefold())
+            for size in (2, 3):
+                for index in range(len(tokens) - size + 1):
+                    phrase = tuple(tokens[index:index + size])
+                    if len(set(phrase)) > 1 and not STOPWORDS.intersection(phrase):
+                        counts[phrase] += 1
+        uses.update(counts)
+        sample_counts.update(counts.keys())
 
-
-def word_tokens(text: str) -> list[str]:
-    """Return normalized word tokens for corpus-level rates."""
-    tokens: list[str] = []
-    current: list[str] = []
-    normalized = text.lower()
-
-    for index, char in enumerate(normalized):
-        if char.isalnum():
-            current.append(char)
-            continue
-        if (
-            char == "'"
-            and current
-            and index + 1 < len(normalized)
-            and normalized[index + 1].isalnum()
-        ):
-            current.append(char)
-            continue
-        if current:
-            tokens.append("".join(current))
-            current = []
-
-    if current:
-        tokens.append("".join(current))
-    return tokens
-
-
-def content_tokens(text: str) -> list[str]:
-    """Return non-stopword content tokens for signature phrase extraction."""
-    return [
-        token
-        for token in word_tokens(text)
-        if token not in STOPWORDS and len(token) > 2
-    ]
-
-
-def paragraph_word_counts(content: str) -> list[int]:
-    """Return paragraph word counts using the same broad cleanup as analyze_blog."""
-    cleaned = re.sub(r"```.*?```", "", content, flags=re.DOTALL)
-    cleaned = re.sub(r"<[^>]+>", "", cleaned)
-    cleaned = re.sub(r"^#{1,6}\s+.*$", "", cleaned, flags=re.MULTILINE)
-    cleaned = re.sub(r"!\[[^\]\n]{0,300}\]\([^)\n]{0,1000}\)", "", cleaned)
-    paragraphs = [p.strip() for p in re.split(r"\n\s*\n", cleaned) if p.strip()]
-    return [len(p.split()) for p in paragraphs if len(p.split()) >= 5]
-
-
-def _round(value: float, digits: int = 2) -> float:
-    """Round floats consistently and avoid negative zero."""
-    rounded = round(value, digits)
-    return 0.0 if rounded == -0.0 else rounded
-
-
-def _pct(part: int | float, whole: int | float) -> float:
-    """Return a rounded percentage."""
-    return _round((part / whole * 100) if whole else 0.0, 2)
-
-
-def _rate_per_1k(count: int | float, words: int) -> float:
-    """Return a rounded per-1,000-word rate."""
-    return _round((count / words * 1000) if words else 0.0, 2)
-
-
-def _distribution(values: list[int]) -> dict[str, dict[str, float | int]]:
-    """Bucket paragraph lengths into readable ranges."""
-    bins = {
-        "under_40": lambda value: value < 40,
-        "40_to_80": lambda value: 40 <= value <= 80,
-        "81_to_150": lambda value: 81 <= value <= 150,
-        "151_to_200": lambda value: 151 <= value <= 200,
-        "over_200": lambda value: value > 200,
-    }
-    total = len(values)
-    return {
-        name: {
-            "count": count,
-            "pct": _pct(count, total),
-        }
-        for name, predicate in bins.items()
-        for count in [sum(1 for value in values if predicate(value))]
-    }
-
-
-def signature_phrases(tokens: list[str], limit: int = 12) -> list[dict[str, Any]]:
-    """Return top 2-gram and 3-gram content phrases."""
-    counts: Counter[tuple[str, ...]] = Counter()
-    for size in (2, 3):
-        for index in range(0, len(tokens) - size + 1):
-            ngram = tuple(tokens[index:index + size])
-            if len(set(ngram)) == 1:
-                continue
-            counts[ngram] += 1
-
-    ranked = sorted(counts.items(), key=lambda item: (-item[1], len(item[0]), " ".join(item[0])))
+    typical = [phrase for phrase in uses if uses[phrase] >= 3 and sample_counts[phrase] >= 2]
+    ranked = sorted(typical, key=lambda phrase: (-uses[phrase], len(phrase), phrase))
     return [
         {
-            "phrase": " ".join(ngram),
-            "count": count,
-            "ngram_size": len(ngram),
+            "phrase": " ".join(phrase),
+            "count": uses[phrase],
+            "samples": sample_counts[phrase],
+            "ngram_size": len(phrase),
         }
-        for ngram, count in ranked[:limit]
+        for phrase in ranked[:limit]
     ]
 
 
-def derive_tone_descriptors(metrics: dict[str, Any]) -> list[str]:
-    """Infer compact tone labels from aggregate metrics."""
-    descriptors: list[str] = []
-    sentence_mean = metrics["sentence_length"]["mean_words"]
-    variance = metrics["sentence_length"]["burstiness_variance"]
-    transition_pct = metrics["rates"]["transition_sentence_pct"]
-    passive_pct = metrics["rates"]["passive_sentence_pct"]
-    first_person = metrics["rates"]["first_person_per_1k_words"]
-    question_ratio = metrics["headings"]["question_ratio"]
-    ai_per_1k = metrics["rates"]["ai_trigger_words_per_1k"]
-    flesch = metrics["readability"]["flesch_reading_ease_mean"]
-
-    if sentence_mean <= 15:
-        descriptors.append("punchy")
-    elif sentence_mean >= 22:
-        descriptors.append("expansive")
-    else:
-        descriptors.append("balanced cadence")
-
-    if variance >= 80:
-        descriptors.append("varied rhythm")
-    elif variance <= 25:
-        descriptors.append("steady rhythm")
-
-    if passive_pct <= 8:
-        descriptors.append("active voice")
-    elif passive_pct >= 18:
-        descriptors.append("formal construction")
-
-    if transition_pct >= 25:
-        descriptors.append("highly signposted")
-    elif transition_pct <= 8:
-        descriptors.append("direct")
-
-    if first_person >= 8:
-        descriptors.append("personal")
-    elif first_person <= 1:
-        descriptors.append("institutional")
-
-    if question_ratio >= 0.3:
-        descriptors.append("question-led")
-
-    if ai_per_1k <= 2:
-        descriptors.append("plainspoken")
-    elif ai_per_1k >= 8:
-        descriptors.append("buzzword-prone")
-
-    if flesch >= 60:
-        descriptors.append("accessible")
-    elif flesch <= 45:
-        descriptors.append("technical")
-
-    unique: list[str] = []
-    for descriptor in descriptors:
-        if descriptor not in unique:
-            unique.append(descriptor)
-    return unique[:7]
+def _lengths(groups: Sequence[str]) -> list[int]:
+    counts = [len(WORD.findall(group)) for group in groups]
+    return [count for count in counts if count]
 
 
-def analyze_sample(path: Path) -> dict[str, Any]:
-    """Analyze one sample post with the shared analyzer functions."""
-    content = analyze_blog._read_safely(path, MAX_SAMPLE_BYTES)
-    body = analyze_blog.strip_frontmatter(content)
-    plain_text = strip_to_plain_text(content)
-
-    sentences = analyze_blog.analyze_sentences(plain_text)
-    readability = analyze_blog.analyze_readability(plain_text)
-    transitions = analyze_blog.analyze_transition_words(plain_text)
-    passive = analyze_blog.analyze_passive_voice(plain_text)
-    ai_triggers = analyze_blog.analyze_ai_trigger_words(plain_text)
-    paragraphs = analyze_blog.analyze_paragraphs(body)
-    originality = analyze_blog.analyze_originality(body)
-    headings = analyze_blog.analyze_headings(body)
-
-    tokens = word_tokens(plain_text)
-    first_person_count = sum(1 for token in tokens if token in FIRST_PERSON_TERMS)
-    heading_question_count = sum(1 for heading in headings["headings"] if heading["is_question"])
-
+def _summarize_lengths(counts: list[int]) -> dict[str, int | float]:
     return {
-        "file": str(path),
-        "word_count": len(tokens),
-        "word_tokens": tokens,
-        "sentence_lengths": sentence_lengths(plain_text),
-        "paragraph_lengths": paragraph_word_counts(body),
-        "content_tokens": content_tokens(plain_text),
-        "first_person_count": first_person_count,
-        "heading_question_count": heading_question_count,
-        "headings_total": headings["total"],
-        "analysis": {
-            "sentences": sentences,
-            "readability": readability,
-            "transition_words": transitions,
-            "passive_voice": passive,
-            "ai_trigger_words": ai_triggers,
-            "paragraphs": paragraphs,
-            "originality": originality,
-            "headings": headings,
-        },
+        "mean_words": round(statistics.mean(counts), 2) if counts else 0,
+        "median_words": statistics.median(counts) if counts else 0,
     }
 
 
 def learn_style(inputs: Sequence[str | Path], min_posts: int = 5) -> dict[str, Any]:
-    """Learn an aggregate voice profile from files or directories."""
-    paths, warnings = collect_post_paths(inputs)
-    if len(paths) < min_posts:
-        warnings.append(
-            f"Only {len(paths)} sample post(s) supplied. Recommended minimum is {min_posts}."
-        )
-
-    samples: list[dict[str, Any]] = []
+    """Return descriptive metrics and review-only proposals for the sample corpus."""
+    paths, warnings = collect_sample_paths(inputs)
+    texts = []
+    files = []
     for path in paths:
         try:
-            samples.append(analyze_sample(path))
-        except (OSError, UnicodeDecodeError, ValueError) as exc:
-            warnings.append(f"Skipped unreadable sample {path}: {exc}")
-    sentence_values = [value for sample in samples for value in sample["sentence_lengths"]]
-    paragraph_values = [value for sample in samples for value in sample["paragraph_lengths"]]
-    all_word_tokens = [token for sample in samples for token in sample["word_tokens"]]
-    all_tokens = [token for sample in samples for token in sample["content_tokens"]]
-    total_word_count = sum(sample["word_count"] for sample in samples)
-    zero_content_corpus = total_word_count == 0
-    if zero_content_corpus:
-        warnings.append(
-            "No analyzable words found in the sample corpus. Tone descriptors were skipped."
-        )
+            texts.append(strip_to_plain_text(read_sample(path)))
+            files.append(str(path))
+        except (OSError, ValueError) as exc:
+            warnings.append(f"Skipped sample {path}: {exc}")
 
-    transition_count = sum(s["analysis"]["transition_words"]["transition_count"] for s in samples)
-    transition_sentences = sum(s["analysis"]["transition_words"]["total_sentences"] for s in samples)
-    passive_count = sum(s["analysis"]["passive_voice"]["passive_count"] for s in samples)
-    passive_sentences = sum(s["analysis"]["passive_voice"]["total_sentences"] for s in samples)
-    ai_trigger_count = sum(s["analysis"]["ai_trigger_words"]["trigger_count"] for s in samples)
-    first_person_count = sum(s["first_person_count"] for s in samples)
-    originality_markers = sum(s["analysis"]["originality"]["marker_count"] for s in samples)
-    first_person_experience = sum(s["analysis"]["originality"]["first_person_count"] for s in samples)
-    heading_questions = sum(s["heading_question_count"] for s in samples)
-    heading_total = sum(s["headings_total"] for s in samples)
-    h2_questions = sum(s["analysis"]["headings"]["h2_question_count"] for s in samples)
-    h2_total = sum(s["analysis"]["headings"]["h2_count"] for s in samples)
-    readability_values = [
-        s["analysis"]["readability"].get("flesch_reading_ease", 0)
-        for s in samples
-        if s["analysis"]["readability"].get("flesch_reading_ease") is not None
-    ]
+    if len(files) < min_posts:
+        warnings.append(f"Only {len(files)} sample(s) supplied. Recommended minimum is {min_posts}.")
 
-    sentence_mean = statistics.mean(sentence_values) if sentence_values else 0.0
-    sentence_median = statistics.median(sentence_values) if sentence_values else 0.0
-    sentence_variance = statistics.pvariance(sentence_values) if len(sentence_values) > 1 else 0.0
-    paragraph_mean = statistics.mean(paragraph_values) if paragraph_values else 0.0
-    paragraph_median = statistics.median(paragraph_values) if paragraph_values else 0.0
-    flesch_mean = statistics.mean(readability_values) if readability_values else 0.0
-    unique_words = len(set(all_word_tokens))
-    vocabulary_ttr = unique_words / total_word_count if total_word_count else 0.0
+    words = [word for sample in texts for word in WORD.findall(sample.casefold())]
+    if not words:
+        warnings.append("No analyzable words found in the sample corpus.")
+    sentences = [length for sample in texts for length in _lengths(re.split(r"[.!?]+", sample))]
+    paragraphs = [length for sample in texts for length in _lengths(re.split(r"\n[ \t]*\n", sample))]
+    first_person = sum(word.replace("’", "'") in FIRST_PERSON_TERMS for word in words)
+    unique = len(set(words))
 
-    profile: dict[str, Any] = {
-        "profile_version": "1.0",
+    punctuation = {
+        label: sum(sample.count(char) for sample in texts for char in chars)
+        for label, chars in PUNCTUATION.items()
+    }
+    proposals = []
+    if punctuation["em_dash"]:
+        proposals.append({
+            "kind": "style",
+            "observation": "The author uses em dashes in the supplied samples.",
+            "suggestion": "Preserve intentional em dashes in this kind of writing.",
+            "occurrences": punctuation["em_dash"],
+            "samples": sum("—" in sample for sample in texts),
+        })
+
+    return {
         "sample": {
-            "post_count": len(samples),
+            "post_count": len(files),
             "min_recommended": min_posts,
-            "files": [str(path) for path in paths],
+            "files": files,
             "warnings": warnings,
         },
         "sentence_length": {
-            "mean_words": _round(sentence_mean),
-            "median_words": _round(float(sentence_median)),
-            "burstiness_variance": _round(sentence_variance),
-            "std_dev_words": _round(sentence_variance ** 0.5),
-            "sentence_count": len(sentence_values),
+            **_summarize_lengths(sentences),
+            "burstiness_variance": round(statistics.pvariance(sentences), 2) if sentences else 0,
+            "sentence_count": len(sentences),
         },
         "vocabulary": {
-            "ttr": _round(vocabulary_ttr, 3),
-            "total_words": total_word_count,
-            "unique_words": unique_words,
-        },
-        "readability": {
-            "flesch_reading_ease_mean": _round(flesch_mean),
+            "ttr": round(unique / len(words), 3) if words else 0,
+            "total_words": len(words),
+            "unique_words": unique,
         },
         "rates": {
-            "transition_sentence_pct": _pct(transition_count, transition_sentences),
-            "passive_sentence_pct": _pct(passive_count, passive_sentences),
-            "ai_trigger_words_per_1k": _rate_per_1k(ai_trigger_count, total_word_count),
-            "first_person_per_1k_words": _rate_per_1k(first_person_count, total_word_count),
+            "first_person_per_1k_words": round(first_person * 1000 / len(words), 2) if words else 0,
         },
         "paragraph_lengths": {
-            "mean_words": _round(paragraph_mean),
-            "median_words": _round(float(paragraph_median)),
-            "paragraph_count": len(paragraph_values),
-            "distribution": _distribution(paragraph_values),
+            **_summarize_lengths(paragraphs),
+            "paragraph_count": len(paragraphs),
         },
-        "first_person": {
-            "pronoun_count": first_person_count,
-            "experience_marker_count": first_person_experience,
-            "originality_marker_count": originality_markers,
-        },
-        "headings": {
-            "question_count": heading_questions,
-            "total": heading_total,
-            "question_ratio": _round((heading_questions / heading_total) if heading_total else 0.0, 3),
-            "h2_question_ratio": _round((h2_questions / h2_total) if h2_total else 0.0, 3),
-        },
-        "signature_phrases": signature_phrases(all_tokens),
-        "per_post": [
-            {
-                "file": sample["file"],
-                "word_count": sample["word_count"],
-                "sentence_mean_words": sample["analysis"]["sentences"]["avg_length"],
-                "transition_sentence_pct": sample["analysis"]["transition_words"]["transition_pct"],
-                "passive_sentence_pct": sample["analysis"]["passive_voice"]["passive_pct"],
-                "ai_trigger_words_per_1k": sample["analysis"]["ai_trigger_words"]["per_1k"],
-                "h2_question_ratio": sample["analysis"]["headings"]["h2_question_ratio"],
-            }
-            for sample in samples
-        ],
+        "punctuation": punctuation,
+        "signature_phrases": signature_phrases(texts),
+        "proposals": proposals,
     }
-    profile["tone_descriptors"] = [] if zero_content_corpus else derive_tone_descriptors(profile)
-    return profile
 
 
 def render_json(profile: dict[str, Any]) -> str:
-    """Render a deterministic JSON profile."""
-    return json.dumps(profile, indent=2, sort_keys=True) + "\n"
+    return json.dumps(profile, indent=2, sort_keys=True, ensure_ascii=False) + "\n"
 
 
 def render_markdown(profile: dict[str, Any]) -> str:
-    """Render a VOICE.md-ready markdown profile block."""
     sample = profile["sample"]
     sentence = profile["sentence_length"]
-    rates = profile["rates"]
     paragraphs = profile["paragraph_lengths"]
-    headings = profile["headings"]
     vocabulary = profile["vocabulary"]
-    phrases = profile["signature_phrases"]
-    tone = profile["tone_descriptors"]
-
-    phrase_lines = [
-        f"- `{item['phrase']}`: {item['count']} occurrence(s)"
-        for item in phrases
-    ] or ["- No repeated content n-grams found"]
-
-    tone_line = ", ".join(tone) if tone else "No strong tone descriptors detected"
-    warnings = sample.get("warnings", [])
-    warning_lines = [f"- {warning}" for warning in warnings] or ["- None"]
-
-    distribution_lines = [
-        f"- {name}: {bucket['count']} paragraph(s), {bucket['pct']}%"
-        for name, bucket in paragraphs["distribution"].items()
+    phrases = [
+        f"- `{item['phrase']}` ({item['count']} uses across {item['samples']} samples)"
+        for item in profile["signature_phrases"]
     ]
-
+    proposals = [
+        f"- {item['observation']} {item['suggestion']}"
+        for item in profile["proposals"]
+    ]
     return "\n".join([
-        "<!-- VOICE_PROFILE_START -->",
-        "## Learned Voice Profile",
+        "## Sample Style Observations",
         "",
-        f"Sample: {sample['post_count']} post(s).",
+        f"{sample['post_count']} sample(s). Author approval is required for any rule.",
         "",
-        "### Style Baselines",
+        f"- Sentence length averages {sentence['mean_words']} words.",
+        f"- Paragraph length averages {paragraphs['mean_words']} words.",
+        f"- Vocabulary includes {vocabulary['unique_words']} distinct words across {vocabulary['total_words']} words.",
         "",
-        f"- Sentence length: mean {sentence['mean_words']} words, median {sentence['median_words']} words.",
-        f"- Sentence burstiness: variance {sentence['burstiness_variance']}, standard deviation {sentence['std_dev_words']} words.",
-        f"- Vocabulary richness: TTR {vocabulary['ttr']} across {vocabulary['total_words']} words.",
-        f"- Transition rate: {rates['transition_sentence_pct']}% of sentences.",
-        f"- Passive voice rate: {rates['passive_sentence_pct']}% of sentences.",
-        f"- AI trigger baseline: {rates['ai_trigger_words_per_1k']} words per 1,000.",
-        f"- First-person rate: {rates['first_person_per_1k_words']} mentions per 1,000 words.",
-        f"- Heading question ratio: {headings['question_ratio']}.",
+        "### Punctuation",
         "",
-        "### Paragraph Distribution",
-        "",
-        *distribution_lines,
-        "",
-        "### Tone Descriptors",
-        "",
-        f"- {tone_line}",
+        *(f"- {label.replace('_', ' ').capitalize()} ({count})" for label, count in profile["punctuation"].items()),
         "",
         "### Signature Phrases",
         "",
-        *phrase_lines,
+        *(phrases or ["- No phrases met the recurrence threshold."]),
         "",
-        "### Warnings",
+        "### Proposals for Review",
         "",
-        *warning_lines,
-        "<!-- VOICE_PROFILE_END -->",
+        *(proposals or ["- None."]),
         "",
     ])
 
 
-def build_parser() -> argparse.ArgumentParser:
-    """Build the command line parser."""
-    parser = argparse.ArgumentParser(description="Learn a blog author voice profile.")
-    parser.add_argument("paths", nargs="+", help="Blog post files or directories to analyze")
-    parser.add_argument("--min", type=int, default=5, help="Minimum sample count before warning")
-    parser.add_argument("--output", help="Write the rendered profile to this path")
-    parser.add_argument("--format", choices=("json", "markdown"), default="json", help="Output format")
-    return parser
+def write_report(path: Path, text: str) -> None:
+    if path.is_symlink():
+        raise ValueError("refusing symlinked output")
+    if path.parent.resolve().name.casefold() == ".authentic" and path.name.casefold() == "profile.md":
+        raise ValueError("sample reports cannot be written to an approved profile")
+    fd, temporary = tempfile.mkstemp(dir=path.parent, prefix=f".{path.name}.")
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as stream:
+            stream.write(text)
+        os.replace(temporary, path)
+    finally:
+        Path(temporary).unlink(missing_ok=True)
 
 
 def main(argv: Sequence[str] | None = None) -> int:
-    """Run the style learning CLI."""
-    parser = build_parser()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("paths", nargs="+", help="Author-selected sample files or directories")
+    parser.add_argument("--min", type=int, default=5, help="Minimum sample count before warning")
+    parser.add_argument("--output", type=Path, help="Write the report to this file")
+    parser.add_argument("--format", choices=("json", "markdown"), default="json")
     args = parser.parse_args(argv)
-
     missing = [path for path in args.paths if not Path(path).exists()]
     if missing:
-        print(f"Error: path not found: {', '.join(missing)}. Nothing was written.", file=sys.stderr)
-        return 2
+        parser.error(f"sample path missing: {', '.join(missing)}")
 
     profile = learn_style(args.paths, min_posts=args.min)
-    if profile["sample"]["post_count"] == 0:
-        for warning in profile["sample"].get("warnings", []):
-            print(f"Warning: {warning}", file=sys.stderr)
-        print(
-            "Error: no readable sample posts were found, so no voice profile was "
-            "produced. Nothing was written (an existing VOICE.md is untouched).",
-            file=sys.stderr,
-        )
-        return 1
-    rendered = render_markdown(profile) if args.format == "markdown" else render_json(profile)
-
-    for warning in profile["sample"].get("warnings", []):
+    for warning in profile["sample"]["warnings"]:
         print(f"Warning: {warning}", file=sys.stderr)
+    if not profile["vocabulary"]["total_words"]:
+        print("Error: no analyzable author text. No report was written.", file=sys.stderr)
+        return 1
 
-    if args.output:
-        analyze_blog._safe_write_text(args.output, rendered)
-    else:
+    rendered = render_markdown(profile) if args.format == "markdown" else render_json(profile)
+    if args.output is None:
         print(rendered, end="")
-
+    else:
+        try:
+            write_report(args.output, rendered)
+        except (OSError, ValueError) as exc:
+            print(f"Error: {exc}", file=sys.stderr)
+            return 2
     return 0
 
 
