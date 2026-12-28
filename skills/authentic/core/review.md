@@ -6,7 +6,7 @@ Assess the draft against the author request, the reader's task, and the [editori
 
 ## Blocking findings
 
-Report invented evidence, material unsupported factual claims, misrepresented sources, unauthorized disclosure, and broken primary structure that prevents the reader from using the draft. Report scope violations or material omissions that leave the requested task unfulfilled. Check the actual support before calling a claim fabricated. If a missing requirement has no text to quote, quote the closest passage where the reader would need it or describe the omission separately when there is no relevant text.
+Report invented evidence, material unsupported factual claims, misrepresented sources, credible plagiarism risks, unauthorized disclosure, and broken primary structure that prevents the reader from using the draft. Report scope violations or material omissions that leave the requested task unfulfilled. Check the actual support before calling a claim fabricated. If a missing requirement has no text to quote, quote the closest passage where the reader would need it or describe the omission separately when there is no relevant text.
 
 ## Advisory findings
 
