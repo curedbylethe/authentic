@@ -295,6 +295,17 @@ def _owners_for_path(path: str, table: dict[str, list[str]]) -> list[str]:
     return sorted(exact or scoped)
 
 
+def test_editorial_fixture_checks() -> None:
+    result = subprocess.run(
+        [sys.executable, "-m", "pytest", "-q", "evals/checks/test_check_output.py"],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+        timeout=60,
+    )
+    assert result.returncode == 0, result.stdout + result.stderr
+
+
 def test_authentic_skeleton_passes_structure_validation() -> None:
     assert validate_structure(ROOT) == []
 
