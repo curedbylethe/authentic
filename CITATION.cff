@@ -1,32 +1,26 @@
 cff-version: 1.2.0
-title: claude-blog
+title: Authentic
 message: >-
-  If you use this software, please cite it using the
-  metadata from this file.
+  Please cite Authentic and credit the original claude-blog project by
+  Daniel Agrici. See NOTICE for the sources and licenses of adapted material.
 type: software
 authors:
-  - given-names: Daniel
-    family-names: Agrici
-    alias: AgriciDaniel
+  - name: Authentic contributors
 repository-code: "https://github.com/curedbylethe/authentic"
-url: "https://github.com/curedbylethe/authentic"
 license: MIT
 version: 2.4.1
-date-released: "2026-12-15"
 keywords:
-  - claude-code
-  - blog
-  - seo
-  - geo
-  - aeo
-  - ai-citations
-  - content-optimization
-  - e-e-a-t
-  - skill
-  - plugin
-  - mdx
-  - wordpress
-  - multilingual
-  - hreflang
-  - flow-framework
-  - discourse-research
+  - writing
+  - editorial review
+  - agent skills
+  - author preferences
+references:
+  - type: software
+    title: claude-blog
+    authors:
+      - given-names: Daniel
+        family-names: Agrici
+        alias: AgriciDaniel
+    repository-code: "https://github.com/AgriciDaniel/claude-blog"
+    commit: c513e548d083446c50807536ca6bdf907c127ce1
+    license: MIT
