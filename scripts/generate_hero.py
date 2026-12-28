@@ -94,7 +94,7 @@ OPENVERSE_API = "https://api.openverse.org/v1/images/"
 UNSPLASH_API = "https://api.unsplash.com/search/photos"
 PEXELS_API = "https://api.pexels.com/v1/search"
 PIXABAY_API = "https://pixabay.com/api/"
-USER_AGENT = f"claude-blog/{_project_version()} (+https://github.com/AgriciDaniel/claude-blog)"
+USER_AGENT = f"authentic/{_project_version()} (+https://github.com/curedbylethe/authentic)"
 HTTP_TIMEOUT = 20
 
 # VULN-801 SSRF guard (v1.9.1):

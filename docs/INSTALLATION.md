@@ -33,25 +33,18 @@ The upstream `claude-blog` standalone installers and plugin manifests were remov
 
 ### Install Python Dependencies
 
-The installers (Unix and Windows) then try to install the optional packages from
-`requirements.txt` with `python3 -m pip install --user` (the same interpreter it
-version-checked), or plain `pip` inside an active virtual environment. They never
-use `sudo` and never pass `--break-system-packages`. Failure is only a
-warning: the skills are already installed. On an externally managed Python
-(PEP 668, common on Debian, Fedora and Homebrew) pip refuses, and the installer
-prints the virtual-environment commands to use instead:
+Install optional Python dependencies directly into a virtual environment using
+`pip` or `uv`:
 
 ```bash
 python3 -m venv ~/.claude-blog-venv
 ~/.claude-blog-venv/bin/python -m pip install -r requirements.txt
 ```
 
-Set `CLAUDE_BLOG_SKIP_PIP=1` (Unix and Windows) to skip the step entirely. Pass
-`--with-presentation` extra for optional rendering dependencies.
-to opt in to installing the `presentation` extra and Patchright Chromium for
-Gate 3 HTML/PDF rendering and visual verification. Python 3.11.5+ is
-required; the stock macOS `/usr/bin/python3` is too old, so install a current
-Python first (for example `brew install python@3.12`) and open a new terminal.
+Install the `presentation` extra and Patchright Chromium explicitly for Gate 3
+HTML/PDF rendering and visual verification. Python 3.11.5+ is required; the
+stock macOS `/usr/bin/python3` is too old, so install a current Python first
+(for example `brew install python@3.12`) and open a new terminal.
 
 #### Reproducible install via uv (v1.9.1+)
 
@@ -118,7 +111,7 @@ basic mode automatically.
 
 ## Manual Install (File by File)
 
-If you prefer not to run the installer, copy files to these paths manually.
+Copy files to these paths manually.
 `~` refers to your home directory (`$HOME` on Unix, `%USERPROFILE%` on Windows).
 
 ### Directory Structure

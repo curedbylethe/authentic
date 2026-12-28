@@ -20,8 +20,8 @@ directly to `main`.
    ```
 
 4. Open a pull request against `main` and wait for all CI checks to pass.
-5. Review the final diff for generated files, dependency locks, installer
-   hashes, canonical repository references, and release-version coherence.
+5. Review the final diff for generated files, dependency locks,
+   canonical repository references, and release-version coherence.
 6. Merge the reviewed commit without bypassing failed checks.
 7. Create a signed annotated tag from the merged `main` commit.
 8. Publish the GitHub release from that existing tag.
@@ -69,9 +69,7 @@ publish a new patch version.
 
 Before tagging, confirm:
 
-- Installer commands, raw URLs, canonical repository metadata, and marketplace
-  instructions point to the public project.
-- Installer hashes match the committed installer files.
+- Canonical repository metadata points to the public project.
 - No credentials, local paths, audit workspaces, unpublished customer
   information, or maintainer-only operational notes are tracked.
 - Dependency requirements agree with their hash-pinned locks.
