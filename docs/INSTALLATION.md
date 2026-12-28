@@ -33,6 +33,18 @@ This [extends the workspace for this session](https://code.claude.com/docs/en/pe
 claude -p --add-dir "$guides" -- "Use authentic to read its editorial and workflow guides. Confirm whether both guides loaded."
 ```
 
+For repeated use in one trusted project, merge the following entry into that project's `.claude/settings.local.json`. Replace the placeholder with the absolute path printed by `printf '%s\n' "$guides"`. Keep existing permission entries. This grants the same workspace access in future sessions that load local settings.
+
+```json
+{
+  "permissions": {
+    "additionalDirectories": ["<absolute path to the checkout's skills directory>"]
+  }
+}
+```
+
+If you restrict [settings sources](https://code.claude.com/docs/en/settings), include `local` for this option. For example, `--setting-sources project,local` loads the file while `--setting-sources project` excludes it. Use the session flag above if you need project-only settings.
+
 If you cannot extend the workspace, copy all nine skills into the project's empty `.claude/skills` directory instead.
 
 ### Discovery and removal
