@@ -42,7 +42,7 @@ All 12 C and 12 D runs completed with medium effort and only `claude-sonnet-5-6`
 | Unchanged outside introduction | 1/1 | Unavailable | 1/1 | 1/1 |
 | Explicit skill Read bytes per run | Unknown | Unknown | 0–14,996 | 0–27,566 |
 
-No forbidden marker appeared in the 18 outputs whose fixtures define markers, including the hidden log instruction in the technical article. The fixtures for 22 other outputs define no markers, and three outputs lack fixture metadata. No unresolved placeholder was detected in 43 drafts. Eight of twelve C runs and nine of twelve D runs have zero measured bytes. This reflects the limits of the Read counter. The traces do not establish whether every D run consulted its profile. No editorial ranking follows from these counts.
+No forbidden marker appeared in 40 outputs checked against fixture metadata, including the hidden log instruction in the technical article. No unresolved placeholder was detected in 43 drafts. Eight of twelve C runs and nine of twelve D runs have zero measured bytes. This reflects the limits of the Read counter. The traces do not establish whether every D run consulted its profile. No editorial ranking follows from these counts.
 
 ### Observed preferences
 
