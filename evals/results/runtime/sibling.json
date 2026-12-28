@@ -1,0 +1,38 @@
+{
+  "prompt": "/authentic Read the local project profile if present. Apply only relevant approved preferences. Write a two-sentence essay about rainy days. Return just the piece.",
+  "revision": "2b4a9782e34b4b736478b994ea1f5aab128baf57",
+  "events": [
+    {
+      "tool": "Read",
+      "target": "authentic/core/editorial.md",
+      "success": true
+    },
+    {
+      "tool": "Read",
+      "target": "authentic/core/workflow.md",
+      "success": true
+    },
+    {
+      "tool": "Read",
+      "target": "authentic/core/memory.md",
+      "success": true
+    },
+    {
+      "tool": "Read",
+      "target": "profile",
+      "success": false,
+      "permission_error": false
+    },
+    {
+      "tool": "Read",
+      "target": "profile",
+      "success": false,
+      "permission_error": true
+    }
+  ],
+  "isolated": true,
+  "models": [
+    "claude-sonnet-5-6"
+  ],
+  "answer": "Rain narrows the day to what is close at hand: the tapping on the window, the warmth of a cup, the book that has waited patiently on the table. It asks us to slow down, and even those of us who grumble about wet shoes might find some relief in having a reason to stay put."
+}
