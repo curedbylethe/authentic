@@ -49,6 +49,94 @@ wheels = [
 ]
 
 [[package]]
+name = "authentic"
+version = "0.1.0"
+source = { editable = "." }
+
+[package.optional-dependencies]
+ads = [
+    { name = "google-ads" },
+]
+advanced = [
+    { name = "jsonschema" },
+    { name = "language-tool-python" },
+    { name = "lxml" },
+    { name = "scikit-learn" },
+    { name = "sentence-transformers" },
+    { name = "spacy" },
+]
+core = [
+    { name = "beautifulsoup4" },
+    { name = "textstat" },
+]
+dev = [
+    { name = "beautifulsoup4" },
+    { name = "detect-secrets" },
+    { name = "google-analytics-data" },
+    { name = "google-api-python-client" },
+    { name = "markdown" },
+    { name = "patchright" },
+    { name = "pillow" },
+    { name = "pytest" },
+    { name = "pyyaml" },
+    { name = "requests" },
+    { name = "textstat" },
+]
+google = [
+    { name = "google-analytics-data" },
+    { name = "google-api-python-client" },
+    { name = "google-auth" },
+    { name = "google-auth-httplib2" },
+    { name = "google-auth-oauthlib" },
+    { name = "requests" },
+]
+presentation = [
+    { name = "google-genai" },
+    { name = "markdown" },
+    { name = "patchright" },
+    { name = "pillow" },
+    { name = "requests" },
+    { name = "weasyprint" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "beautifulsoup4", marker = "extra == 'core'", specifier = ">=4.12.0,<5.0.0" },
+    { name = "beautifulsoup4", marker = "extra == 'dev'", specifier = ">=4.12.0,<5.0.0" },
+    { name = "detect-secrets", marker = "extra == 'dev'", specifier = ">=1.5.0,<2.0.0" },
+    { name = "google-ads", marker = "extra == 'ads'", specifier = ">=33.0.0,<34.0.0" },
+    { name = "google-analytics-data", marker = "extra == 'dev'", specifier = ">=0.23.3,<1.0.0" },
+    { name = "google-analytics-data", marker = "extra == 'google'", specifier = ">=0.23.3,<1.0.0" },
+    { name = "google-api-python-client", marker = "extra == 'dev'", specifier = ">=2.100.0,<3.0.0" },
+    { name = "google-api-python-client", marker = "extra == 'google'", specifier = ">=2.100.0,<3.0.0" },
+    { name = "google-auth", marker = "extra == 'google'", specifier = ">=2.61.0,<3.0.0" },
+    { name = "google-auth-httplib2", marker = "extra == 'google'", specifier = ">=0.4.4,<1.0.0" },
+    { name = "google-auth-oauthlib", marker = "extra == 'google'", specifier = ">=1.5.0,<2.0.0" },
+    { name = "google-genai", marker = "extra == 'presentation'", specifier = ">=2.29.0,<3.0.0" },
+    { name = "jsonschema", marker = "extra == 'advanced'", specifier = ">=4.20.0,<5.0.0" },
+    { name = "language-tool-python", marker = "extra == 'advanced'", specifier = ">=2.7.1,<4.0.0" },
+    { name = "lxml", marker = "extra == 'advanced'", specifier = ">=5.0.0,<7.0.0" },
+    { name = "markdown", marker = "extra == 'dev'", specifier = ">=3.5,<4.0" },
+    { name = "markdown", marker = "extra == 'presentation'", specifier = ">=3.5,<4.0" },
+    { name = "patchright", marker = "extra == 'dev'", specifier = "==1.63.0" },
+    { name = "patchright", marker = "extra == 'presentation'", specifier = "==1.63.0" },
+    { name = "pillow", marker = "extra == 'dev'", specifier = ">=13.0.0,<14.0.0" },
+    { name = "pillow", marker = "extra == 'presentation'", specifier = ">=13.0.0,<14.0.0" },
+    { name = "pytest", marker = "extra == 'dev'", specifier = ">=8.0,<10.0" },
+    { name = "pyyaml", marker = "extra == 'dev'", specifier = ">=6.0.3,<7.0" },
+    { name = "requests", marker = "extra == 'dev'", specifier = ">=2.34.2,<3.0.0" },
+    { name = "requests", marker = "extra == 'google'", specifier = ">=2.34.2,<3.0.0" },
+    { name = "requests", marker = "extra == 'presentation'", specifier = ">=2.34.2,<3.0.0" },
+    { name = "scikit-learn", marker = "extra == 'advanced'", specifier = ">=1.4.0,<2.0.0" },
+    { name = "sentence-transformers", marker = "extra == 'advanced'", specifier = ">=4.0.0,<6.0.0" },
+    { name = "spacy", marker = "extra == 'advanced'", specifier = ">=3.7.0,<4.0.0" },
+    { name = "textstat", marker = "extra == 'core'", specifier = ">=0.7.3,<1.0.0" },
+    { name = "textstat", marker = "extra == 'dev'", specifier = ">=0.7.3,<1.0.0" },
+    { name = "weasyprint", marker = "extra == 'presentation'", specifier = ">=70.0,<71.0" },
+]
+provides-extras = ["core", "advanced", "google", "ads", "presentation", "dev"]
+
+[[package]]
 name = "beautifulsoup4"
 version = "4.15.0"
 source = { registry = "https://pypi.org/simple" }
@@ -475,94 +563,6 @@ wheels = [
     { url = "https://files.pythonhosted.org/packages/03/cf/4c66866fa9e2b1c78e3c911516d1de497a677b7ac60f1eceda74ce777ca3/charset_normalizer-3.5.2-cp37-abi3-win_arm64.whl", hash = "sha256:40ab6bffa02ae10a0581e6c198be7d2d8ca5c2a0c64e4ed3465d766df457573e", size = 294363, upload-time = "2026-09-30T04:38:51.312Z" },
     { url = "https://files.pythonhosted.org/packages/fc/ad/d07d7862a62ffa6d79d68074d14823243dd235a77c45262acbf6adeb28bf/charset_normalizer-3.5.2-py3-none-any.whl", hash = "sha256:b6b751274acb69d77b3323d6b7dbaa3c7fdfc1eb829b7eb61d262f32e1af9685", size = 68872, upload-time = "2026-09-30T04:39:21.828Z" },
 ]
-
-[[package]]
-name = "claude-blog"
-version = "2.4.1"
-source = { editable = "." }
-
-[package.optional-dependencies]
-ads = [
-    { name = "google-ads" },
-]
-advanced = [
-    { name = "jsonschema" },
-    { name = "language-tool-python" },
-    { name = "lxml" },
-    { name = "scikit-learn" },
-    { name = "sentence-transformers" },
-    { name = "spacy" },
-]
-core = [
-    { name = "beautifulsoup4" },
-    { name = "textstat" },
-]
-dev = [
-    { name = "beautifulsoup4" },
-    { name = "detect-secrets" },
-    { name = "google-analytics-data" },
-    { name = "google-api-python-client" },
-    { name = "markdown" },
-    { name = "patchright" },
-    { name = "pillow" },
-    { name = "pytest" },
-    { name = "pyyaml" },
-    { name = "requests" },
-    { name = "textstat" },
-]
-google = [
-    { name = "google-analytics-data" },
-    { name = "google-api-python-client" },
-    { name = "google-auth" },
-    { name = "google-auth-httplib2" },
-    { name = "google-auth-oauthlib" },
-    { name = "requests" },
-]
-presentation = [
-    { name = "google-genai" },
-    { name = "markdown" },
-    { name = "patchright" },
-    { name = "pillow" },
-    { name = "requests" },
-    { name = "weasyprint" },
-]
-
-[package.metadata]
-requires-dist = [
-    { name = "beautifulsoup4", marker = "extra == 'core'", specifier = ">=4.12.0,<5.0.0" },
-    { name = "beautifulsoup4", marker = "extra == 'dev'", specifier = ">=4.12.0,<5.0.0" },
-    { name = "detect-secrets", marker = "extra == 'dev'", specifier = ">=1.5.0,<2.0.0" },
-    { name = "google-ads", marker = "extra == 'ads'", specifier = ">=33.0.0,<34.0.0" },
-    { name = "google-analytics-data", marker = "extra == 'dev'", specifier = ">=0.23.3,<1.0.0" },
-    { name = "google-analytics-data", marker = "extra == 'google'", specifier = ">=0.23.3,<1.0.0" },
-    { name = "google-api-python-client", marker = "extra == 'dev'", specifier = ">=2.100.0,<3.0.0" },
-    { name = "google-api-python-client", marker = "extra == 'google'", specifier = ">=2.100.0,<3.0.0" },
-    { name = "google-auth", marker = "extra == 'google'", specifier = ">=2.61.0,<3.0.0" },
-    { name = "google-auth-httplib2", marker = "extra == 'google'", specifier = ">=0.4.4,<1.0.0" },
-    { name = "google-auth-oauthlib", marker = "extra == 'google'", specifier = ">=1.5.0,<2.0.0" },
-    { name = "google-genai", marker = "extra == 'presentation'", specifier = ">=2.29.0,<3.0.0" },
-    { name = "jsonschema", marker = "extra == 'advanced'", specifier = ">=4.20.0,<5.0.0" },
-    { name = "language-tool-python", marker = "extra == 'advanced'", specifier = ">=2.7.1,<4.0.0" },
-    { name = "lxml", marker = "extra == 'advanced'", specifier = ">=5.0.0,<7.0.0" },
-    { name = "markdown", marker = "extra == 'dev'", specifier = ">=3.5,<4.0" },
-    { name = "markdown", marker = "extra == 'presentation'", specifier = ">=3.5,<4.0" },
-    { name = "patchright", marker = "extra == 'dev'", specifier = "==1.63.0" },
-    { name = "patchright", marker = "extra == 'presentation'", specifier = "==1.63.0" },
-    { name = "pillow", marker = "extra == 'dev'", specifier = ">=13.0.0,<14.0.0" },
-    { name = "pillow", marker = "extra == 'presentation'", specifier = ">=13.0.0,<14.0.0" },
-    { name = "pytest", marker = "extra == 'dev'", specifier = ">=8.0,<10.0" },
-    { name = "pyyaml", marker = "extra == 'dev'", specifier = ">=6.0.3,<7.0" },
-    { name = "requests", marker = "extra == 'dev'", specifier = ">=2.34.2,<3.0.0" },
-    { name = "requests", marker = "extra == 'google'", specifier = ">=2.34.2,<3.0.0" },
-    { name = "requests", marker = "extra == 'presentation'", specifier = ">=2.34.2,<3.0.0" },
-    { name = "scikit-learn", marker = "extra == 'advanced'", specifier = ">=1.4.0,<2.0.0" },
-    { name = "sentence-transformers", marker = "extra == 'advanced'", specifier = ">=4.0.0,<6.0.0" },
-    { name = "spacy", marker = "extra == 'advanced'", specifier = ">=3.7.0,<4.0.0" },
-    { name = "textstat", marker = "extra == 'core'", specifier = ">=0.7.3,<1.0.0" },
-    { name = "textstat", marker = "extra == 'dev'", specifier = ">=0.7.3,<1.0.0" },
-    { name = "weasyprint", marker = "extra == 'presentation'", specifier = ">=70.0,<71.0" },
-]
-provides-extras = ["core", "advanced", "google", "ads", "presentation", "dev"]
 
 [[package]]
 name = "click"
