@@ -14,6 +14,7 @@ Authentic brings nine writing skills to a single installation. Start with `authe
 - Article drafting and research work without publication tools. Request `publish` to add scoring and packaging. Sending or publishing still needs separate approval.
 - Review leaves the draft unchanged. Revision works within the requested scope. Optional author and project memory keeps approved preferences separate from observations. Correspondence defaults to no retention.
 - The [installation guide](docs/INSTALLATION.md) covers linked installs and removal. Keep the checkout in place. The [migration guide](docs/migration.md) maps former commands and explains how to bring over preferences.
+- After cloning a shared profile, initialize project memory with author approval before saving drafts. The helper now refuses snapshots without the local ignore rule.
 - The Python distribution metadata now identifies Authentic 0.1.0. Earlier entries below describe the original claude-blog project. See [NOTICE](NOTICE) for attribution.
 
 ### Known limits
