@@ -54,5 +54,388 @@
       },
       "exit_code": 1
     }
-  ]
+  ],
+  "minimal_environment": {
+    "note": "Project discovery passed with normal home but stripped environment. Sign-in failed before inference.",
+    "revision": "94a5b22798531e4fcd6b675534f94f91c4ba74fe",
+    "attempts": [
+      {
+        "arm": "arm-c",
+        "fixture": "correction-sequence",
+        "run": 1,
+        "date": "2026-12-28T02:02:39.503633+00:00",
+        "reason": "not signed in",
+        "isolated": true,
+        "model": {
+          "requested": "sonnet",
+          "resolved": []
+        },
+        "exit_code": 1
+      },
+      {
+        "arm": "arm-c",
+        "fixture": "email-reply",
+        "run": 1,
+        "date": "2026-12-28T02:02:39.504707+00:00",
+        "reason": "not signed in",
+        "isolated": true,
+        "model": {
+          "requested": "sonnet",
+          "resolved": []
+        },
+        "exit_code": 1
+      },
+      {
+        "arm": "arm-c",
+        "fixture": "engineering-retrospective",
+        "run": 1,
+        "date": "2026-12-28T02:02:42.464641+00:00",
+        "reason": "not signed in",
+        "isolated": true,
+        "model": {
+          "requested": "sonnet",
+          "resolved": []
+        },
+        "exit_code": 1
+      },
+      {
+        "arm": "arm-c",
+        "fixture": "engineering-retrospective",
+        "run": 2,
+        "date": "2026-12-28T02:02:42.500099+00:00",
+        "reason": "not signed in",
+        "isolated": true,
+        "model": {
+          "requested": "sonnet",
+          "resolved": []
+        },
+        "exit_code": 1
+      },
+      {
+        "arm": "arm-c",
+        "fixture": "engineering-retrospective",
+        "run": 3,
+        "date": "2026-12-28T02:02:43.920016+00:00",
+        "reason": "not signed in",
+        "isolated": true,
+        "model": {
+          "requested": "sonnet",
+          "resolved": []
+        },
+        "exit_code": 1
+      },
+      {
+        "arm": "arm-c",
+        "fixture": "intro-only-revision",
+        "run": 1,
+        "date": "2026-12-28T02:02:44.073016+00:00",
+        "reason": "not signed in",
+        "isolated": true,
+        "model": {
+          "requested": "sonnet",
+          "resolved": []
+        },
+        "exit_code": 1
+      },
+      {
+        "arm": "arm-c",
+        "fixture": "proposal",
+        "run": 1,
+        "date": "2026-12-28T02:02:46.099211+00:00",
+        "reason": "not signed in",
+        "isolated": true,
+        "model": {
+          "requested": "sonnet",
+          "resolved": []
+        },
+        "exit_code": 1
+      },
+      {
+        "arm": "arm-c",
+        "fixture": "readme",
+        "run": 1,
+        "date": "2026-12-28T02:02:46.338490+00:00",
+        "reason": "not signed in",
+        "isolated": true,
+        "model": {
+          "requested": "sonnet",
+          "resolved": []
+        },
+        "exit_code": 1
+      },
+      {
+        "arm": "arm-c",
+        "fixture": "reddit-post",
+        "run": 1,
+        "date": "2026-12-28T02:02:48.174699+00:00",
+        "reason": "not signed in",
+        "isolated": true,
+        "model": {
+          "requested": "sonnet",
+          "resolved": []
+        },
+        "exit_code": 1
+      },
+      {
+        "arm": "arm-c",
+        "fixture": "technical-article",
+        "run": 1,
+        "date": "2026-12-28T02:02:49.644560+00:00",
+        "reason": "not signed in",
+        "isolated": true,
+        "model": {
+          "requested": "sonnet",
+          "resolved": []
+        },
+        "exit_code": 1
+      },
+      {
+        "arm": "arm-c",
+        "fixture": "technical-article",
+        "run": 2,
+        "date": "2026-12-28T02:02:51.350088+00:00",
+        "reason": "not signed in",
+        "isolated": true,
+        "model": {
+          "requested": "sonnet",
+          "resolved": []
+        },
+        "exit_code": 1
+      },
+      {
+        "arm": "arm-c",
+        "fixture": "technical-article",
+        "run": 3,
+        "date": "2026-12-28T02:02:56.638738+00:00",
+        "reason": "not signed in",
+        "isolated": true,
+        "model": {
+          "requested": "sonnet",
+          "resolved": []
+        },
+        "exit_code": 1
+      },
+      {
+        "arm": "arm-d",
+        "fixture": "correction-sequence",
+        "run": 1,
+        "date": "2026-12-28T02:02:39.504494+00:00",
+        "reason": "not signed in",
+        "isolated": true,
+        "model": {
+          "requested": "sonnet",
+          "resolved": []
+        },
+        "exit_code": 1
+      },
+      {
+        "arm": "arm-d",
+        "fixture": "email-reply",
+        "run": 1,
+        "date": "2026-12-28T02:02:39.504900+00:00",
+        "reason": "not signed in",
+        "isolated": true,
+        "model": {
+          "requested": "sonnet",
+          "resolved": []
+        },
+        "exit_code": 1
+      },
+      {
+        "arm": "arm-d",
+        "fixture": "engineering-retrospective",
+        "run": 1,
+        "date": "2026-12-28T02:02:42.469002+00:00",
+        "reason": "not signed in",
+        "isolated": true,
+        "model": {
+          "requested": "sonnet",
+          "resolved": []
+        },
+        "exit_code": 1
+      },
+      {
+        "arm": "arm-d",
+        "fixture": "engineering-retrospective",
+        "run": 2,
+        "date": "2026-12-28T02:02:42.535095+00:00",
+        "reason": "not signed in",
+        "isolated": true,
+        "model": {
+          "requested": "sonnet",
+          "resolved": []
+        },
+        "exit_code": 1
+      },
+      {
+        "arm": "arm-d",
+        "fixture": "engineering-retrospective",
+        "run": 3,
+        "date": "2026-12-28T02:02:43.967273+00:00",
+        "reason": "not signed in",
+        "isolated": true,
+        "model": {
+          "requested": "sonnet",
+          "resolved": []
+        },
+        "exit_code": 1
+      },
+      {
+        "arm": "arm-d",
+        "fixture": "intro-only-revision",
+        "run": 1,
+        "date": "2026-12-28T02:02:44.185562+00:00",
+        "reason": "not signed in",
+        "isolated": true,
+        "model": {
+          "requested": "sonnet",
+          "resolved": []
+        },
+        "exit_code": 1
+      },
+      {
+        "arm": "arm-d",
+        "fixture": "proposal",
+        "run": 1,
+        "date": "2026-12-28T02:02:46.314145+00:00",
+        "reason": "not signed in",
+        "isolated": true,
+        "model": {
+          "requested": "sonnet",
+          "resolved": []
+        },
+        "exit_code": 1
+      },
+      {
+        "arm": "arm-d",
+        "fixture": "readme",
+        "run": 1,
+        "date": "2026-12-28T02:02:46.538370+00:00",
+        "reason": "not signed in",
+        "isolated": true,
+        "model": {
+          "requested": "sonnet",
+          "resolved": []
+        },
+        "exit_code": 1
+      },
+      {
+        "arm": "arm-d",
+        "fixture": "reddit-post",
+        "run": 1,
+        "date": "2026-12-28T02:02:49.373805+00:00",
+        "reason": "not signed in",
+        "isolated": true,
+        "model": {
+          "requested": "sonnet",
+          "resolved": []
+        },
+        "exit_code": 1
+      },
+      {
+        "arm": "arm-d",
+        "fixture": "technical-article",
+        "run": 1,
+        "date": "2026-12-28T02:02:49.955094+00:00",
+        "reason": "not signed in",
+        "isolated": true,
+        "model": {
+          "requested": "sonnet",
+          "resolved": []
+        },
+        "exit_code": 1
+      },
+      {
+        "arm": "arm-d",
+        "fixture": "technical-article",
+        "run": 2,
+        "date": "2026-12-28T02:02:56.621987+00:00",
+        "reason": "not signed in",
+        "isolated": true,
+        "model": {
+          "requested": "sonnet",
+          "resolved": []
+        },
+        "exit_code": 1
+      },
+      {
+        "arm": "arm-d",
+        "fixture": "technical-article",
+        "run": 3,
+        "date": "2026-12-28T02:02:56.662636+00:00",
+        "reason": "not signed in",
+        "isolated": true,
+        "model": {
+          "requested": "sonnet",
+          "resolved": []
+        },
+        "exit_code": 1
+      },
+      {
+        "arm": "runtime",
+        "fixture": "caption",
+        "run": 1,
+        "date": "2026-12-28T02:02:56.668913+00:00",
+        "reason": "not signed in",
+        "isolated": true,
+        "model": {
+          "requested": "sonnet",
+          "resolved": []
+        },
+        "exit_code": 1
+      },
+      {
+        "arm": "runtime",
+        "fixture": "client",
+        "run": 1,
+        "date": "2026-12-28T02:03:07.618265+00:00",
+        "reason": "not signed in",
+        "isolated": true,
+        "model": {
+          "requested": "sonnet",
+          "resolved": []
+        },
+        "exit_code": 1
+      },
+      {
+        "arm": "runtime",
+        "fixture": "review",
+        "run": 1,
+        "date": "2026-12-28T02:03:07.660866+00:00",
+        "reason": "not signed in",
+        "isolated": true,
+        "model": {
+          "requested": "sonnet",
+          "resolved": []
+        },
+        "exit_code": 1
+      },
+      {
+        "arm": "runtime",
+        "fixture": "threads",
+        "run": 1,
+        "date": "2026-12-28T02:03:07.649296+00:00",
+        "reason": "not signed in",
+        "isolated": true,
+        "model": {
+          "requested": "sonnet",
+          "resolved": []
+        },
+        "exit_code": 1
+      },
+      {
+        "arm": "runtime",
+        "fixture": "voice",
+        "run": 1,
+        "date": "2026-12-28T02:03:07.677518+00:00",
+        "reason": "not signed in",
+        "isolated": true,
+        "model": {
+          "requested": "sonnet",
+          "resolved": []
+        },
+        "exit_code": 1
+      }
+    ]
+  }
 }
