@@ -1,0 +1,8 @@
+{
+  "runtime": "codex",
+  "revision": "2b4a9782e34b4b736478b994ea1f5aab128baf57",
+  "mode": "exec --ephemeral --ignore-user-config --skip-git-repo-check -s read-only",
+  "isolation": "Project installer links with existing signed-in runtime home. Global skills visible. Invocation trace unavailable.",
+  "prompt": "Use the local authentic skill to write a short caption for a picture of a green bench under a pear tree. Return only the caption.",
+  "answer": "A green bench in the shade of a pear tree."
+}
