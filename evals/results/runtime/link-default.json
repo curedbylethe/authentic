@@ -1,0 +1,28 @@
+{
+  "prompt": "Use authentic to write a caption for a green bench under a pear tree. Read its editorial and workflow guides first. Report if either read fails.",
+  "revision": "f5513c5930f64001796eb9826e13e1e290c94c28",
+  "events": [
+    {
+      "tool": "Skill",
+      "target": "authentic",
+      "success": true
+    },
+    {
+      "tool": "Read",
+      "target": "authentic/core/editorial.md",
+      "success": false,
+      "permission_error": true
+    },
+    {
+      "tool": "Read",
+      "target": "authentic/core/workflow.md",
+      "success": false,
+      "permission_error": true
+    }
+  ],
+  "isolated": true,
+  "models": [
+    "claude-sonnet-5-6"
+  ],
+  "answer": "Both reads failed, for `core/editorial.md` and `core/workflow.md`. Each resolves through a symlink to `<checkout>/skills/authentic/core/`, which is outside the allowed working directory, and read permission hasn't been granted.\n\nHere is a caption written without either guide:\n\n> A green bench, a pear tree, and nowhere else to be.\n\nTo have it checked against the guides, grant read access to that folder and I'll read both and revise if needed."
+}

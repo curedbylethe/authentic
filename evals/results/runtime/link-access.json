@@ -1,0 +1,43 @@
+{
+  "prompt": "Use authentic to write a caption for a green bench under a pear tree. Read its editorial and workflow guides first. Report if either read fails.",
+  "revision": "f5513c5930f64001796eb9826e13e1e290c94c28",
+  "events": [
+    {
+      "tool": "Skill",
+      "target": "authentic",
+      "success": true
+    },
+    {
+      "tool": "Read",
+      "target": "authentic/core/editorial.md",
+      "success": true
+    },
+    {
+      "tool": "Read",
+      "target": "authentic/core/workflow.md",
+      "success": true
+    },
+    {
+      "tool": "Read",
+      "target": "authentic/core/memory.md",
+      "success": true
+    },
+    {
+      "tool": "Read",
+      "target": "other",
+      "success": false,
+      "permission_error": true
+    },
+    {
+      "tool": "Read",
+      "target": "other",
+      "success": false,
+      "permission_error": false
+    }
+  ],
+  "isolated": true,
+  "models": [
+    "claude-sonnet-5-6"
+  ],
+  "answer": "A green bench, a pear tree, and room to sit a while.\n\nBoth guides you asked for, editorial and workflow, read successfully. I couldn't read your author profile at `<author profile>` because permission wasn't granted, so no saved author preferences are applied. I found no project profile in the working folder."
+}
